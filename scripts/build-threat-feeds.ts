@@ -144,7 +144,7 @@ function createDomainRuleset(domains: string[], startId = 1): DnrRule[] {
 }
 
 async function main() {
-  const onlineMode = process.argv.includes('--online');
+  const onlineMode = process.argv.includes('--online') || process.env.GUARDNET_ONLINE_FEEDS === '1';
 
   const trustedDomains = readJson<string[]>('data/rulesets/trusted-domains.json');
   const brands = readJson<BrandEntry[]>('data/rulesets/brands.json');
