@@ -77,6 +77,17 @@ export async function loadActiveBloomFilter(): Promise<{
   }
 }
 
+export function isThreatFeedUpToDate(
+  existing: { version: string; sha256: string } | null,
+  manifest: { version: string; sha256: string },
+): boolean {
+  return (
+    existing !== null &&
+    existing.version === manifest.version &&
+    existing.sha256.toLowerCase() === manifest.sha256.toLowerCase()
+  );
+}
+
 export async function syncThreatFeed(): Promise<{
   feedState: StoredConfig['feedState'];
   newReader: BloomFilterReader | null;
@@ -97,7 +108,7 @@ export async function syncThreatFeed(): Promise<{
     }
 
     const existing = await readSyncedBloom().catch(() => null);
-    if (existing && existing.version === manifest.version) {
+    if (existing && isThreatFeedUpToDate(existing, manifest)) {
       const updated = await updateConfig((cfg) => {
         cfg.feedState = {
           activeVersion: existing.version,

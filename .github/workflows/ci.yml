@@ -25,6 +25,9 @@ jobs:
       - name: Build local threat feeds
         run: npm run build:feeds
 
+      - name: Check version sync
+        run: npm run version:check
+
       - name: Type-check
         run: npm run type-check
 

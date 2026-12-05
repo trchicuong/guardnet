@@ -1,5 +1,10 @@
+import fs from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
+
+const pkg = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  version: string;
+};
 
 export default defineConfig({
   srcDir: 'src',
@@ -10,7 +15,7 @@ export default defineConfig({
   }),
   manifest: {
     name: 'GuardNet',
-    version: '2.0.0',
+    version: pkg.version,
     description: 'Local-first browser protection against phishing, scams, and malicious scripts',
     minimum_chrome_version: '121',
     options_ui: {

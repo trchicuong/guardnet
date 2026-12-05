@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
+import { isThreatFeedUpToDate } from '../../src/platform/feed-sync';
 import {
   buildExportBundle,
   createDefaultConfig,
@@ -115,5 +116,35 @@ describe('Platform Schemas, Export Safety & GitHub Releases Pinning', () => {
     const digest = 'f'.repeat(64);
     expect(parseSha256Sums(`${digest}  GuardNet-v2.0.1.zip\n`, 'GuardNet-v2.0.1.zip')).toBe(digest);
     expect(parseSha256Sums('invalid', 'GuardNet-v2.0.1.zip')).toBeNull();
+  });
+
+  it('requires both version and sha256 match to treat cached threat feed as up to date', () => {
+    const manifest = { version: '2026.12.05', sha256: 'a'.repeat(64) };
+
+    expect(isThreatFeedUpToDate(null, manifest)).toBe(false);
+    expect(isThreatFeedUpToDate({ version: '2026.12.05', sha256: 'A'.repeat(64) }, manifest)).toBe(
+      true,
+    );
+    expect(isThreatFeedUpToDate({ version: '2026.12.05', sha256: 'b'.repeat(64) }, manifest)).toBe(
+      false,
+    );
+    expect(isThreatFeedUpToDate({ version: '2026.12.04', sha256: 'a'.repeat(64) }, manifest)).toBe(
+      false,
+    );
+  });
+
+  it('requires both version and sha256 match to treat cached threat feed as up to date', () => {
+    const manifest = { version: '2026.12.05', sha256: 'a'.repeat(64) };
+
+    expect(isThreatFeedUpToDate(null, manifest)).toBe(false);
+    expect(isThreatFeedUpToDate({ version: '2026.12.05', sha256: 'A'.repeat(64) }, manifest)).toBe(
+      true,
+    );
+    expect(isThreatFeedUpToDate({ version: '2026.12.05', sha256: 'b'.repeat(64) }, manifest)).toBe(
+      false,
+    );
+    expect(isThreatFeedUpToDate({ version: '2026.12.04', sha256: 'a'.repeat(64) }, manifest)).toBe(
+      false,
+    );
   });
 });

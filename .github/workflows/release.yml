@@ -11,6 +11,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GUARDNET_ONLINE_FEEDS: '1'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,6 +31,7 @@ jobs:
 
       - name: Type-check & lint
         run: |
+          npm run version:check
           npm run type-check
           npm run lint
 
@@ -47,3 +50,15 @@ jobs:
             releases/GuardNet-v*.zip
             releases/update.json
             releases/SHA256SUMS.txt
+
+      - name: Update threat-feed-latest GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: threat-feed-latest
+          name: GuardNet Threat Feed (Latest)
+          prerelease: true
+          make_latest: 'false'
+          overwrite_files: true
+          files: |
+            releases/threat-feed.json
+            releases/bloom-v1.bin

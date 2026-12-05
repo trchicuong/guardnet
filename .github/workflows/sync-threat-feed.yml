@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'data/rulesets/**'
+      - 'scripts/build-threat-feeds.ts'
+      - '.github/workflows/sync-threat-feed.yml'
 
 permissions:
   contents: write
@@ -40,6 +46,7 @@ jobs:
           name: GuardNet Threat Feed (Latest)
           prerelease: true
           make_latest: 'false'
+          overwrite_files: true
           files: |
             feed-release/threat-feed.json
             feed-release/bloom-v1.bin

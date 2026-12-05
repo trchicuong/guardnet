@@ -7,6 +7,7 @@ import {
   type StoredConfig,
   StoredConfigSchema,
 } from './schemas';
+import { APP_VERSION } from './version';
 
 const LOCAL_CONFIG_KEY = 'guardnet_config_v2';
 const SESSION_TAB_ANALYSIS_KEY = 'guardnet_tab_analysis';
@@ -20,9 +21,9 @@ export const MAX_ACTIVITY_LOG_ENTRIES = 200;
 
 function getExtensionVersion(): string {
   try {
-    return chrome.runtime.getManifest().version ?? '2.0.0';
+    return chrome.runtime.getManifest().version ?? APP_VERSION;
   } catch {
-    return '2.0.0';
+    return APP_VERSION;
   }
 }
 

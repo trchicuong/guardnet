@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { GITHUB_RELEASES_DOWNLOAD_BASE, isAllowedReleaseDownloadUrl } from './release-config';
+import { APP_VERSION } from './version';
 
 export { GITHUB_RELEASES_DOWNLOAD_BASE, isAllowedReleaseDownloadUrl as isAllowedRemoteUrl };
 
@@ -158,7 +159,7 @@ export type ThreatFeedManifest = v.InferOutput<typeof ThreatFeedManifestSchema>;
 export type ActivityEntry = v.InferOutput<typeof ActivityEntrySchema>;
 export type ProtectedActionKey = keyof v.InferOutput<typeof ProtectedActionsSchema>;
 
-export function createDefaultConfig(currentVersion = '2.0.0'): StoredConfig {
+export function createDefaultConfig(currentVersion = APP_VERSION): StoredConfig {
   return {
     schemaVersion: 2,
     settings: {
