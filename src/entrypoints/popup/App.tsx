@@ -155,7 +155,7 @@ function PopupContent({
             variant="ghost"
             size="sm"
             onClick={() => void toggleTheme()}
-            aria-label="Toggle theme"
+            aria-label={t.popup.toggleTheme}
           >
             {isDark ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
           </Button>
@@ -205,7 +205,9 @@ function PopupContent({
                           : verdict === 'caution'
                             ? t.popup.cautionSummary
                             : t.popup.safeSummary
-                    } · ${tabBlockedCount} ${t.popup.scriptsBlockedTab}`
+                    } · ${tabBlockedCount} ${t.popup.scriptsBlockedTab}${
+                      analysis.scanPhase === 'url_only' ? ` · ${t.popup.urlOnlyScan}` : ''
+                    }`
                   : t.popup.noPageAnalyzed}
               </div>
             </div>
@@ -380,6 +382,18 @@ export function App() {
 
   useEffect(() => {
     void load();
+
+    if (!chrome.storage?.onChanged) return;
+    const onStorageChanged = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      areaName: string,
+    ) => {
+      if (areaName !== 'local' || !changes.guardnet_config_v2?.newValue) return;
+      const nextCfg = changes.guardnet_config_v2.newValue as StoredConfig;
+      setStatus((prev) => (prev ? { ...prev, config: nextCfg } : prev));
+    };
+    chrome.storage.onChanged.addListener(onStorageChanged);
+    return () => chrome.storage.onChanged.removeListener(onStorageChanged);
   }, [load]);
 
   if (!status) {

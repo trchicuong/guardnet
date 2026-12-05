@@ -39,7 +39,7 @@ export function SettingsSection({
   onRunProtected: (actionKey: ProtectedActionKey | null, fn: () => Promise<void>) => Promise<void>;
   onLockStateChanged: () => Promise<void>;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   // PIN state
   const [pinDialogMode, setPinDialogMode] = useState<'set' | 'change' | null>(null);
@@ -476,7 +476,9 @@ export function SettingsSection({
               </div>
               <div className="font-mono-num font-medium mt-1">
                 {updateState.lastCheckedAt
-                  ? new Date(updateState.lastCheckedAt).toLocaleString()
+                  ? new Date(updateState.lastCheckedAt).toLocaleString(
+                      lang === 'vi' ? 'vi-VN' : 'en-US',
+                    )
                   : t.options.protection.never}
               </div>
             </div>

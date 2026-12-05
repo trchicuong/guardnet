@@ -38,7 +38,9 @@ export const en = {
     dangerSummary: 'High phishing or scam risk detected on this page',
     blockedSummary: 'This page is blocked by your active rules',
     scriptsBlockedTab: 'blocked on tab',
+    urlOnlyScan: 'URL check only',
     rescan: 'Rescan page',
+    toggleTheme: 'Toggle theme',
     trustSite: 'Trust Site',
     blockSite: 'Block Site',
     trustedBadge: 'Trusted',
@@ -265,6 +267,11 @@ export const en = {
     proceed15m: 'Allow for 15 minutes',
     trustDomain: 'Always trust this website',
     invalidTarget: 'Target URL is missing or invalid.',
+  },
+  banner: {
+    dangerTitle: 'GuardNet: High Risk Detected',
+    cautionTitle: 'GuardNet: Caution Advised',
+    dismiss: 'Dismiss',
   },
   pinModal: {
     title: 'Enter Security PIN',

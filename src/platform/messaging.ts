@@ -1,4 +1,5 @@
 import { defineExtensionMessaging } from '@webext-core/messaging';
+import type { RuntimeThreatKind } from '../core/detectors/runtime-guard';
 import type { AnalysisResult, PageSnapshot } from '../core/engine/types';
 import type { ExportBundle, ProtectedActionKey, StoredConfig } from './schemas';
 
@@ -19,6 +20,12 @@ export interface PinVerifyResponse {
 
 export interface ProtocolMap {
   analyzePageSnapshot(snapshot: PageSnapshot): AnalysisResult;
+  collectCurrentPageSnapshot(): PageSnapshot;
+  reportRuntimeThreat(data: {
+    url: string;
+    kind: RuntimeThreatKind;
+    evidence: string;
+  }): AnalysisResult | null;
   getTabStatus(data: { tabId?: number }): TabStatusPayload;
   rescanActiveTab(data: { tabId?: number }): TabStatusPayload;
   getInterstitialData(data: { tabId: number; targetUrl: string }): {

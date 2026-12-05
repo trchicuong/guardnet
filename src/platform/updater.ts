@@ -139,11 +139,14 @@ export async function checkForAppUpdate(manual: boolean): Promise<StoredConfig['
 
     if (hasUpdate) {
       try {
+        const isVi = cfg.settings.language === 'vi';
         await chrome.notifications.create('guardnet-update', {
           type: 'basic',
           iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-          title: 'GuardNet Update Available',
-          message: `Version ${manifest.latestVersion} is ready on GitHub Releases.`,
+          title: isVi ? 'Đã có bản cập nhật GuardNet' : 'GuardNet Update Available',
+          message: isVi
+            ? `Phiên bản ${manifest.latestVersion} đã sẵn sàng trên GitHub Releases.`
+            : `Version ${manifest.latestVersion} is ready on GitHub Releases.`,
           priority: 1,
         });
       } catch {

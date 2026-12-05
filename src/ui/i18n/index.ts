@@ -1,18 +1,9 @@
 import { createContext, useContext } from 'react';
-import { en, type TranslationDict } from './en';
-import { formatSignalMessage } from './signal-messages';
-import { vi } from './vi';
+import { en, getDictionary, type LanguageCode, type TranslationDict } from './dictionaries';
+import { formatActivitySignal, formatSignalMessage } from './signal-messages';
 
-export type LanguageCode = 'en' | 'vi';
-
-const DICTIONARIES: Record<LanguageCode, TranslationDict> = {
-  en,
-  vi: vi as unknown as TranslationDict,
-};
-
-export function getDictionary(lang: LanguageCode): TranslationDict {
-  return DICTIONARIES[lang] ?? en;
-}
+export type { LanguageCode, TranslationDict };
+export { getDictionary };
 
 export const I18nContext = createContext<{
   lang: LanguageCode;
@@ -26,4 +17,4 @@ export function useI18n() {
   return useContext(I18nContext);
 }
 
-export { formatSignalMessage };
+export { formatActivitySignal, formatSignalMessage };

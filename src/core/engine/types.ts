@@ -1,6 +1,7 @@
 export type Severity = 'info' | 'low' | 'medium' | 'high' | 'critical';
 export type VerdictLevel = 'safe' | 'caution' | 'danger' | 'blocked';
-export type SignalLayer = 'policy' | 'bloom' | 'url' | 'dom' | 'content' | 'ml';
+export type ScanPhase = 'url_only' | 'full_dom';
+export type SignalLayer = 'policy' | 'bloom' | 'url' | 'dom' | 'content' | 'ml' | 'runtime';
 export type SignalCategory = 'phishing' | 'scam' | 'malware' | 'credential' | 'policy' | 'category';
 
 export interface ThreatSignal {
@@ -39,6 +40,14 @@ export interface PageSnapshot {
   brandCues: string[];
   metaRefreshDelaySec: number | null;
   hasFullscreenCredentialOverlay?: boolean;
+  faviconUrl?: string | null;
+  deadLinkRatio?: number;
+  oauthProviders?: string[];
+  hasExfilSinkRef?: boolean;
+  exfilSinkHost?: string | null;
+  hasClickFixLure?: boolean;
+  redirectHops?: number;
+  cameFromShortener?: boolean;
 }
 
 export interface BrandRule {
@@ -78,6 +87,7 @@ export interface AnalysisResult {
   etldPlusOne: string;
   hostname: string;
   verdict: VerdictLevel;
+  scanPhase: ScanPhase;
   riskScore: number;
   safetyScore: number;
   mlProbability: number | null;

@@ -213,6 +213,24 @@ export function App() {
         setState((prev) => ({ ...prev, loaded: true }));
       }
     })();
+
+    if (!chrome.storage?.onChanged) return;
+    const onStorageChanged = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      areaName: string,
+    ) => {
+      if (areaName !== 'local' || !changes.guardnet_config_v2?.newValue) return;
+      const nextCfg = changes.guardnet_config_v2.newValue as {
+        settings?: { language?: LanguageCode; theme?: ThemeMode };
+      };
+      setState((prev) => ({
+        ...prev,
+        language: nextCfg.settings?.language ?? prev.language,
+        theme: nextCfg.settings?.theme ?? prev.theme,
+      }));
+    };
+    chrome.storage.onChanged.addListener(onStorageChanged);
+    return () => chrome.storage.onChanged.removeListener(onStorageChanged);
   }, [tabId, targetUrl]);
 
   if (!state.loaded) {

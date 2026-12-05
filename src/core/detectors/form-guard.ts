@@ -19,10 +19,15 @@ export function analyzeFormsAndDom(etldPlusOne: string, snapshot: PageSnapshot):
 
   let hasCrossOriginCredForm = false;
   let hasHiddenCredForm = false;
+  let hasAnyCredForm = false;
   let maxSensitiveFields = 0;
 
   for (const form of snapshot.forms) {
     maxSensitiveFields = Math.max(maxSensitiveFields, form.sensitiveFieldCount);
+
+    if (form.hasPasswordInput || form.sensitiveFieldCount > 0) {
+      hasAnyCredForm = true;
+    }
 
     if (form.hasHiddenCredentialInput) {
       hasHiddenCredForm = true;
@@ -79,15 +84,30 @@ export function analyzeFormsAndDom(etldPlusOne: string, snapshot: PageSnapshot):
   }
 
   if (snapshot.hiddenExternalIframeCount > 0) {
+    const highCount = snapshot.hiddenExternalIframeCount >= 3;
     signals.push({
       id: 'dom.hidden_external_iframe',
       layer: 'dom',
       category: 'phishing',
-      severity: 'medium',
-      weight: 25,
+      severity: highCount ? 'medium' : 'low',
+      weight: highCount ? 20 : 14,
       evidence: `${snapshot.hiddenExternalIframeCount} hidden iframe(s)`,
       i18nKey: 'signal.dom.hiddenIframe',
       i18nParams: { count: snapshot.hiddenExternalIframeCount },
+    });
+  }
+
+  if (hasAnyCredForm && snapshot.deadLinkRatio !== undefined && snapshot.deadLinkRatio >= 0.7) {
+    const pct = Math.round(snapshot.deadLinkRatio * 100);
+    signals.push({
+      id: 'dom.dead_link_credential_clone',
+      layer: 'dom',
+      category: 'phishing',
+      severity: 'medium',
+      weight: 22,
+      evidence: `${pct}% dead links`,
+      i18nKey: 'signal.dom.deadLinkClone',
+      i18nParams: { percent: pct },
     });
   }
 

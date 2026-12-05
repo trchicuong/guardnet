@@ -104,6 +104,46 @@ export async function setTabAnalysis(tabId: number, result: AnalysisResult): Pro
   await chrome.storage.session.set({ [SESSION_TAB_ANALYSIS_KEY]: map });
 }
 
+export interface TabAnalysisOverwriteOptions {
+  allowPolicyOverride?: boolean;
+  protectionDisabled?: boolean;
+}
+
+export function shouldOverwriteTabAnalysis(
+  existing: AnalysisResult | null,
+  incoming: AnalysisResult,
+  options: TabAnalysisOverwriteOptions = {},
+): boolean {
+  if (!existing) return true;
+  if (existing.url !== incoming.url) return true;
+  if (incoming.scanPhase === 'full_dom') return true;
+  if (existing.scanPhase === 'url_only') return true;
+  if (options.protectionDisabled) return true;
+
+  if (options.allowPolicyOverride) {
+    const isPolicyOrBypass =
+      incoming.verdict === 'blocked' ||
+      incoming.signals.some((s) => s.layer === 'policy') ||
+      incoming.bypassedUntil !== undefined;
+    if (isPolicyOrBypass) return true;
+  }
+
+  return false;
+}
+
+export async function setTabAnalysisIfFresher(
+  tabId: number,
+  result: AnalysisResult,
+  options: TabAnalysisOverwriteOptions = {},
+): Promise<{ saved: boolean; active: AnalysisResult }> {
+  const existing = await getTabAnalysis(tabId);
+  if (!shouldOverwriteTabAnalysis(existing, result, options)) {
+    return { saved: false, active: existing! };
+  }
+  await setTabAnalysis(tabId, result);
+  return { saved: true, active: result };
+}
+
 export async function deleteTabState(tabId: number): Promise<void> {
   const raw = await chrome.storage.session.get([SESSION_TAB_ANALYSIS_KEY, SESSION_TAB_BLOCKED_KEY]);
   const analysisMap =

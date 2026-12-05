@@ -1,19 +1,34 @@
 import { type BloomFilterReader, canonicalizeThreatKey } from '../detectors/bloom-format';
-import { analyzeBrandMismatch } from '../detectors/brand-mismatch';
+import {
+  analyzeBrandMismatch,
+  analyzeFaviconBrandMismatch,
+  hasAnyBrandCue,
+} from '../detectors/brand-mismatch';
 import {
   isEditorialOrEducationalDomain,
   matchCategoryInContent,
 } from '../detectors/category-classifier';
 import { ContentScanner } from '../detectors/content-scanner';
 import { analyzeFormsAndDom } from '../detectors/form-guard';
-import { analyzeHomograph, decodeHostnameIdn, toConfusableSkeleton } from '../detectors/homograph';
+import { analyzeHomograph, toConfusableSkeleton } from '../detectors/homograph';
+import {
+  analyzeAbusedHosting,
+  DEFAULT_ABUSED_HOSTING_PLATFORMS,
+  isAbusedHostingRoot,
+  matchAbusedHostingPlatform,
+} from '../detectors/hosting-guard';
 import {
   extractPhishingFeatures,
   GBDTClassifier,
   type GBDTModel,
 } from '../detectors/ml-classifier';
 import { evaluatePolicyGate, extractEtldPlusOne, isDomainInList } from '../detectors/policy-gate';
-import { analyzeTyposquatting, damerauLevenshtein } from '../detectors/typosquatting';
+import { analyzeRedirectChain } from '../detectors/redirect-tracker';
+import {
+  analyzeTyposquatting,
+  damerauLevenshtein,
+  getEffectiveSiteSld,
+} from '../detectors/typosquatting';
 import { analyzeUrlStructure, calculateShannonEntropy } from '../detectors/url-analyzer';
 import { AhoCorasick, type PatternEntry } from '../text/aho-corasick';
 import { normalizeText } from '../text/normalizer';
@@ -36,6 +51,8 @@ export interface EngineDependencies {
   threatPatterns: PatternEntry[];
   gbdtModel: GBDTModel;
   bloomFilter?: BloomFilterReader | null;
+  reputationFilter?: BloomFilterReader | null;
+  abusedHostingPlatforms?: string[];
 }
 
 export interface EvalContext {
@@ -58,7 +75,9 @@ export class GuardNetEngine {
   private readonly tldRisk: Record<string, number>;
   private readonly contentScanner: ContentScanner;
   private readonly mlClassifier: GBDTClassifier;
+  private readonly abusedHostingPlatforms: readonly string[];
   private bloomFilter: BloomFilterReader | null;
+  private reputationFilter: BloomFilterReader | null;
 
   constructor(deps: EngineDependencies) {
     this.brands = deps.brands;
@@ -67,21 +86,62 @@ export class GuardNetEngine {
     this.tldRisk = deps.tldRisk;
     this.contentScanner = new ContentScanner(deps.threatPatterns);
     this.mlClassifier = new GBDTClassifier(deps.gbdtModel);
+    this.abusedHostingPlatforms = deps.abusedHostingPlatforms ?? DEFAULT_ABUSED_HOSTING_PLATFORMS;
     this.bloomFilter = deps.bloomFilter ?? null;
+    this.reputationFilter = deps.reputationFilter ?? null;
   }
 
   updateBloomFilter(reader: BloomFilterReader | null): void {
     this.bloomFilter = reader;
   }
 
+  updateReputationFilter(reader: BloomFilterReader | null): void {
+    this.reputationFilter = reader;
+  }
+
+  isKnownThreatUrl(url: string): boolean {
+    const info = extractEtldPlusOne(url);
+    if (!info.hostname) return false;
+    return this.checkBloom(url, info.hostname, info.etldPlusOne) !== null;
+  }
+
+  isPopularOrTrustedHost(
+    hostname: string,
+    etldPlusOne: string,
+    whitelist: readonly string[],
+  ): boolean {
+    if (isDomainInList(hostname, whitelist)) return true;
+    if (this.trustedDomains.has(etldPlusOne) || this.trustedDomains.has(hostname)) return true;
+    return this.isPopularDomain(hostname, etldPlusOne);
+  }
+
+  isAbusedHostingHost(hostname: string): boolean {
+    return matchAbusedHostingPlatform(hostname, this.abusedHostingPlatforms) !== null;
+  }
+
+  getTldRiskWeight(publicSuffix: string): number {
+    const topTld = publicSuffix.split('.').pop() ?? '';
+    return this.tldRisk[publicSuffix] ?? this.tldRisk[topTld] ?? 0;
+  }
+
+  /**
+   * 2-tier Bloom check:
+   * - Always checks exact host+path and exact hostname (unless it is a bare shared-hosting root).
+   * - Only checks eTLD+1 when NOT on a shared hosting/UGC platform (so one malicious user page
+   *   on pages.dev, github.io, or sites.google.com never blocks unrelated sites on that platform).
+   */
   private checkBloom(url: string, hostname: string, etldPlusOne: string): ThreatSignal | null {
     if (!this.bloomFilter) return null;
 
     const urlKey = canonicalizeThreatKey(url);
+    const onSharedHosting =
+      matchAbusedHostingPlatform(hostname, this.abusedHostingPlatforms) !== null;
+    const isSharedRoot = isAbusedHostingRoot(hostname, this.abusedHostingPlatforms);
+
     const hit =
-      (etldPlusOne && this.bloomFilter.has(etldPlusOne)) ||
-      (hostname && this.bloomFilter.has(hostname)) ||
-      (urlKey !== null && this.bloomFilter.has(urlKey));
+      (urlKey !== null && this.bloomFilter.has(urlKey)) ||
+      (hostname !== '' && !isSharedRoot && this.bloomFilter.has(hostname)) ||
+      (!onSharedHosting && etldPlusOne !== '' && this.bloomFilter.has(etldPlusOne));
 
     if (!hit) return null;
 
@@ -91,16 +151,27 @@ export class GuardNetEngine {
       category: 'phishing',
       severity: 'critical',
       weight: 85,
-      evidence: etldPlusOne || hostname,
+      evidence: (onSharedHosting ? hostname : etldPlusOne) || hostname,
       i18nKey: 'signal.bloom.threatFeedHit',
-      i18nParams: { domain: etldPlusOne || hostname },
+      i18nParams: { domain: (onSharedHosting ? hostname : etldPlusOne) || hostname },
     };
   }
 
-  private computeMinBrandEditDist(hostname: string, etldPlusOne: string): number {
-    const decoded = decodeHostnameIdn(etldPlusOne);
-    const info = extractEtldPlusOne(decoded);
-    const sldSkeleton = toConfusableSkeleton(getSld(info.etldPlusOne, info.publicSuffix));
+  private isPopularDomain(hostname: string, etldPlusOne: string): boolean {
+    if (!this.reputationFilter) return false;
+    if (matchAbusedHostingPlatform(hostname, this.abusedHostingPlatforms) !== null) {
+      return false;
+    }
+    return Boolean(
+      (etldPlusOne && this.reputationFilter.has(etldPlusOne)) ||
+        (hostname && this.reputationFilter.has(hostname)),
+    );
+  }
+
+  private computeMinBrandEditDist(hostname: string, _etldPlusOne: string): number {
+    const rawSld = getEffectiveSiteSld(hostname, this.abusedHostingPlatforms);
+    if (!rawSld) return 10;
+    const sldSkeleton = toConfusableSkeleton(rawSld);
     if (!sldSkeleton) return 10;
 
     let minDist = 10;
@@ -142,6 +213,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'safe',
+        scanPhase: 'url_only',
         riskScore: 0,
         safetyScore: 100,
         mlProbability: null,
@@ -156,6 +228,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'safe',
+        scanPhase: 'url_only',
         riskScore: 0,
         safetyScore: 100,
         mlProbability: null,
@@ -171,6 +244,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'blocked',
+        scanPhase: 'url_only',
         riskScore: 100,
         safetyScore: 0,
         mlProbability: null,
@@ -185,6 +259,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'safe',
+        scanPhase: 'url_only',
         riskScore: 0,
         safetyScore: 100,
         mlProbability: null,
@@ -204,6 +279,7 @@ export class GuardNetEngine {
     const scored = aggregateRisk(domainInfo.etldPlusOne, signals, null, {
       autoBlockCritical: ctx.protection.autoBlockCritical,
       bloomHit: bloomSignal !== null,
+      isPopularDomain: this.isPopularDomain(domainInfo.hostname, domainInfo.etldPlusOne),
     });
 
     return {
@@ -211,6 +287,7 @@ export class GuardNetEngine {
       etldPlusOne: domainInfo.etldPlusOne,
       hostname: domainInfo.hostname,
       verdict: scored.verdict,
+      scanPhase: 'url_only',
       riskScore: scored.riskScore,
       safetyScore: scored.safetyScore,
       mlProbability: null,
@@ -239,6 +316,7 @@ export class GuardNetEngine {
         etldPlusOne: gate.domainInfo.etldPlusOne,
         hostname: gate.domainInfo.hostname,
         verdict: 'safe',
+        scanPhase: 'full_dom',
         riskScore: 0,
         safetyScore: 100,
         mlProbability: null,
@@ -255,6 +333,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'safe',
+        scanPhase: 'full_dom',
         riskScore: 0,
         safetyScore: 100,
         mlProbability: null,
@@ -269,6 +348,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'safe',
+        scanPhase: 'full_dom',
         riskScore: 0,
         safetyScore: 100,
         mlProbability: null,
@@ -284,6 +364,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'blocked',
+        scanPhase: 'full_dom',
         riskScore: 100,
         safetyScore: 0,
         mlProbability: null,
@@ -312,6 +393,7 @@ export class GuardNetEngine {
             etldPlusOne: domainInfo.etldPlusOne,
             hostname: domainInfo.hostname,
             verdict: 'blocked',
+            scanPhase: 'full_dom',
             riskScore: 100,
             safetyScore: 0,
             mlProbability: null,
@@ -345,6 +427,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'blocked',
+        scanPhase: 'full_dom',
         riskScore: 100,
         safetyScore: 0,
         mlProbability: null,
@@ -359,6 +442,7 @@ export class GuardNetEngine {
         etldPlusOne: domainInfo.etldPlusOne,
         hostname: domainInfo.hostname,
         verdict: 'safe',
+        scanPhase: 'full_dom',
         riskScore: 0,
         safetyScore: 100,
         mlProbability: null,
@@ -368,7 +452,7 @@ export class GuardNetEngine {
     }
 
     const hasSensitiveInputs = snapshot.forms.some(
-      (f) => f.hasPasswordInput || f.sensitiveFieldCount > 0,
+      (f) => f.hasPasswordInput || f.hasHiddenCredentialInput || f.sensitiveFieldCount > 0,
     );
 
     const signals: ThreatSignal[] = [];
@@ -382,11 +466,63 @@ export class GuardNetEngine {
     const brandMismatchSignals = analyzeBrandMismatch(domainInfo.hostname, snapshot, this.brands);
     signals.push(...brandMismatchSignals);
 
+    const isAbusedHosting =
+      matchAbusedHostingPlatform(domainInfo.hostname, this.abusedHostingPlatforms) !== null;
+    const hasBrandCue =
+      brandMismatchSignals.length > 0 || hasAnyBrandCue(domainInfo.hostname, snapshot, this.brands);
+    signals.push(
+      ...analyzeAbusedHosting(
+        domainInfo.hostname,
+        hasSensitiveInputs,
+        hasBrandCue,
+        this.abusedHostingPlatforms,
+      ),
+    );
+
     const formSignals = analyzeFormsAndDom(domainInfo.etldPlusOne, snapshot);
     signals.push(...formSignals);
 
+    if (snapshot.hasExfilSinkRef && hasSensitiveInputs) {
+      signals.push({
+        id: 'dom.exfil_sink_script',
+        layer: 'dom',
+        category: 'credential',
+        severity: 'critical',
+        weight: 75,
+        evidence: snapshot.exfilSinkHost || domainInfo.hostname,
+        i18nKey: 'signal.dom.exfilSinkScript',
+        i18nParams: { target: snapshot.exfilSinkHost || 'webhook' },
+      });
+    }
+
+    if (snapshot.hasClickFixLure) {
+      signals.push({
+        id: 'dom.clickfix_lure',
+        layer: 'dom',
+        category: 'malware',
+        severity: 'critical',
+        weight: 75,
+        evidence: domainInfo.hostname,
+        i18nKey: 'signal.dom.clickfixLure',
+      });
+    }
+
+    const isPopular = this.isPopularDomain(domainInfo.hostname, domainInfo.etldPlusOne);
+    signals.push(
+      ...analyzeRedirectChain(
+        hasSensitiveInputs,
+        isPopular,
+        snapshot.redirectHops ?? 0,
+        Boolean(snapshot.cameFromShortener),
+      ),
+    );
+
     const contentResult = this.contentScanner.scan(snapshot.visibleText, snapshot.title);
     signals.push(...contentResult.signals);
+
+    const hasFaviconMismatch =
+      brandMismatchSignals.some((s) => s.id.startsWith('dom.favicon_brand_mismatch')) ||
+      analyzeFaviconBrandMismatch(domainInfo.hostname, snapshot, this.brands).length > 0;
 
     let mlProbability: number | null = null;
     if (ctx.protection.mlClassifier) {
@@ -416,6 +552,12 @@ export class GuardNetEngine {
         urgencyDensity: contentResult.urgencyDensity,
         scamDensity: contentResult.scamDensity,
         brandMismatchFlag: brandMismatchSignals.length > 0,
+        isAbusedHosting,
+        deadLinkRatio: snapshot.deadLinkRatio ?? 0,
+        faviconBrandMismatch: hasFaviconMismatch,
+        hasExfilSinkRef: Boolean(snapshot.hasExfilSinkRef),
+        hasClickFixLure: Boolean(snapshot.hasClickFixLure),
+        redirectHopCount: snapshot.redirectHops ?? 0,
       });
 
       mlProbability = this.mlClassifier.predictProbability(features);
@@ -424,6 +566,7 @@ export class GuardNetEngine {
     const scored = aggregateRisk(domainInfo.etldPlusOne, signals, mlProbability, {
       autoBlockCritical: ctx.protection.autoBlockCritical,
       bloomHit: bloomSignal !== null,
+      isPopularDomain: isPopular,
     });
 
     return {
@@ -431,6 +574,7 @@ export class GuardNetEngine {
       etldPlusOne: domainInfo.etldPlusOne,
       hostname: domainInfo.hostname,
       verdict: scored.verdict,
+      scanPhase: 'full_dom',
       riskScore: scored.riskScore,
       safetyScore: scored.safetyScore,
       mlProbability,

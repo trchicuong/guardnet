@@ -1,11 +1,55 @@
+import { extractEtldPlusOne, isDomainInList } from '../core/detectors/policy-gate';
+import {
+  classifyExfiltrationSink,
+  detectClickFixPageLure,
+  detectExfilSinkInSource,
+  type RuntimeThreatKind,
+} from '../core/detectors/runtime-guard';
 import type { AnalysisResult, FormSnapshot, PageSnapshot } from '../core/engine/types';
-import { sendMessage } from '../platform/messaging';
+import { onMessage, sendMessage } from '../platform/messaging';
+import { getDictionary, type LanguageCode } from '../ui/i18n/dictionaries';
 import { formatSignalMessage } from '../ui/i18n/signal-messages';
 
 const MAX_VISIBLE_TEXT_CHARS = 50_000;
 const BANNER_HOST_ID = 'guardnet-banner-root';
 const SENSITIVE_FIELD_RE =
-  /password|passwd|pin|otp|token|cvv|cvc|card|credit|cccd|cmnd|passport|ssn|account|secret|seed/i;
+  /password|passwd|pin|otp|cvv|cvc|card.?num|credit.?card|cccd|cmnd|passport|ssn|secret|seed.?phrase|recovery.?phrase|private.?key|auth.?code|security.?code/i;
+
+const OAUTH_TEXT_RE =
+  /(?:sign|log)\s*in\s*(?:with|using|via)|continue\s*with|connect\s*with|dang\s*nhap\s*(?:bang|voi)|tiep\s*tuc\s*(?:bang|voi)/i;
+
+const OAUTH_PROVIDER_DOMAINS = [
+  'accounts.google.com',
+  'facebook.com',
+  'github.com',
+  'appleid.apple.com',
+  'login.microsoftonline.com',
+  'login.live.com',
+  'oauth.zaloapp.com',
+  'id.zalo.me',
+];
+
+const BENIGN_INFRA_IFRAME_DOMAINS = [
+  'googletagmanager.com',
+  'google.com',
+  'gstatic.com',
+  'recaptcha.net',
+  'challenges.cloudflare.com',
+  'hcaptcha.com',
+  'stripe.com',
+  'stripe.network',
+  'apple.com',
+  'intercom.io',
+  'intercomcdn.com',
+  'youtube.com',
+  'youtube-nocookie.com',
+  'vimeo.com',
+  'auth0.com',
+  'doubleclick.net',
+  'facebook.com',
+  'connect.facebook.net',
+  'cloudflareinsights.com',
+];
 
 function extractVisibleText(limit: number): string {
   const root = document.body ?? document.documentElement;
@@ -26,8 +70,31 @@ function extractVisibleText(limit: number): string {
   return out.slice(0, limit);
 }
 
-function collectPageSnapshot(): PageSnapshot {
+function isOAuthNode(node: Element, text: string): boolean {
+  if (OAUTH_TEXT_RE.test(text)) return true;
+  const interactive = node.closest('a, button, [role="button"]');
+  if (!interactive) return false;
+  const interactiveText = (interactive.getAttribute('aria-label') ?? interactive.textContent ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (OAUTH_TEXT_RE.test(interactiveText)) return true;
+  const href = interactive.getAttribute('href');
+  if (href) {
+    try {
+      const parsed = new URL(href, window.location.href);
+      if (isDomainInList(parsed.hostname, OAUTH_PROVIDER_DOMAINS)) {
+        return true;
+      }
+    } catch {
+      // Ignore malformed href
+    }
+  }
+  return false;
+}
+
+export function collectPageSnapshot(): PageSnapshot {
   const visibleText = extractVisibleText(MAX_VISIBLE_TEXT_CHARS);
+  const pageDomainInfo = extractEtldPlusOne(window.location.href);
 
   const forms: FormSnapshot[] = [];
   const formEls = document.querySelectorAll('form');
@@ -49,6 +116,7 @@ function collectPageSnapshot(): PageSnapshot {
     for (let j = 0; j < inputs.length; j++) {
       const el = inputs[j] as HTMLInputElement;
       const type = (el.type ?? '').toLowerCase();
+      if (type === 'hidden') continue;
       if (type === 'password') {
         hasPasswordInput = true;
       }
@@ -59,13 +127,22 @@ function collectPageSnapshot(): PageSnapshot {
     }
 
     const style = window.getComputedStyle(form);
-    const isHidden =
-      style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0';
+    const rect = form.getBoundingClientRect();
+    const isCrossOriginAction = Boolean(
+      actionUrl &&
+        extractEtldPlusOne(actionUrl).etldPlusOne &&
+        extractEtldPlusOne(actionUrl).etldPlusOne !== pageDomainInfo.etldPlusOne,
+    );
+    const isSneakyHidden =
+      style.opacity === '0' ||
+      style.visibility === 'hidden' ||
+      (style.display !== 'none' && (rect.width <= 2 || rect.height <= 2)) ||
+      (style.display === 'none' && isCrossOriginAction);
 
     forms.push({
       actionUrl,
       hasPasswordInput,
-      hasHiddenCredentialInput: isHidden && (hasPasswordInput || sensitiveFieldCount > 0),
+      hasHiddenCredentialInput: isSneakyHidden && (hasPasswordInput || sensitiveFieldCount > 0),
       sensitiveFieldCount,
       inputCount: inputs.length,
     });
@@ -90,8 +167,9 @@ function collectPageSnapshot(): PageSnapshot {
     const src = frame.getAttribute('src');
     if (!src) continue;
     try {
-      const targetOrigin = new URL(src, window.location.href).origin;
-      if (targetOrigin === window.location.origin) continue;
+      const parsedSrc = new URL(src, window.location.href);
+      if (parsedSrc.origin === window.location.origin) continue;
+      if (isDomainInList(parsedSrc.hostname, BENIGN_INFRA_IFRAME_DOMAINS)) continue;
       const st = window.getComputedStyle(frame);
       const rect = frame.getBoundingClientRect();
       if (
@@ -111,20 +189,30 @@ function collectPageSnapshot(): PageSnapshot {
 
   const anchors = document.querySelectorAll('a[href]');
   let externalLinks = 0;
+  let validNavLinks = 0;
+  let deadLinks = 0;
   const sampledLinks = Math.min(anchors.length, 150);
   for (let i = 0; i < sampledLinks; i++) {
-    const href = anchors[i]!.getAttribute('href');
-    if (!href || href.startsWith('#') || href.startsWith('javascript:')) continue;
+    const href = (anchors[i]!.getAttribute('href') ?? '').trim();
+    if (!href || href === '#' || href.startsWith('#') || href.startsWith('javascript:')) {
+      deadLinks++;
+      continue;
+    }
     try {
       const parsed = new URL(href, window.location.href);
-      if (parsed.hostname && parsed.hostname !== window.location.hostname) {
-        externalLinks++;
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        validNavLinks++;
+        const linkEtld = extractEtldPlusOne(parsed.hostname).etldPlusOne;
+        if (linkEtld && linkEtld !== pageDomainInfo.etldPlusOne) {
+          externalLinks++;
+        }
       }
     } catch {
-      // Ignore
+      // Ignore malformed link
     }
   }
-  const externalLinkRatio = sampledLinks > 0 ? externalLinks / sampledLinks : 0;
+  const externalLinkRatio = validNavLinks > 0 ? externalLinks / validNavLinks : 0;
+  const deadLinkRatio = sampledLinks >= 4 ? deadLinks / sampledLinks : 0;
 
   let mixedContentCount = 0;
   if (window.location.protocol === 'https:') {
@@ -133,14 +221,31 @@ function collectPageSnapshot(): PageSnapshot {
   }
 
   const brandCues: string[] = [];
+  const oauthProviders = new Set<string>();
   const cueNodes = document.querySelectorAll('h1, h2, img[alt], [aria-label], form legend');
   for (let i = 0; i < Math.min(cueNodes.length, 25); i++) {
     const node = cueNodes[i]!;
     const txt =
       node.getAttribute('alt') ?? node.getAttribute('aria-label') ?? node.textContent ?? '';
     const cleaned = txt.replace(/\s+/g, ' ').trim();
-    if (cleaned && cleaned.length <= 120) {
-      brandCues.push(cleaned);
+    if (!cleaned || cleaned.length > 120) continue;
+    if (isOAuthNode(node, cleaned)) {
+      oauthProviders.add(cleaned.slice(0, 60));
+      continue;
+    }
+    brandCues.push(cleaned);
+  }
+
+  let faviconUrl: string | null = null;
+  const iconEl = document.querySelector(
+    'link[rel~="icon" i], link[rel="apple-touch-icon" i], link[rel="shortcut icon" i]',
+  );
+  const iconHref = iconEl?.getAttribute('href');
+  if (iconHref) {
+    try {
+      faviconUrl = new URL(iconHref, window.location.href).href;
+    } catch {
+      faviconUrl = null;
     }
   }
 
@@ -183,6 +288,33 @@ function collectPageSnapshot(): PageSnapshot {
     }
   }
 
+  let hasExfilSinkRef = false;
+  let exfilSinkHost: string | null = null;
+  for (const f of forms) {
+    if (f.actionUrl) {
+      const sinkMatch = classifyExfiltrationSink(f.actionUrl, window.location.hostname);
+      if (sinkMatch) {
+        hasExfilSinkRef = true;
+        exfilSinkHost = sinkMatch.targetHost;
+        break;
+      }
+    }
+  }
+  if (!hasExfilSinkRef) {
+    const scripts = document.querySelectorAll('script:not([src])');
+    let inlineSource = '';
+    for (let i = 0; i < Math.min(scripts.length, 15) && inlineSource.length < 50_000; i++) {
+      inlineSource += `\n${scripts[i]?.textContent ?? ''}`;
+    }
+    const inlineMatch = detectExfilSinkInSource(inlineSource, window.location.hostname);
+    if (inlineMatch) {
+      hasExfilSinkRef = true;
+      exfilSinkHost = inlineMatch.targetHost;
+    }
+  }
+
+  const hasClickFixLure = detectClickFixPageLure(visibleText);
+
   return {
     url: window.location.href,
     hostname: window.location.hostname,
@@ -200,6 +332,12 @@ function collectPageSnapshot(): PageSnapshot {
     brandCues,
     metaRefreshDelaySec,
     hasFullscreenCredentialOverlay,
+    faviconUrl,
+    deadLinkRatio,
+    oauthProviders: Array.from(oauthProviders),
+    hasExfilSinkRef,
+    exfilSinkHost,
+    hasClickFixLure,
   };
 }
 
@@ -238,11 +376,12 @@ function removeBanner(): void {
 
 function renderShadowBanner(
   result: AnalysisResult,
-  lang: 'en' | 'vi',
+  lang: LanguageCode,
   onDismiss: () => void,
 ): void {
   removeBanner();
 
+  const dict = getDictionary(lang);
   const isDanger = result.verdict === 'danger';
   const accent = isDanger ? '#D70015' : '#B25000';
   const host = document.createElement('div');
@@ -310,18 +449,12 @@ function renderShadowBanner(
   titleWrap.className = 'gn-title-wrap';
   titleWrap.appendChild(createShieldSvg(accent));
   const titleText = document.createElement('span');
-  titleText.textContent = isDanger
-    ? lang === 'vi'
-      ? 'GuardNet: Nguy co cao'
-      : 'GuardNet: High Risk Detected'
-    : lang === 'vi'
-      ? 'GuardNet: Canh bao than trong'
-      : 'GuardNet: Caution Advised';
+  titleText.textContent = isDanger ? dict.banner.dangerTitle : dict.banner.cautionTitle;
   titleWrap.appendChild(titleText);
 
   const scoreEl = document.createElement('span');
   scoreEl.className = 'gn-score';
-  scoreEl.textContent = `Risk ${result.riskScore}/100`;
+  scoreEl.textContent = `${dict.verdict.riskScore} ${result.riskScore}/100`;
 
   head.append(titleWrap, scoreEl);
 
@@ -342,7 +475,7 @@ function renderShadowBanner(
   const dismissBtn = document.createElement('button');
   dismissBtn.type = 'button';
   dismissBtn.className = 'gn-btn';
-  dismissBtn.textContent = lang === 'vi' ? 'Bo qua' : 'Dismiss';
+  dismissBtn.textContent = dict.banner.dismiss;
   dismissBtn.addEventListener('click', () => {
     removeBanner();
     onDismiss();
@@ -360,18 +493,57 @@ export default defineContentScript({
   main() {
     const dismissedUrls = new Set<string>();
     let lastAnalyzedUrl = '';
+    let lastPasswordCount = 0;
+    let dynamicRescanCount = 0;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let activeBannerResult: AnalysisResult | null = null;
+    let currentLang: LanguageCode = 'en';
 
-    const runAnalysis = async () => {
+    onMessage('collectCurrentPageSnapshot', () => {
+      return collectPageSnapshot();
+    });
+
+    if (chrome.storage?.onChanged) {
+      chrome.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName !== 'local' || !changes.guardnet_config_v2?.newValue) return;
+        const nextCfg = changes.guardnet_config_v2.newValue as {
+          settings?: { language?: LanguageCode };
+        };
+        const nextLang = nextCfg.settings?.language;
+        if (nextLang && nextLang !== currentLang) {
+          currentLang = nextLang;
+          if (
+            activeBannerResult &&
+            document.getElementById(BANNER_HOST_ID) &&
+            !dismissedUrls.has(window.location.href)
+          ) {
+            renderShadowBanner(activeBannerResult, currentLang, () => {
+              dismissedUrls.add(window.location.href);
+              activeBannerResult = null;
+            });
+          }
+        }
+      });
+    }
+
+    const getPasswordCount = () => document.querySelectorAll('input[type="password"]').length;
+
+    const runAnalysis = async (force = false) => {
       const currentUrl = window.location.href;
-      if (
-        currentUrl.startsWith('chrome-extension://') ||
-        currentUrl.startsWith('chrome://') ||
-        currentUrl === lastAnalyzedUrl
-      ) {
+      if (currentUrl.startsWith('chrome-extension://') || currentUrl.startsWith('chrome://')) {
         return;
       }
-      lastAnalyzedUrl = currentUrl;
+
+      const urlChanged = currentUrl !== lastAnalyzedUrl;
+      if (!urlChanged && !force) {
+        return;
+      }
+
+      if (urlChanged) {
+        lastAnalyzedUrl = currentUrl;
+        dynamicRescanCount = 0;
+      }
+      lastPasswordCount = getPasswordCount();
 
       try {
         const snapshot = collectPageSnapshot();
@@ -381,11 +553,14 @@ export default defineContentScript({
           !dismissedUrls.has(currentUrl)
         ) {
           const status = await sendMessage('getTabStatus', {});
-          const lang = status.config.settings.language;
-          renderShadowBanner(result, lang, () => {
+          currentLang = status.config.settings.language;
+          activeBannerResult = result;
+          renderShadowBanner(result, currentLang, () => {
             dismissedUrls.add(currentUrl);
+            activeBannerResult = null;
           });
         } else {
+          activeBannerResult = null;
           removeBanner();
         }
       } catch {
@@ -393,26 +568,96 @@ export default defineContentScript({
       }
     };
 
-    const scheduleCheck = () => {
+    const scheduleCheck = (delayMs = 800, force = false) => {
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
-        if (window.location.href !== lastAnalyzedUrl) {
-          void runAnalysis();
+        const urlChanged = window.location.href !== lastAnalyzedUrl;
+        if (urlChanged || force) {
+          void runAnalysis(force);
         }
-      }, 600);
+      }, delayMs);
     };
 
     void runAnalysis();
-    window.addEventListener('popstate', scheduleCheck);
-    window.addEventListener('hashchange', scheduleCheck);
+    window.addEventListener('popstate', () => scheduleCheck(600, false));
+    window.addEventListener('hashchange', () => scheduleCheck(600, false));
 
     const observer = new MutationObserver(() => {
       if (window.location.href !== lastAnalyzedUrl) {
-        scheduleCheck();
+        scheduleCheck(600, false);
+        return;
+      }
+      const pwdCount = getPasswordCount();
+      if (pwdCount > lastPasswordCount && dynamicRescanCount < 3) {
+        dynamicRescanCount++;
+        lastPasswordCount = pwdCount;
+        scheduleCheck(800, true);
       }
     });
     if (document.documentElement) {
       observer.observe(document.documentElement, { childList: true, subtree: true });
     }
+
+    const handleRuntimeAlert = async (kind: RuntimeThreatKind, evidence: string) => {
+      const currentUrl = window.location.href;
+      try {
+        const escalated = await sendMessage('reportRuntimeThreat', {
+          url: currentUrl,
+          kind,
+          evidence: evidence.slice(0, 120),
+        });
+        if (escalated && (escalated.verdict === 'danger' || escalated.verdict === 'caution')) {
+          const status = await sendMessage('getTabStatus', {});
+          currentLang = status.config.settings.language;
+          activeBannerResult = escalated;
+          renderShadowBanner(escalated, currentLang, () => {
+            dismissedUrls.add(currentUrl);
+            activeBannerResult = null;
+          });
+        }
+      } catch {
+        // Ignore if extension context invalidated
+      }
+    };
+
+    window.addEventListener('guardnet:runtime-alert', (ev: Event) => {
+      const rawDetail = (ev as CustomEvent<unknown>).detail;
+      if (typeof rawDetail !== 'string') return;
+      try {
+        const parsed = JSON.parse(rawDetail) as { kind?: unknown; evidence?: unknown };
+        if (
+          (parsed.kind === 'telegram_exfil' ||
+            parsed.kind === 'webhook_exfil' ||
+            parsed.kind === 'clickfix_clipboard') &&
+          typeof parsed.evidence === 'string'
+        ) {
+          void handleRuntimeAlert(parsed.kind, parsed.evidence);
+        }
+      } catch {
+        // Ignore malformed custom event
+      }
+    });
+
+    document.addEventListener(
+      'submit',
+      (e: SubmitEvent) => {
+        const form = e.target as HTMLFormElement | null;
+        if (!form?.querySelector('input[type="password"]')) return;
+        const actionAttr = form.getAttribute('action');
+        if (!actionAttr) return;
+        try {
+          const actionUrl = new URL(actionAttr, window.location.href).href;
+          const match = classifyExfiltrationSink(actionUrl, window.location.hostname);
+          if (match) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            void handleRuntimeAlert(match.kind, match.targetHost);
+          }
+        } catch {
+          // Ignore invalid form action
+        }
+      },
+      true,
+    );
   },
 });

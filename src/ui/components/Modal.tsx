@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export function Modal({
   open,
@@ -14,6 +15,7 @@ export function Modal({
   description?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -33,7 +35,7 @@ export function Modal({
             <Dialog.Close asChild>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t.common.close}
                 className="rounded-full p-1.5 text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-subtle)] hover:text-[var(--gn-text)] transition-colors cursor-pointer"
               >
                 <X size={16} strokeWidth={1.75} />

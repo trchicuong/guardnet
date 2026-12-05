@@ -43,7 +43,7 @@ export function ProtectionSection({
   onConfigUpdate: (cfg: StoredConfig) => void;
   onRunProtected: (actionKey: ProtectedActionKey | null, fn: () => Promise<void>) => Promise<void>;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [syncing, setSyncing] = useState(false);
   const { protection } = config.settings;
   const { feedState, stats } = config;
@@ -232,7 +232,9 @@ export function ProtectionSection({
               </div>
               <div className="font-mono-num font-medium mt-1">
                 {feedState.lastSyncedAt
-                  ? new Date(feedState.lastSyncedAt).toLocaleDateString()
+                  ? new Date(feedState.lastSyncedAt).toLocaleDateString(
+                      lang === 'vi' ? 'vi-VN' : 'en-US',
+                    )
                   : t.options.protection.never}
               </div>
             </div>

@@ -3,7 +3,7 @@
     "id": "google",
     "name": "Google",
     "officialDomains": ["google.com", "google.com.vn", "accounts.google.com", "gmail.com", "youtube.com"],
-    "cues": ["google", "gmail", "google workspace", "sign in with google"]
+    "cues": ["google", "gmail", "google workspace", "google account", "google security"]
   },
   {
     "id": "facebook",
@@ -44,8 +44,14 @@
   {
     "id": "github",
     "name": "GitHub",
-    "officialDomains": ["github.com", "github.io"],
+    "officialDomains": ["github.com"],
     "cues": ["github", "github account"]
+  },
+  {
+    "id": "gitlab",
+    "name": "GitLab",
+    "officialDomains": ["gitlab.com"],
+    "cues": ["gitlab account", "gitlab sign in"]
   },
   {
     "id": "instagram",
@@ -58,6 +64,216 @@
     "name": "LinkedIn",
     "officialDomains": ["linkedin.com"],
     "cues": ["linkedin", "linkedin account"]
+  },
+  {
+    "id": "tiktok",
+    "name": "TikTok",
+    "officialDomains": ["tiktok.com"],
+    "cues": ["tiktok", "tiktok shop", "tiktok creator"]
+  },
+  {
+    "id": "x_twitter",
+    "name": "X / Twitter",
+    "officialDomains": ["x.com", "twitter.com"],
+    "cues": ["twitter account", "x verification"]
+  },
+  {
+    "id": "whatsapp",
+    "name": "WhatsApp",
+    "officialDomains": ["whatsapp.com", "web.whatsapp.com"],
+    "cues": ["whatsapp", "whatsapp web"]
+  },
+  {
+    "id": "telegram",
+    "name": "Telegram",
+    "officialDomains": ["telegram.org", "web.telegram.org", "t.me"],
+    "cues": ["telegram web", "telegram security", "telegram verification"]
+  },
+  {
+    "id": "discord",
+    "name": "Discord",
+    "officialDomains": ["discord.com", "discordapp.com"],
+    "cues": ["discord nitro", "discord login", "discord verification"]
+  },
+  {
+    "id": "steam",
+    "name": "Steam",
+    "officialDomains": ["steampowered.com", "steamcommunity.com"],
+    "cues": ["steam community", "steam guard", "steam trade"]
+  },
+  {
+    "id": "roblox",
+    "name": "Roblox",
+    "officialDomains": ["roblox.com"],
+    "cues": ["roblox", "robux giveaway"]
+  },
+  {
+    "id": "adobe",
+    "name": "Adobe",
+    "officialDomains": ["adobe.com", "account.adobe.com"],
+    "cues": ["adobe creative cloud", "adobe acrobat sign", "adobe id"]
+  },
+  {
+    "id": "dropbox",
+    "name": "Dropbox",
+    "officialDomains": ["dropbox.com"],
+    "cues": ["dropbox", "dropbox shared file"]
+  },
+  {
+    "id": "docusign",
+    "name": "DocuSign",
+    "officialDomains": ["docusign.com", "docusign.net"],
+    "cues": ["docusign", "review docusign document"]
+  },
+  {
+    "id": "zoom",
+    "name": "Zoom",
+    "officialDomains": ["zoom.us", "zoom.com"],
+    "cues": ["zoom meeting", "zoom workplace"]
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "officialDomains": ["slack.com"],
+    "cues": ["slack workspace", "slack sign in"]
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "officialDomains": ["notion.so", "notion.com"],
+    "cues": ["notion workspace", "notion login"]
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "officialDomains": ["openai.com", "chatgpt.com"],
+    "cues": ["openai", "chatgpt account"]
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "officialDomains": ["cloudflare.com", "dash.cloudflare.com"],
+    "cues": ["cloudflare dashboard", "cloudflare zero trust"]
+  },
+  {
+    "id": "stripe",
+    "name": "Stripe",
+    "officialDomains": ["stripe.com", "dashboard.stripe.com"],
+    "cues": ["stripe dashboard", "stripe payout"]
+  },
+  {
+    "id": "atlassian",
+    "name": "Atlassian",
+    "officialDomains": ["atlassian.com", "id.atlassian.com"],
+    "cues": ["atlassian account", "jira login", "bitbucket login"]
+  },
+  {
+    "id": "dhl",
+    "name": "DHL",
+    "officialDomains": ["dhl.com", "dhl.de"],
+    "cues": ["dhl express", "dhl delivery", "dhl parcel"]
+  },
+  {
+    "id": "fedex",
+    "name": "FedEx",
+    "officialDomains": ["fedex.com"],
+    "cues": ["fedex tracking", "fedex delivery"]
+  },
+  {
+    "id": "ups",
+    "name": "UPS",
+    "officialDomains": ["ups.com"],
+    "cues": ["ups delivery", "ups tracking"]
+  },
+  {
+    "id": "chase",
+    "name": "Chase",
+    "officialDomains": ["chase.com"],
+    "cues": ["chase bank", "chase online banking", "jpmorgan chase"]
+  },
+  {
+    "id": "bankofamerica",
+    "name": "Bank of America",
+    "officialDomains": ["bankofamerica.com"],
+    "cues": ["bank of america", "bofa online"]
+  },
+  {
+    "id": "wellsfargo",
+    "name": "Wells Fargo",
+    "officialDomains": ["wellsfargo.com"],
+    "cues": ["wells fargo"]
+  },
+  {
+    "id": "citibank",
+    "name": "Citibank",
+    "officialDomains": ["citi.com", "citibank.com", "citibank.com.vn"],
+    "cues": ["citibank", "citi online"]
+  },
+  {
+    "id": "wise",
+    "name": "Wise",
+    "officialDomains": ["wise.com"],
+    "cues": ["wise account", "wise transfer"]
+  },
+  {
+    "id": "revolut",
+    "name": "Revolut",
+    "officialDomains": ["revolut.com"],
+    "cues": ["revolut", "revolut app"]
+  },
+  {
+    "id": "binance",
+    "name": "Binance",
+    "officialDomains": ["binance.com", "binance.us"],
+    "cues": ["binance", "binance wallet", "binance verification"]
+  },
+  {
+    "id": "coinbase",
+    "name": "Coinbase",
+    "officialDomains": ["coinbase.com"],
+    "cues": ["coinbase", "coinbase wallet"]
+  },
+  {
+    "id": "metamask",
+    "name": "MetaMask",
+    "officialDomains": ["metamask.io"],
+    "cues": ["metamask", "metamask wallet"]
+  },
+  {
+    "id": "trustwallet",
+    "name": "Trust Wallet",
+    "officialDomains": ["trustwallet.com"],
+    "cues": ["trust wallet", "trustwallet"]
+  },
+  {
+    "id": "okx",
+    "name": "OKX",
+    "officialDomains": ["okx.com"],
+    "cues": ["okx exchange", "okx wallet"]
+  },
+  {
+    "id": "bybit",
+    "name": "Bybit",
+    "officialDomains": ["bybit.com"],
+    "cues": ["bybit", "bybit exchange"]
+  },
+  {
+    "id": "phantom",
+    "name": "Phantom",
+    "officialDomains": ["phantom.app", "phantom.com"],
+    "cues": ["phantom wallet"]
+  },
+  {
+    "id": "ledger",
+    "name": "Ledger",
+    "officialDomains": ["ledger.com"],
+    "cues": ["ledger live", "ledger wallet"]
+  },
+  {
+    "id": "kraken",
+    "name": "Kraken",
+    "officialDomains": ["kraken.com"],
+    "cues": ["kraken exchange", "kraken pro"]
   },
   {
     "id": "vietcombank",
@@ -120,6 +336,78 @@
     "cues": ["tpbank", "tpbank mobile"]
   },
   {
+    "id": "msb",
+    "name": "MSB",
+    "officialDomains": ["msb.com.vn", "ebank.msb.com.vn"],
+    "cues": ["ngan hang msb", "msb mbank", "hang hai msb"]
+  },
+  {
+    "id": "hdbank",
+    "name": "HDBank",
+    "officialDomains": ["hdbank.com.vn", "ebanking.hdbank.com.vn"],
+    "cues": ["hdbank", "happy digital bank"]
+  },
+  {
+    "id": "vib",
+    "name": "VIB",
+    "officialDomains": ["vib.com.vn", "myvib.vib.com.vn"],
+    "cues": ["myvib", "ngan hang vib", "ngan hang quoc te vib"]
+  },
+  {
+    "id": "shb",
+    "name": "SHB",
+    "officialDomains": ["shb.com.vn", "ibanking.shb.com.vn"],
+    "cues": ["ngan hang shb", "shb mobile", "saigon hanoi bank"]
+  },
+  {
+    "id": "ocb",
+    "name": "OCB",
+    "officialDomains": ["ocb.com.vn", "omni.ocb.com.vn"],
+    "cues": ["ocb omni", "ngan hang phuong dong"]
+  },
+  {
+    "id": "eximbank",
+    "name": "Eximbank",
+    "officialDomains": ["eximbank.com.vn", "edigi.eximbank.com.vn"],
+    "cues": ["eximbank", "eximbank edigi"]
+  },
+  {
+    "id": "seabank",
+    "name": "SeABank",
+    "officialDomains": ["seabank.com.vn", "seanet.vn"],
+    "cues": ["seabank", "seamobile"]
+  },
+  {
+    "id": "lpbank",
+    "name": "LPBank",
+    "officialDomains": ["lpbank.com.vn", "lienvietpostbank.com.vn"],
+    "cues": ["lpbank", "lienvietpostbank"]
+  },
+  {
+    "id": "namabank",
+    "name": "Nam A Bank",
+    "officialDomains": ["namabank.com.vn"],
+    "cues": ["nam a bank", "open banking nam a"]
+  },
+  {
+    "id": "timo",
+    "name": "Timo",
+    "officialDomains": ["timo.vn", "my.timo.vn"],
+    "cues": ["timo digital bank", "timo bank"]
+  },
+  {
+    "id": "cake",
+    "name": "Cake by VPBank",
+    "officialDomains": ["cake.vn"],
+    "cues": ["cake by vpbank", "ngan hang so cake"]
+  },
+  {
+    "id": "shinhan",
+    "name": "Shinhan Bank",
+    "officialDomains": ["shinhan.com.vn", "sol.shinhan.com.vn"],
+    "cues": ["shinhan bank", "shinhan sol"]
+  },
+  {
     "id": "momo",
     "name": "MoMo",
     "officialDomains": ["momo.vn"],
@@ -128,8 +416,14 @@
   {
     "id": "zalopay",
     "name": "ZaloPay",
-    "officialDomains": ["zalopay.vn", "zalo.me"],
+    "officialDomains": ["zalopay.vn", "zalopay.com.vn", "zalo.me"],
     "cues": ["zalopay", "vi zalopay", "zalo security"]
+  },
+  {
+    "id": "vnpay",
+    "name": "VNPAY",
+    "officialDomains": ["vnpay.vn", "vnpayment.vn"],
+    "cues": ["vnpay", "vi vnpay", "vnpay qr"]
   },
   {
     "id": "shopee",
@@ -150,6 +444,60 @@
     "cues": ["lazada", "lazwallet"]
   },
   {
+    "id": "viettel",
+    "name": "Viettel",
+    "officialDomains": ["viettel.vn", "vietteltelecom.vn", "viettelmoney.vn"],
+    "cues": ["my viettel", "viettel money", "viettel telecom"]
+  },
+  {
+    "id": "vnpt",
+    "name": "VNPT",
+    "officialDomains": ["vnpt.com.vn", "vnptpay.vn"],
+    "cues": ["vnpt money", "vnpt pay", "my vnpt"]
+  },
+  {
+    "id": "mobifone",
+    "name": "MobiFone",
+    "officialDomains": ["mobifone.vn"],
+    "cues": ["my mobifone", "mobifone money"]
+  },
+  {
+    "id": "evn",
+    "name": "EVN",
+    "officialDomains": ["evn.com.vn", "cskh.evnspc.vn", "cskh.evnhanoi.vn", "cskh.npc.com.vn", "cskh.cpc.vn"],
+    "cues": ["evn cskh", "dien luc viet nam", "tap doan dien luc"]
+  },
+  {
+    "id": "ghn",
+    "name": "Giao Hang Nhanh",
+    "officialDomains": ["ghn.vn"],
+    "cues": ["giao hang nhanh", "ghn express"]
+  },
+  {
+    "id": "ghtk",
+    "name": "Giao Hang Tiet Kiem",
+    "officialDomains": ["ghtk.vn", "giaohangtietkiem.vn"],
+    "cues": ["giao hang tiet kiem", "ghtk"]
+  },
+  {
+    "id": "viettelpost",
+    "name": "Viettel Post",
+    "officialDomains": ["viettelpost.com.vn"],
+    "cues": ["viettel post", "viettelpost"]
+  },
+  {
+    "id": "ssi",
+    "name": "SSI",
+    "officialDomains": ["ssi.com.vn", "iboard.ssi.com.vn"],
+    "cues": ["chung khoan ssi", "ssi iboard"]
+  },
+  {
+    "id": "vndirect",
+    "name": "VNDirect",
+    "officialDomains": ["vndirect.com.vn"],
+    "cues": ["vndirect", "chung khoan vndirect"]
+  },
+  {
     "id": "vneid",
     "name": "VNeID",
     "officialDomains": ["vneid.gov.vn", "bocongan.gov.vn"],
@@ -166,5 +514,17 @@
     "name": "Tong Cuc Thue",
     "officialDomains": ["gdt.gov.vn", "thuedientu.gdt.gov.vn"],
     "cues": ["tong cuc thue", "thue dien tu", "etax mobile"]
+  },
+  {
+    "id": "bhxh",
+    "name": "Bao Hiem Xa Hoi",
+    "officialDomains": ["baohiemxahoi.gov.vn"],
+    "cues": ["vssid", "bao hiem xa hoi viet nam"]
+  },
+  {
+    "id": "customs",
+    "name": "Hai Quan Viet Nam",
+    "officialDomains": ["customs.gov.vn"],
+    "cues": ["tong cuc hai quan", "hai quan viet nam"]
   }
 ]

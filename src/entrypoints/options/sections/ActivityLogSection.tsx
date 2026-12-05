@@ -6,7 +6,7 @@ import type { ProtectedActionKey, StoredConfig } from '../../../platform/schemas
 import { Badge, verdictToTone } from '../../../ui/components/Badge';
 import { Button } from '../../../ui/components/Button';
 import { Card } from '../../../ui/components/Card';
-import { formatSignalMessage, useI18n } from '../../../ui/i18n';
+import { formatActivitySignal, useI18n } from '../../../ui/i18n';
 
 export function ActivityLogSection({
   config,
@@ -126,7 +126,7 @@ export function ActivityLogSection({
                 {entries.map((entry) => (
                   <tr key={entry.id}>
                     <td className="px-4 py-3 font-mono-num text-[var(--gn-text-secondary)] whitespace-nowrap">
-                      {new Date(entry.timestamp).toLocaleString()}
+                      {new Date(entry.timestamp).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US')}
                     </td>
                     <td className="px-4 py-3 font-mono-num font-medium">
                       {entry.etldPlusOne || '—'}
@@ -136,7 +136,7 @@ export function ActivityLogSection({
                     </td>
                     <td className="px-4 py-3 font-mono-num">{entry.riskScore}</td>
                     <td className="px-4 py-3 text-[var(--gn-text-secondary)]">
-                      {formatSignalMessage(entry.topSignalKey, lang)}
+                      {formatActivitySignal(entry.topSignalKey, lang, entry.etldPlusOne)}
                     </td>
                   </tr>
                 ))}

@@ -19,6 +19,12 @@ export const GBDT_FEATURE_NAMES = [
   'urgencyDensity',
   'scamDensity',
   'brandMismatchFlag',
+  'isAbusedHosting',
+  'deadLinkRatio',
+  'faviconBrandMismatch',
+  'hasExfilSinkRef',
+  'hasClickFixLure',
+  'redirectHopCount',
 ] as const;
 
 export type GBDTNode = { v: number } | { f: number; t: number; l: GBDTNode; r: GBDTNode };
@@ -51,6 +57,12 @@ export interface PhishingFeatureInput {
   urgencyDensity: number;
   scamDensity: number;
   brandMismatchFlag: boolean;
+  isAbusedHosting?: boolean;
+  deadLinkRatio?: number;
+  faviconBrandMismatch?: boolean;
+  hasExfilSinkRef?: boolean;
+  hasClickFixLure?: boolean;
+  redirectHopCount?: number;
 }
 
 export function extractPhishingFeatures(input: PhishingFeatureInput): number[] {
@@ -81,6 +93,12 @@ export function extractPhishingFeatures(input: PhishingFeatureInput): number[] {
     Math.min(1, Math.max(0, input.urgencyDensity)),
     Math.min(1, Math.max(0, input.scamDensity)),
     input.brandMismatchFlag ? 1 : 0,
+    input.isAbusedHosting ? 1 : 0,
+    Math.min(1, Math.max(0, input.deadLinkRatio ?? 0)),
+    input.faviconBrandMismatch ? 1 : 0,
+    input.hasExfilSinkRef ? 1 : 0,
+    input.hasClickFixLure ? 1 : 0,
+    Math.min(5, Math.max(0, input.redirectHopCount ?? 0)),
   ];
 }
 

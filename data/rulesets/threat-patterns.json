@@ -28,7 +28,13 @@
     { "pattern": "dinh danh muc 2", "weight": 16 },
     { "pattern": "cap nhat vneid", "weight": 18 },
     { "pattern": "tai khoan co dau hieu bat thuong", "weight": 16 },
-    { "pattern": "khoa chieu ghi no", "weight": 18 }
+    { "pattern": "khoa chieu ghi no", "weight": 18 },
+    { "pattern": "ngung cung cap dien", "weight": 16 },
+    { "pattern": "cat dien trong 2 gio", "weight": 18 },
+    { "pattern": "vi pham phat nguoi", "weight": 16 },
+    { "pattern": "hoan thue thu nhap", "weight": 14 },
+    { "pattern": "nang han muc the", "weight": 14 },
+    { "pattern": "giao hang that bai", "weight": 12 }
   ],
   "scam": [
     { "pattern": "congratulations you won", "weight": 20 },
@@ -41,6 +47,9 @@
     { "pattern": "lottery winner", "weight": 18 },
     { "pattern": "click here to claim", "weight": 16 },
     { "pattern": "connect wallet to claim", "weight": 22 },
+    { "pattern": "validate your wallet", "weight": 22 },
+    { "pattern": "synchronize wallet", "weight": 22 },
+    { "pattern": "ket noi vi nhan airdrop", "weight": 22 },
     { "pattern": "trung thuong", "weight": 18 },
     { "pattern": "nhan qua mien phi", "weight": 18 },
     { "pattern": "nhan thuong ngay", "weight": 18 },
@@ -66,14 +75,20 @@
     { "pattern": "canh bao virus khan cap", "weight": 24 },
     { "pattern": "tai app vneid apk", "weight": 28 },
     { "pattern": "ho tro dich vu cong apk", "weight": 26 },
-    { "pattern": "cai dat ung dung apk", "weight": 22 }
+    { "pattern": "cai dat ung dung apk", "weight": 22 },
+    { "pattern": "press windows r", "weight": 26 },
+    { "pattern": "paste the verification", "weight": 24 },
+    { "pattern": "to hop phim windows", "weight": 26 }
   ],
   "credential": [
     { "pattern": "enter your seed phrase", "weight": 35 },
     { "pattern": "recovery phrase", "weight": 28 },
     { "pattern": "12 word phrase", "weight": 32 },
     { "pattern": "24 word phrase", "weight": 32 },
+    { "pattern": "import seed phrase", "weight": 35 },
+    { "pattern": "mnemonic phrase", "weight": 32 },
     { "pattern": "private key", "weight": 22 },
+    { "pattern": "nhap 12 ky tu bi mat", "weight": 34 },
     { "pattern": "nhap ma otp", "weight": 18 },
     { "pattern": "cung cap ma otp", "weight": 24 },
     { "pattern": "nhap mat khau ngan hang", "weight": 26 },

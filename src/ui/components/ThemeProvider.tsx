@@ -20,6 +20,10 @@ export function AppShellProvider({
   children: React.ReactNode;
 }) {
   useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
     const apply = () => {
       document.documentElement.setAttribute('data-theme', resolveTheme(theme));
     };

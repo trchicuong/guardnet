@@ -1,5 +1,6 @@
 import type { BrandRule, ThreatSignal } from '../engine/types';
 import { decodeHostnameIdn, toConfusableSkeleton } from './homograph';
+import { DEFAULT_ABUSED_HOSTING_PLATFORMS, matchAbusedHostingPlatform } from './hosting-guard';
 import { extractEtldPlusOne, isDomainInList } from './policy-gate';
 
 /**
@@ -37,6 +38,30 @@ function getSld(domain: string): string {
     : info.etldPlusOne;
 }
 
+/**
+ * Extracts the site's effective SLD for brand similarity checks:
+ * On shared hosting platforms (e.g. alice-dev.github.io, paypa1.pages.dev), uses the tenant
+ * subdomain label instead of the platform domain itself ("github", "pages").
+ */
+export function getEffectiveSiteSld(
+  hostnameOrEtld: string,
+  abusedPlatforms: readonly string[] = DEFAULT_ABUSED_HOSTING_PLATFORMS,
+): string | null {
+  const info = extractEtldPlusOne(hostnameOrEtld);
+  if (!info.etldPlusOne || info.isIp) return null;
+
+  const platform = matchAbusedHostingPlatform(info.hostname, abusedPlatforms);
+  if (platform) {
+    if (info.hostname === platform) return null;
+    const prefix = info.hostname.slice(0, -(platform.length + 1));
+    const labels = prefix.split('.').filter(Boolean);
+    return labels[labels.length - 1] ?? null;
+  }
+
+  const decodedEtld = decodeHostnameIdn(info.etldPlusOne);
+  return getSld(decodedEtld);
+}
+
 export function analyzeTyposquatting(
   hostnameOrEtld: string,
   brands: readonly BrandRule[],
@@ -44,8 +69,8 @@ export function analyzeTyposquatting(
   const info = extractEtldPlusOne(hostnameOrEtld);
   if (!info.etldPlusOne || info.isIp) return [];
 
-  const decodedEtld = decodeHostnameIdn(info.etldPlusOne);
-  const rawSld = getSld(decodedEtld);
+  const rawSld = getEffectiveSiteSld(info.hostname);
+  if (!rawSld) return [];
   const sldSkeleton = toConfusableSkeleton(rawSld);
   const sldTokens = sldSkeleton.split('-').filter((t) => t.length >= 4);
 

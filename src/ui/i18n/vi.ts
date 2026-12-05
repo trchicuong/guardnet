@@ -38,7 +38,9 @@ export const vi = {
     dangerSummary: 'Phát hiện nguy cơ giả mạo hoặc đánh cắp tài khoản cao',
     blockedSummary: 'Trang này đang bị chặn theo quy tắc bảo vệ của bạn',
     scriptsBlockedTab: 'đã chặn trên tab này',
+    urlOnlyScan: 'Chỉ quét URL',
     rescan: 'Quét lại trang',
+    toggleTheme: 'Đổi giao diện sáng/tối',
     trustSite: 'Tin cậy trang',
     blockSite: 'Chặn trang này',
     trustedBadge: 'Đã tin cậy',
@@ -265,6 +267,11 @@ export const vi = {
     proceed15m: 'Cho phép truy cập trong 15 phút',
     trustDomain: 'Luôn tin cậy trang web này',
     invalidTarget: 'Địa chỉ đích không hợp lệ hoặc bị thiếu.',
+  },
+  banner: {
+    dangerTitle: 'GuardNet: Nguy cơ cao',
+    cautionTitle: 'GuardNet: Cảnh báo thận trọng',
+    dismiss: 'Bỏ qua',
   },
   pinModal: {
     title: 'Nhập mã PIN bảo mật',

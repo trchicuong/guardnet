@@ -14,14 +14,18 @@ import {
   resetPinFailures,
   verifySecret,
 } from '../core/crypto/pin-auth';
+import { evaluateDownloadRisk, isFreshActiveDownload } from '../core/detectors/download-guard';
 import type { GBDTModel } from '../core/detectors/ml-classifier';
+import { extractEtldPlusOne, isDomainInList } from '../core/detectors/policy-gate';
+import { RedirectChainTracker } from '../core/detectors/redirect-tracker';
+import { buildRuntimeThreatSignal } from '../core/detectors/runtime-guard';
 import { GuardNetEngine } from '../core/engine/pipeline';
-import type { BrandRule, CategoryRule } from '../core/engine/types';
+import type { AnalysisResult, BrandRule, CategoryRule, PageSnapshot } from '../core/engine/types';
 import { normalizeDomainInput, normalizeText } from '../core/text/normalizer';
 import { clearTabBadge, updateTabBadge } from '../platform/badge-manager';
 import { reconcileDnrRules } from '../platform/dnr-manager';
-import { loadActiveBloomFilter, syncThreatFeed } from '../platform/feed-sync';
-import { onMessage } from '../platform/messaging';
+import { loadActiveBloomFilter, loadReputationFilter, syncThreatFeed } from '../platform/feed-sync';
+import { onMessage, sendMessage } from '../platform/messaging';
 import { buildExportBundle, ExportBundleSchema } from '../platform/schemas';
 import {
   addSessionBypass,
@@ -39,6 +43,7 @@ import {
   SESSION_BYPASS_TTL_MS,
   saveConfig,
   setTabAnalysis,
+  setTabAnalysisIfFresher,
   unlockPinSession,
   updateConfig,
 } from '../platform/storage';
@@ -60,11 +65,15 @@ const threatPatterns = Object.entries(
 );
 
 let enginePromise: Promise<GuardNetEngine> | null = null;
+const redirectTracker = new RedirectChainTracker();
 
 function getEngine(): Promise<GuardNetEngine> {
   if (!enginePromise) {
     enginePromise = (async () => {
-      const activeBloom = await loadActiveBloomFilter();
+      const [activeBloom, reputationFilter] = await Promise.all([
+        loadActiveBloomFilter(),
+        loadReputationFilter(),
+      ]);
       await updateConfig((cfg) => {
         cfg.feedState.activeVersion = activeBloom.version;
         cfg.feedState.source = activeBloom.source;
@@ -79,10 +88,23 @@ function getEngine(): Promise<GuardNetEngine> {
         threatPatterns,
         gbdtModel,
         bloomFilter: activeBloom.reader,
+        reputationFilter,
       });
     })();
   }
   return enginePromise;
+}
+
+async function requestTabSnapshot(tabId: number, timeoutMs = 1500): Promise<PageSnapshot | null> {
+  if (tabId < 0) return null;
+  try {
+    return await Promise.race([
+      sendMessage('collectCurrentPageSnapshot', undefined, { tabId, frameId: 0 }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
+  } catch {
+    return null;
+  }
 }
 
 function buildBlockedPageUrl(tabId: number, targetUrl: string): string {
@@ -147,6 +169,7 @@ export default defineBackground(() => {
   chrome.webNavigation.onBeforeNavigate.addListener((details) => {
     if (details.frameId !== 0 || details.tabId < 0) return;
     if (details.url.startsWith(chrome.runtime.getURL(''))) return;
+    redirectTracker.recordNavigation(details.tabId, details.url, false);
 
     void (async () => {
       const [engine, cfg, bypasses] = await Promise.all([
@@ -166,8 +189,11 @@ export default defineBackground(() => {
         return;
       }
 
-      await setTabAnalysis(details.tabId, result);
-      await updateTabBadge(details.tabId, result.verdict);
+      const { active } = await setTabAnalysisIfFresher(details.tabId, result, {
+        allowPolicyOverride: true,
+        protectionDisabled: !cfg.settings.protection.phishingDetection,
+      });
+      await updateTabBadge(details.tabId, active.verdict);
 
       const shouldRedirect =
         result.verdict === 'blocked' ||
@@ -188,9 +214,158 @@ export default defineBackground(() => {
     })();
   });
 
+  // SPA client-side route transitions (history.pushState / replaceState)
+  chrome.webNavigation.onHistoryStateUpdated.addListener((details) => {
+    if (details.frameId !== 0 || details.tabId < 0) return;
+    if (details.url.startsWith(chrome.runtime.getURL(''))) return;
+
+    void (async () => {
+      const [engine, cfg, bypasses] = await Promise.all([
+        getEngine(),
+        getConfig(),
+        getSessionBypasses(),
+      ]);
+
+      const result = engine.evaluatePhase1(details.url, {
+        protection: cfg.settings.protection,
+        accessControl: cfg.accessControl,
+        sessionBypasses: bypasses,
+      });
+
+      if (!result) return;
+
+      const { active } = await setTabAnalysisIfFresher(details.tabId, result, {
+        allowPolicyOverride: true,
+        protectionDisabled: !cfg.settings.protection.phishingDetection,
+      });
+      await updateTabBadge(details.tabId, active.verdict);
+
+      const shouldRedirect =
+        result.verdict === 'blocked' ||
+        (result.verdict === 'danger' && cfg.settings.protection.autoBlockCritical);
+
+      if (shouldRedirect) {
+        await appendActivityLog({
+          timestamp: result.analyzedAt,
+          etldPlusOne: result.etldPlusOne,
+          verdict: result.verdict,
+          riskScore: result.riskScore,
+          topSignalKey: result.signals[0]?.i18nKey ?? 'signal.bloom.threatFeedHit',
+        });
+        await chrome.tabs.update(details.tabId, {
+          url: buildBlockedPageUrl(details.tabId, details.url),
+        });
+      }
+    })();
+  });
+
+  chrome.webNavigation.onCommitted.addListener((details) => {
+    if (details.frameId !== 0 || details.tabId < 0) return;
+    if (details.url.startsWith(chrome.runtime.getURL(''))) return;
+    const qualifiers = details.transitionQualifiers ?? [];
+    const isRedirect =
+      qualifiers.includes('server_redirect') || qualifiers.includes('client_redirect');
+    redirectTracker.recordNavigation(details.tabId, details.url, isRedirect);
+  });
+
   chrome.tabs.onRemoved.addListener((tabId) => {
+    redirectTracker.clearTab(tabId);
     void deleteTabState(tabId);
   });
+
+  if (chrome.downloads?.onCreated) {
+    const processedDownloadIds = new Set<number>();
+
+    chrome.downloads.onCreated.addListener((item) => {
+      if (!isFreshActiveDownload(item) || processedDownloadIds.has(item.id)) {
+        return;
+      }
+      processedDownloadIds.add(item.id);
+      if (processedDownloadIds.size > 500) {
+        const oldest = processedDownloadIds.values().next().value;
+        if (oldest !== undefined) processedDownloadIds.delete(oldest);
+      }
+
+      const targetUrl = item.finalUrl || item.url;
+      if (!targetUrl || (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://'))) {
+        return;
+      }
+      void (async () => {
+        const [engine, cfg, bypasses] = await Promise.all([
+          getEngine(),
+          getConfig(),
+          getSessionBypasses(),
+        ]);
+        if (!cfg.settings.protection.phishingDetection) return;
+
+        const info = extractEtldPlusOne(targetUrl);
+        const isLocalhost =
+          info.hostname === 'localhost' || info.hostname === '127.0.0.1' || info.hostname === '::1';
+        const bypassExp = bypasses[info.hostname];
+        const isBypassed = typeof bypassExp === 'number' && bypassExp > Date.now();
+        const isTrustedOrWhitelisted =
+          isBypassed ||
+          engine.isPopularOrTrustedHost(
+            info.hostname,
+            info.etldPlusOne,
+            cfg.accessControl.whitelist,
+          );
+        // Check strictly whitelist/trusted vs popular separately
+        const isWhitelisted =
+          isBypassed || isDomainInList(info.hostname, cfg.accessControl.whitelist);
+
+        const decision = evaluateDownloadRisk({
+          url: targetUrl,
+          filename: item.filename,
+          isTrustedOrWhitelisted: isWhitelisted || isDomainInList(info.hostname, trustedDomains),
+          isPopularDomain: isTrustedOrWhitelisted,
+          isBloomHit: engine.isKnownThreatUrl(targetUrl),
+          isAbusedHosting: engine.isAbusedHostingHost(info.hostname),
+          tldRiskWeight: engine.getTldRiskWeight(info.publicSuffix),
+          isIp: info.isIp,
+          isLocalhost,
+        });
+
+        if (decision.action === 'allow') return;
+
+        if (decision.action === 'pause' && cfg.settings.protection.autoBlockCritical) {
+          await chrome.downloads.pause(item.id).catch(() => {});
+        }
+
+        await appendActivityLog({
+          timestamp: Date.now(),
+          etldPlusOne: info.etldPlusOne || info.hostname,
+          verdict: decision.action === 'pause' ? 'danger' : 'caution',
+          riskScore: decision.riskScore,
+          topSignalKey: decision.i18nKey,
+        });
+
+        try {
+          const isVi = cfg.settings.language === 'vi';
+          const title =
+            decision.action === 'pause'
+              ? isVi
+                ? 'GuardNet đã tạm dừng tệp tải nguy hiểm'
+                : 'GuardNet paused a dangerous download'
+              : isVi
+                ? 'GuardNet: Cảnh báo tệp thực thi tải xuống'
+                : 'GuardNet: Executable download warning';
+          const message = isVi
+            ? `Tệp "${decision.filename}" từ ${decision.domain} có dấu hiệu rủi ro (${decision.riskScore}/100).`
+            : `File "${decision.filename}" from ${decision.domain} was flagged (${decision.riskScore}/100).`;
+          await chrome.notifications.create(`guardnet-dl-${item.id}`, {
+            type: 'basic',
+            iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+            title,
+            message,
+            priority: 2,
+          });
+        } catch {
+          // Notifications permission may be unavailable
+        }
+      })();
+    });
+  }
 
   if (chrome.declarativeNetRequest?.onRuleMatchedDebug) {
     chrome.declarativeNetRequest.onRuleMatchedDebug.addListener((info) => {
@@ -214,7 +389,16 @@ export default defineBackground(() => {
       getSessionBypasses(),
     ]);
 
-    const result = engine.evaluatePhase2(snapshot, {
+    const chain = tabId >= 0 ? redirectTracker.getChainContext(tabId, snapshot.url) : null;
+    const enrichedSnapshot: PageSnapshot = chain
+      ? {
+          ...snapshot,
+          redirectHops: snapshot.redirectHops ?? chain.redirectHops,
+          cameFromShortener: snapshot.cameFromShortener ?? chain.cameFromShortener,
+        }
+      : snapshot;
+
+    const result = engine.evaluatePhase2(enrichedSnapshot, {
       protection: cfg.settings.protection,
       accessControl: cfg.accessControl,
       sessionBypasses: bypasses,
@@ -249,6 +433,63 @@ export default defineBackground(() => {
     return result;
   });
 
+  onMessage('reportRuntimeThreat', async ({ data, sender }) => {
+    const tabId = sender.tab?.id ?? -1;
+    const [cfg, bypasses] = await Promise.all([getConfig(), getSessionBypasses()]);
+    if (!cfg.settings.protection.phishingDetection) return null;
+
+    const info = extractEtldPlusOne(data.url);
+    if (!info.hostname) return null;
+    if (isDomainInList(info.hostname, cfg.accessControl.whitelist)) return null;
+    const bypassExp = bypasses[info.hostname];
+    if (typeof bypassExp === 'number' && bypassExp > Date.now()) return null;
+
+    const runtimeSignal = buildRuntimeThreatSignal(data.kind, data.evidence);
+    const existing = tabId >= 0 ? await getTabAnalysis(tabId) : null;
+    const baseSignals =
+      existing && existing.url === data.url
+        ? existing.signals.filter((s) => s.id !== runtimeSignal.id)
+        : [];
+    const signals = [runtimeSignal, ...baseSignals];
+    const riskScore = Math.max(
+      existing?.url === data.url ? existing.riskScore : 0,
+      runtimeSignal.weight,
+    );
+    const result: AnalysisResult = {
+      url: data.url,
+      etldPlusOne: info.etldPlusOne,
+      hostname: info.hostname,
+      verdict: 'danger',
+      scanPhase: 'full_dom',
+      riskScore,
+      safetyScore: Math.max(0, 100 - riskScore),
+      mlProbability: existing?.url === data.url ? existing.mlProbability : null,
+      signals,
+      analyzedAt: Date.now(),
+    };
+
+    if (tabId >= 0) {
+      await setTabAnalysis(tabId, result);
+      await updateTabBadge(tabId, result.verdict);
+    }
+
+    await appendActivityLog({
+      timestamp: result.analyzedAt,
+      etldPlusOne: result.etldPlusOne,
+      verdict: result.verdict,
+      riskScore: result.riskScore,
+      topSignalKey: runtimeSignal.i18nKey,
+    });
+
+    if (tabId >= 0 && cfg.settings.protection.autoBlockCritical) {
+      await chrome.tabs.update(tabId, {
+        url: buildBlockedPageUrl(tabId, data.url),
+      });
+    }
+
+    return result;
+  });
+
   onMessage('getTabStatus', async ({ data }) => {
     let tabId = data.tabId;
     let activeTabUrl: string | undefined;
@@ -268,7 +509,10 @@ export default defineBackground(() => {
       isPinSessionUnlocked(),
     ]);
 
-    let analysis = existingAnalysis;
+    const isSameUrl =
+      existingAnalysis !== null && (!activeTabUrl || existingAnalysis.url === activeTabUrl);
+    let analysis = isSameUrl ? existingAnalysis : null;
+
     if (
       !analysis &&
       tabId >= 0 &&
@@ -276,11 +520,17 @@ export default defineBackground(() => {
       (activeTabUrl.startsWith('http://') || activeTabUrl.startsWith('https://'))
     ) {
       const [engine, bypasses] = await Promise.all([getEngine(), getSessionBypasses()]);
-      analysis = engine.evaluatePhase1(activeTabUrl, {
+      const evalCtx = {
         protection: config.settings.protection,
         accessControl: config.accessControl,
         sessionBypasses: bypasses,
-      });
+      };
+      const snapshot = await requestTabSnapshot(tabId, 800);
+      if (snapshot && snapshot.url === activeTabUrl) {
+        analysis = engine.evaluatePhase2(snapshot, evalCtx);
+      } else {
+        analysis = engine.evaluatePhase1(activeTabUrl, evalCtx);
+      }
       if (analysis) {
         await setTabAnalysis(tabId, analysis);
         await updateTabBadge(tabId, analysis.verdict);
@@ -316,14 +566,53 @@ export default defineBackground(() => {
       activeTabUrl &&
       (activeTabUrl.startsWith('http://') || activeTabUrl.startsWith('https://'))
     ) {
-      analysis = engine.evaluatePhase1(activeTabUrl, {
+      const evalCtx = {
         protection: config.settings.protection,
         accessControl: config.accessControl,
         sessionBypasses: bypasses,
-      });
-      if (analysis) {
+      };
+
+      const snapshot = await requestTabSnapshot(tabId, 1500);
+      if (snapshot) {
+        const chain = redirectTracker.getChainContext(tabId, snapshot.url);
+        analysis = engine.evaluatePhase2(
+          {
+            ...snapshot,
+            redirectHops: snapshot.redirectHops ?? chain.redirectHops,
+            cameFromShortener: snapshot.cameFromShortener ?? chain.cameFromShortener,
+          },
+          evalCtx,
+        );
         await setTabAnalysis(tabId, analysis);
         await updateTabBadge(tabId, analysis.verdict);
+
+        const shouldRedirect =
+          analysis.verdict === 'blocked' ||
+          (analysis.verdict === 'danger' && config.settings.protection.autoBlockCritical);
+        if (shouldRedirect) {
+          await chrome.tabs.update(tabId, {
+            url: buildBlockedPageUrl(tabId, snapshot.url),
+          });
+        }
+      } else {
+        const phase1 = engine.evaluatePhase1(activeTabUrl, evalCtx);
+        if (phase1) {
+          const res = await setTabAnalysisIfFresher(tabId, phase1, {
+            allowPolicyOverride: true,
+            protectionDisabled: !config.settings.protection.phishingDetection,
+          });
+          analysis = res.active;
+          await updateTabBadge(tabId, analysis.verdict);
+
+          const shouldRedirect =
+            analysis.verdict === 'blocked' ||
+            (analysis.verdict === 'danger' && config.settings.protection.autoBlockCritical);
+          if (shouldRedirect) {
+            await chrome.tabs.update(tabId, {
+              url: buildBlockedPageUrl(tabId, activeTabUrl),
+            });
+          }
+        }
       }
     }
 

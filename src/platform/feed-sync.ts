@@ -77,6 +77,17 @@ export async function loadActiveBloomFilter(): Promise<{
   }
 }
 
+export async function loadReputationFilter(): Promise<BloomFilterReader | null> {
+  try {
+    const res = await fetch(chrome.runtime.getURL('data/reputation-v1.bin'));
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    return BloomFilterReader.fromBuffer(buf);
+  } catch {
+    return null;
+  }
+}
+
 export function isThreatFeedUpToDate(
   existing: { version: string; sha256: string } | null,
   manifest: { version: string; sha256: string },
