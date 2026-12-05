@@ -1,0 +1,13 @@
+{
+  "version": "2026.12.05",
+  "generatedAt": "2026-12-05T09:18:26.392Z",
+  "entryCount": 29,
+  "bitSize": 191702,
+  "hashCount": 13,
+  "bloomUrl": "https://github.com/trchicuong/guardnet/releases/download/threat-feed-latest/bloom-v1.bin",
+  "sha256": "6f588d872326d77f677143a40bc6b32e8fd80a821f52d0826a9338b527c1e311",
+  "sources": [
+    "supply-chain",
+    "baseline-phishing"
+  ]
+}

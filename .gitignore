@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build & WXT generated artifacts
+.output/
+.wxt/
+dist/
+
+# Packaged release zips & manifests
+releases/
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+
+# Netlify local build/CLI state
+.netlify/
+
+# Environment & local overrides
+.env
+.env.*
+*.local
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

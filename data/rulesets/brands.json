@@ -1,0 +1,170 @@
+[
+  {
+    "id": "google",
+    "name": "Google",
+    "officialDomains": ["google.com", "google.com.vn", "accounts.google.com", "gmail.com", "youtube.com"],
+    "cues": ["google", "gmail", "google workspace", "sign in with google"]
+  },
+  {
+    "id": "facebook",
+    "name": "Facebook",
+    "officialDomains": ["facebook.com", "fb.com", "meta.com", "messenger.com"],
+    "cues": ["facebook", "meta business", "facebook security", "messenger"]
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "officialDomains": ["apple.com", "icloud.com", "me.com"],
+    "cues": ["apple id", "icloud", "apple support", "app store"]
+  },
+  {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "officialDomains": ["microsoft.com", "live.com", "outlook.com", "office.com", "microsoftonline.com"],
+    "cues": ["microsoft", "office 365", "microsoft 365", "outlook", "onedrive"]
+  },
+  {
+    "id": "paypal",
+    "name": "PayPal",
+    "officialDomains": ["paypal.com", "paypal.me"],
+    "cues": ["paypal", "paypal account", "paypal resolution center"]
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon",
+    "officialDomains": ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.jp", "aws.amazon.com"],
+    "cues": ["amazon", "amazon prime", "amazon account"]
+  },
+  {
+    "id": "netflix",
+    "name": "Netflix",
+    "officialDomains": ["netflix.com"],
+    "cues": ["netflix", "netflix billing", "netflix membership"]
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "officialDomains": ["github.com", "github.io"],
+    "cues": ["github", "github account"]
+  },
+  {
+    "id": "instagram",
+    "name": "Instagram",
+    "officialDomains": ["instagram.com"],
+    "cues": ["instagram", "instagram verification"]
+  },
+  {
+    "id": "linkedin",
+    "name": "LinkedIn",
+    "officialDomains": ["linkedin.com"],
+    "cues": ["linkedin", "linkedin account"]
+  },
+  {
+    "id": "vietcombank",
+    "name": "Vietcombank",
+    "officialDomains": ["vietcombank.com.vn", "vcbdigibank.vietcombank.com.vn"],
+    "cues": ["vietcombank", "vcb digibank", "ngan hang ngoai thuong"]
+  },
+  {
+    "id": "bidv",
+    "name": "BIDV",
+    "officialDomains": ["bidv.com.vn", "smartbanking.bidv.com.vn"],
+    "cues": ["bidv", "bidv smartbanking"]
+  },
+  {
+    "id": "techcombank",
+    "name": "Techcombank",
+    "officialDomains": ["techcombank.com", "techcombank.com.vn"],
+    "cues": ["techcombank", "techcombank mobile", "fast mobile"]
+  },
+  {
+    "id": "vietinbank",
+    "name": "VietinBank",
+    "officialDomains": ["vietinbank.vn", "ipay.vietinbank.vn"],
+    "cues": ["vietinbank", "vietinbank ipay"]
+  },
+  {
+    "id": "mbbank",
+    "name": "MB Bank",
+    "officialDomains": ["mbbank.com.vn", "online.mbbank.com.vn"],
+    "cues": ["mbbank", "mb bank", "ngan hang quan doi"]
+  },
+  {
+    "id": "vpbank",
+    "name": "VPBank",
+    "officialDomains": ["vpbank.com.vn", "neo.vpbank.com.vn"],
+    "cues": ["vpbank", "vpbank neo"]
+  },
+  {
+    "id": "acb",
+    "name": "ACB",
+    "officialDomains": ["acb.com.vn", "online.acb.com.vn"],
+    "cues": ["acb one", "ngan hang a chau"]
+  },
+  {
+    "id": "sacombank",
+    "name": "Sacombank",
+    "officialDomains": ["sacombank.com.vn", "isacombank.com.vn"],
+    "cues": ["sacombank", "sacombank pay"]
+  },
+  {
+    "id": "agribank",
+    "name": "Agribank",
+    "officialDomains": ["agribank.com.vn"],
+    "cues": ["agribank", "agribank plus"]
+  },
+  {
+    "id": "tpbank",
+    "name": "TPBank",
+    "officialDomains": ["tpb.vn", "ebank.tpb.vn"],
+    "cues": ["tpbank", "tpbank mobile"]
+  },
+  {
+    "id": "momo",
+    "name": "MoMo",
+    "officialDomains": ["momo.vn"],
+    "cues": ["vi momo", "momo wallet", "thanh toan momo"]
+  },
+  {
+    "id": "zalopay",
+    "name": "ZaloPay",
+    "officialDomains": ["zalopay.vn", "zalo.me"],
+    "cues": ["zalopay", "vi zalopay", "zalo security"]
+  },
+  {
+    "id": "shopee",
+    "name": "Shopee",
+    "officialDomains": ["shopee.vn", "shopee.com", "shopeepay.vn"],
+    "cues": ["shopee", "shopeepay", "shopee mall"]
+  },
+  {
+    "id": "tiki",
+    "name": "Tiki",
+    "officialDomains": ["tiki.vn"],
+    "cues": ["tiki trading", "tiki.vn"]
+  },
+  {
+    "id": "lazada",
+    "name": "Lazada",
+    "officialDomains": ["lazada.vn", "lazada.com"],
+    "cues": ["lazada", "lazwallet"]
+  },
+  {
+    "id": "vneid",
+    "name": "VNeID",
+    "officialDomains": ["vneid.gov.vn", "bocongan.gov.vn"],
+    "cues": ["vneid", "dinh danh dien tu", "bo cong an"]
+  },
+  {
+    "id": "dichvucong",
+    "name": "Dich Vu Cong Quoc Gia",
+    "officialDomains": ["dichvucong.gov.vn"],
+    "cues": ["dich vu cong quoc gia", "cong dich vu cong"]
+  },
+  {
+    "id": "gdt",
+    "name": "Tong Cuc Thue",
+    "officialDomains": ["gdt.gov.vn", "thuedientu.gdt.gov.vn"],
+    "cues": ["tong cuc thue", "thue dien tu", "etax mobile"]
+  }
+]

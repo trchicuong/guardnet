@@ -1,0 +1,48 @@
+{
+  "name": "guardnet",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first browser protection against phishing, scams, and malicious scripts",
+  "scripts": {
+    "postinstall": "wxt prepare",
+    "dev": "wxt",
+    "build:feeds": "tsx scripts/build-threat-feeds.ts",
+    "prebuild": "npm run build:feeds",
+    "build": "wxt build",
+    "type-check": "tsc --noEmit",
+    "lint": "biome check src scripts tests",
+    "format": "biome format --write src scripts tests",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "pack": "npm run build && tsx scripts/pack-release.ts"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-switch": "^1.2.6",
+    "@radix-ui/react-tabs": "^1.1.13",
+    "@webext-core/messaging": "^4.0.2",
+    "lucide-react": "^1.88.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "tldts": "^7.6.4",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.1.33",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "archiver": "^7.0.1",
+    "@types/archiver": "^6.0.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}

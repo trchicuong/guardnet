@@ -1,0 +1,37 @@
+{
+  "supplyChainCompromised": [
+    "polyfill.io",
+    "cdn.polyfill.io",
+    "bootcdn.net",
+    "bootcss.com",
+    "staticfile.net",
+    "staticfile.org"
+  ],
+  "cryptoMiners": [
+    "coinhive.com",
+    "coin-hive.com",
+    "authedmine.com",
+    "cryptoloot.pro",
+    "crypto-loot.com",
+    "minero.cc",
+    "webminepool.com",
+    "jsecoin.com",
+    "ppoi.org",
+    "monerominer.rocks",
+    "miner.pr0gramm.com",
+    "coinimp.com",
+    "browsermine.com"
+  ],
+  "knownPhishingBaseline": [
+    "paypa1-secure-verify.tk",
+    "vietcombank-digibank-verify.xyz",
+    "vneid-capnhat-dinhdanh.top",
+    "momo-nhanthuong-trien.click",
+    "facebook-security-checkpoint.gq",
+    "apple-icloud-unlock-verify.ml",
+    "microsoft-office365-renew.cf",
+    "bidv-smartbanking-otp.icu",
+    "shopee-hoantien-donhang.site",
+    "techcombank-sinhtrac.online"
+  ]
+}
