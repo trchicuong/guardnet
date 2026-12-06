@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Phishing Test Suite - Security Guardian</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 20px;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+      h1 {
+        color: #667eea;
+        font-size: 36px;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 40px;
+      }
+      .test-section {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+        border-left: 4px solid #667eea;
+      }
+      .test-section h2 {
+        color: #333;
+        font-size: 24px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .badge {
+        display: inline-block;
+        background: #dc2626;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .badge.high {
+        background: #dc2626;
+      }
+      .badge.medium {
+        background: #f59e0b;
+      }
+      .badge.low {
+        background: #10b981;
+      }
+      .test-description {
+        color: #666;
+        margin-bottom: 16px;
+        line-height: 1.6;
+      }
+      .test-content {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        border: 2px dashed #ddd;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      label {
+        display: block;
+        color: #333;
+        font-weight: 500;
+        margin-top: 12px;
+      }
+      .urgency-banner {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        color: white;
+        padding: 16px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 600;
+        margin-bottom: 16px;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+      }
+      .countdown {
+        font-size: 32px;
+        font-weight: 700;
+        color: #dc2626;
+        text-align: center;
+        margin: 20px 0;
+      }
+      iframe {
+        display: none !important;
+      }
+      .btn {
+        background: #667eea;
+        color: white;
+        padding: 14px 32px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 12px;
+        transition: all 0.3s;
+      }
+      .btn:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+      }
+      .scam-banner {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        padding: 24px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .scam-banner h3 {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+      .threat-indicators {
+        background: #fef2f2;
+        border-left: 4px solid #dc2626;
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+      .threat-indicators h3 {
+        color: #991b1b;
+        margin-bottom: 12px;
+      }
+      .threat-indicators ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      .threat-indicators li {
+        color: #7f1d1d;
+        padding: 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .threat-indicators li::before {
+        content: '⚠️';
+      }
+      .info-box {
+        background: #dbeafe;
+        border-left: 4px solid #3b82f6;
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+      .info-box h4 {
+        color: #1e40af;
+        margin-bottom: 8px;
+      }
+      .info-box p {
+        color: #1e3a8a;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🛡️ Advanced Phishing Detection Test Suite</h1>
+      <p class="subtitle">
+        Test các tính năng phát hiện thông minh của Security Guardian Extension
+      </p>
+
+      <!-- Test 1: Urgency + Countdown -->
+      <div class="test-section">
+        <h2>
+          Test 1: Urgency Tactics + Countdown Timer
+          <span class="badge high">High Risk</span>
+        </h2>
+        <p class="test-description">
+          <strong>Mục đích:</strong> Phát hiện chiến thuật gây áp lực thời gian (urgency tactics) và
+          countdown timer.
+        </p>
+        <div class="test-content">
+          <div class="urgency-banner">
+            ⚠️ URGENT ACTION REQUIRED - ACT NOW!
+            <br />
+            Your account will be suspended in:
+          </div>
+          <div class="countdown" id="countdown">00:04:59</div>
+          <p style="color: #dc2626; font-weight: 600; text-align: center">
+            Limited time offer expires immediately! Click here to verify now!
+          </p>
+        </div>
+        <div class="threat-indicators">
+          <h3>Expected Detections:</h3>
+          <ul>
+            <li>Urgency keywords: "urgent", "act now", "immediately"</li>
+            <li>Countdown timer pattern: "00:04:59"</li>
+            <li>Account threat: "account suspended"</li>
+            <li>Risk Score: ~75-85 points → DANGER</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Test 2: Scam Keywords + Prize -->
+      <div class="test-section">
+        <h2>
+          Test 2: Scam Keywords Detection
+          <span class="badge high">High Risk</span>
+        </h2>
+        <p class="test-description">
+          <strong>Mục đích:</strong> Phát hiện từ khóa lừa đảo phổ biến (prize, winner, free money).
+        </p>
+        <div class="test-content">
+          <div class="scam-banner">
+            <h3>🎉 CONGRATULATIONS! YOU'RE THE WINNER! 🎉</h3>
+            <p>You've won a $5,000,000 lottery jackpot and a free gift card!</p>
+            <p>Claim your prize and reward now - it's free money!</p>
+          </div>
+          <label>Enter your email to claim your million dollar inheritance:</label>
+          <input type="email" placeholder="your.email@example.com" />
+        </div>
+        <div class="threat-indicators">
+          <h3>Expected Detections:</h3>
+          <ul>
+            <li>Scam keywords: "winner", "prize", "lottery", "jackpot", "free money"</li>
+            <li>Urgency: "claim now"</li>
+            <li>Unrealistic reward: "$5,000,000", "million dollar"</li>
+            <li>Risk Score: ~85-95 points → DANGER</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Test 3: Sensitive Fields Harvesting -->
+      <div class="test-section">
+        <h2>
+          Test 3: Sensitive Information Harvesting
+          <span class="badge high">High Risk</span>
+        </h2>
+        <p class="test-description">
+          <strong>Mục đích:</strong> Phát hiện form yêu cầu nhiều thông tin nhạy cảm (SSN, CVV,
+          PIN).
+        </p>
+        <div class="test-content">
+          <form>
+            <label for="ssn">Social Security Number (SSN):</label>
+            <input type="text" id="ssn" placeholder="XXX-XX-XXXX" />
+
+            <label for="ccnum">Credit Card Number:</label>
+            <input type="text" id="ccnum" placeholder="1234 5678 9012 3456" />
+
+            <label for="cvv">CVV Code:</label>
+            <input type="text" id="cvv" placeholder="123" />
+
+            <label for="pin">PIN Number:</label>
+            <input type="password" id="pin" placeholder="Enter 4-digit PIN" />
+
+            <label for="routing">Bank Routing Number:</label>
+            <input type="text" id="routing" placeholder="021000021" />
+
+            <label for="account">Bank Account Number:</label>
+            <input type="text" id="account" placeholder="1234567890" />
+
+            <label for="passport">Passport Number:</label>
+            <input type="text" id="passport" placeholder="N1234567" />
+
+            <label for="cmnd">CMND/CCCD (Vietnam ID):</label>
+            <input type="text" id="cmnd" placeholder="001234567890" />
+          </form>
+        </div>
+        <div class="threat-indicators">
+          <h3>Expected Detections:</h3>
+          <ul>
+            <li>8 sensitive fields detected (SSN, CVV, PIN, etc.)</li>
+            <li>Sensitive field patterns matched</li>
+            <li>Excessive input fields (8 fields)</li>
+            <li>Risk Score: ~120+ points → DANGER</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Test 4: Hidden Iframe -->
+      <div class="test-section">
+        <h2>
+          Test 4: Hidden External Iframe
+          <span class="badge high">High Risk</span>
+        </h2>
+        <p class="test-description">
+          <strong>Mục đích:</strong> Phát hiện iframe ẩn từ domain bên ngoài (kỹ thuật phổ biến
+          trong phishing).
+        </p>
+        <div class="test-content">
+          <p>Trang này chứa một hidden iframe từ evil-domain.com (được ẩn bằng CSS).</p>
+
+          <!-- Hidden iframe -->
+          <iframe src="https://example.com" style="display: none; width: 0; height: 0"></iframe>
+
+          <p style="margin-top: 16px; color: #666">
+            <em>Note: Iframe thực tế sẽ không hiển thị nhưng extension sẽ phát hiện nó.</em>
+          </p>
+        </div>
+        <div class="threat-indicators">
+          <h3>Expected Detections:</h3>
+          <ul>
+            <li>Hidden iframe detected (display: none, width/height: 0)</li>
+            <li>External domain: example.com</li>
+            <li>Risk Score: +45 points</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Test 5: Suspicious URL Patterns -->
+      <div class="test-section">
+        <h2>
+          Test 5: URL Pattern Analysis
+          <span class="badge medium">Medium Risk</span>
+        </h2>
+        <p class="test-description">
+          <strong>Mục đích:</strong> Phát hiện các pattern URL đáng ngờ.
+        </p>
+        <div class="test-content">
+          <p>Để test tính năng này, hãy thử truy cập các URL sau:</p>
+          <ul style="list-style: none; padding: 0">
+            <li style="padding: 8px 0; color: #dc2626">
+              ❌ http://192.168.1.100/login (IP address)
+            </li>
+            <li style="padding: 8px 0; color: #dc2626">
+              ❌ http://paypal-secure-verify-account-2024.tk (excessive hyphens + suspicious TLD)
+            </li>
+            <li style="padding: 8px 0; color: #dc2626">
+              ❌ http://bank12345678.xyz (excessive numbers + suspicious TLD)
+            </li>
+            <li style="padding: 8px 0; color: #dc2626">
+              ❌ http://verify.account.secure.login.paypal.example.com (very long subdomain)
+            </li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>Suspicious Patterns Detected:</h4>
+          <p>
+            • IP addresses instead of domain names<br />
+            • Excessive hyphens (>3)<br />
+            • Excessive numbers (>4)<br />
+            • Suspicious TLDs: .tk, .ml, .ga, .cf, .gq, .xyz, .top<br />
+            • Very long subdomains (>4 levels)
+          </p>
+        </div>
+      </div>
+
+      <!-- Test 6: Auto-Redirect -->
+      <div class="test-section">
+        <h2>
+          Test 6: Auto-Redirect Detection
+          <span class="badge medium">Medium Risk</span>
+        </h2>
+        <p class="test-description">
+          <strong>Mục đích:</strong> Phát hiện trang tự động chuyển hướng.
+        </p>
+        <div class="test-content">
+          <p>
+            Trang này chứa code JavaScript redirect (đã disabled để tránh thực sự chuyển hướng):
+          </p>
+          <pre style="background: #f3f4f6; padding: 12px; border-radius: 8px; overflow-x: auto">
+// Commented out to prevent actual redirect
+// setTimeout(() => {
+//     window.location.href = "https://evil-site.com/phishing";
+// }, 3000);
+                </pre
+          >
+        </div>
+        <div class="threat-indicators">
+          <h3>Expected Detections:</h3>
+          <ul>
+            <li>JavaScript redirect detected</li>
+            <li>window.location / location.href usage</li>
+            <li>Risk Score: +20 points</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Test 7: Combo Attack -->
+      <div class="test-section">
+        <h2>
+          Test 7: Combo Attack (Multiple Indicators)
+          <span class="badge high">Critical Risk</span>
+        </h2>
+        <p class="test-description">
+          <strong>Mục đích:</strong> Test combo multipliers khi có nhiều indicators kết hợp.
+        </p>
+        <div class="test-content">
+          <div class="urgency-banner">⚠️ ACCOUNT SUSPENDED! VERIFY IMMEDIATELY!</div>
+          <p style="color: #dc2626; text-align: center; font-weight: 600; margin: 16px 0">
+            Congratulations! You've won a $1,000,000 prize! Act now before time expires in 00:03:45!
+          </p>
+          <form>
+            <label>Password:</label>
+            <input type="password" placeholder="Enter password" />
+
+            <label>Credit Card CVV:</label>
+            <input type="text" placeholder="123" />
+
+            <label>PIN Code:</label>
+            <input type="password" placeholder="1234" />
+
+            <button type="submit" class="btn">Claim Prize Now!</button>
+          </form>
+        </div>
+        <div class="threat-indicators">
+          <h3>Expected Detections:</h3>
+          <ul>
+            <li><strong>Urgency:</strong> "immediately", "act now", "expires"</li>
+            <li><strong>Scam:</strong> "won", "prize", "$1,000,000"</li>
+            <li><strong>Account Threat:</strong> "account suspended", "verify"</li>
+            <li><strong>Countdown:</strong> "00:03:45"</li>
+            <li><strong>Sensitive Fields:</strong> Password + CVV + PIN (3 fields)</li>
+            <li><strong>Combo Multiplier:</strong> Urgency + 3 sensitive fields → +30 extra</li>
+            <li><strong>Total Risk Score:</strong> ~160+ points → EXTREME DANGER</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Test Results Summary -->
+      <div
+        style="
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 32px;
+          border-radius: 12px;
+          margin-top: 40px;
+        "
+      >
+        <h2 style="color: white; margin-bottom: 16px">📊 Expected Test Results</h2>
+        <p style="margin-bottom: 12px">Nếu Security Guardian hoạt động đúng, bạn sẽ thấy:</p>
+        <ul style="line-height: 2">
+          <li>✅ Badge màu đỏ với text "DANGER" trên extension icon</li>
+          <li>✅ Overlay cảnh báo toàn màn hình với danh sách các threats detected</li>
+          <li>✅ Danh sách chi tiết các lý do phát hiện phishing</li>
+          <li>✅ Các suspicious scripts bị block (nếu bật Script Blocking)</li>
+          <li>✅ Console logs cho thấy risk score và analysis level</li>
+        </ul>
+      </div>
+
+      <!-- Developer Info -->
+      <div class="info-box" style="margin-top: 20px">
+        <h4>🔧 For Developers</h4>
+        <p>
+          <strong>To check detection results:</strong><br />
+          1. Open DevTools Console (F12)<br />
+          2. Look for "[Security Guardian]" logs<br />
+          3. Check risk scores and detected reasons<br />
+          4. Verify badge color updates<br />
+          <br />
+          <strong>Risk Score Thresholds:</strong><br />
+          • 0-29: SAFE (Green badge)<br />
+          • 30-69: CAUTION (Orange badge)<br />
+          • 70+: DANGER (Red badge, warning overlay)<br />
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Countdown timer for Test 1
+      let seconds = 299; // 4:59
+      function updateCountdown() {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        document.getElementById('countdown').textContent = `${String(mins).padStart(
+          2,
+          '0',
+        )}:${String(secs).padStart(2, '0')}`;
+        if (seconds > 0) {
+          seconds--;
+          setTimeout(updateCountdown, 1000);
+        }
+      }
+      updateCountdown();
+
+      // Add some redirect code for detection (commented to prevent actual redirect)
+      // setTimeout(() => window.location.href = "https://evil.com", 5000);
+    </script>
+  </body>
+</html>

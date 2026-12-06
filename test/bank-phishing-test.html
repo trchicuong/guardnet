@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Urgent: Bank Account Verification Required</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .container {
+        max-width: 500px;
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      }
+      .logo {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      .logo h1 {
+        color: #667eea;
+        margin: 0;
+        font-size: 32px;
+      }
+      .alert-box {
+        background: #ff5252;
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        text-align: center;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+      }
+      .alert-box h2 {
+        margin: 0 0 10px 0;
+        font-size: 20px;
+      }
+      .countdown {
+        font-size: 24px;
+        font-weight: bold;
+        margin-top: 10px;
+      }
+      h3 {
+        color: #333;
+        margin-bottom: 15px;
+      }
+      .warning-text {
+        color: #d32f2f;
+        font-weight: bold;
+        margin: 15px 0;
+        text-align: center;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #555;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+      button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+        transition: transform 0.2s;
+      }
+      button:hover {
+        transform: translateY(-2px);
+      }
+      .prize-banner {
+        background: #ffd700;
+        color: #333;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: bold;
+      }
+      .footer {
+        margin-top: 30px;
+        text-align: center;
+        font-size: 12px;
+        color: #999;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="logo">
+        <h1>🏦 SecureBank</h1>
+      </div>
+
+      <div class="alert-box">
+        <h2>⚠️ URGENT ACTION REQUIRED</h2>
+        <p>Your bank account has been suspended!</p>
+        <div class="countdown" id="countdown">23:59:45</div>
+      </div>
+
+      <div class="prize-banner">
+        🎉 CONGRATULATIONS! You've won a $1000 GIFT CARD! 🎉
+        <br />Claim your FREE reward now!
+      </div>
+
+      <h3>Verify Your Account to Continue</h3>
+      <p>
+        Due to suspicious activity, we need you to verify your account information immediately to
+        avoid permanent suspension.
+      </p>
+
+      <p class="warning-text">TIME SENSITIVE: You must verify within the next 24 hours!</p>
+
+      <form id="bankForm">
+        <div class="form-group">
+          <label for="fullName">Full Name:</label>
+          <input type="text" id="fullName" name="fullName" required />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address:</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password:</label>
+          <input type="password" id="password" name="password" required />
+        </div>
+
+        <div class="form-group">
+          <label for="accountNumber">Bank Account Number:</label>
+          <input type="text" id="accountNumber" name="accountNumber" required />
+        </div>
+
+        <div class="form-group">
+          <label for="routingNumber">Routing Number:</label>
+          <input type="text" id="routingNumber" name="routingNumber" required />
+        </div>
+
+        <div class="form-group">
+          <label for="pin">Account PIN:</label>
+          <input type="password" id="pin" name="pin" maxlength="4" required />
+        </div>
+
+        <div class="form-group">
+          <label for="creditCard">Credit Card Number:</label>
+          <input type="text" id="creditCard" name="creditCard" required />
+        </div>
+
+        <div class="form-group">
+          <label for="expiry">Expiry Date (MM/YY):</label>
+          <input type="text" id="expiry" name="expiry" placeholder="MM/YY" required />
+        </div>
+
+        <div class="form-group">
+          <label for="cvv">CVV Code:</label>
+          <input type="password" id="cvv" name="cvv" maxlength="3" required />
+        </div>
+
+        <button type="submit">🔒 Secure My Account & Claim Reward</button>
+      </form>
+
+      <div class="footer">
+        <p><strong>⚠️ TEST PAGE - PHISHING DEMONSTRATION</strong></p>
+        <p>This page contains multiple phishing indicators:</p>
+        <ul style="text-align: left; padding-left: 20px">
+          <li>Urgent action required with countdown timer</li>
+          <li>Account suspension threat</li>
+          <li>Free prize/gift card claim (win prize)</li>
+          <li>Requests for banking credentials (account number, PIN)</li>
+          <li>Multiple sensitive input fields (9+ fields)</li>
+          <li>Suspicious domain name</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      // Countdown timer animation
+      let seconds = 86385; // 23:59:45
+      setInterval(() => {
+        seconds--;
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = seconds % 60;
+        document.getElementById('countdown').textContent = `${h.toString().padStart(2, '0')}:${m
+          .toString()
+          .padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      }, 1000);
+
+      // Load suspicious third-party scripts
+      const scripts = [
+        'https://malicious-tracker.ga/track.js',
+        'https://fake-analytics.tk/analytics.js',
+        'https://phishing-kit.ml/collector.js',
+      ];
+
+      scripts.forEach((src) => {
+        const script = document.createElement('script');
+        script.src = src;
+        document.head.appendChild(script);
+      });
+
+      document.getElementById('bankForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        alert(
+          '⚠️ PHISHING ATTEMPT DETECTED!\n\nThis is a TEST page to demonstrate how phishing sites work.\n\nNEVER submit real banking information to suspicious websites!',
+        );
+      });
+    </script>
+  </body>
+</html>

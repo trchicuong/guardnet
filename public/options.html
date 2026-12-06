@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Security Guardian - Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <div class="logo">
+          <img src="icons/icon.svg" width="32" height="32" alt="Security Guardian" />
+        </div>
+        <div>
+          <h1 id="settingsTitle">Security Guardian Settings</h1>
+          <p class="subtitle" id="settingsSubtitle">Customize your security preferences</p>
+        </div>
+      </div>
+
+      <!-- Settings Sections -->
+      <div class="settings-content">
+        <!-- Security Features -->
+        <div class="section">
+          <h2 id="secTitle">🛡️ Security Features</h2>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title" id="phishingTitle">Phishing Detection</div>
+              <div class="setting-desc" id="phishingDesc">
+                Automatically detect and warn about suspicious URLs and phishing attempts
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="togglePhishing" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title" id="scriptBlockTitle">Script Blocking</div>
+              <div class="setting-desc" id="scriptBlockDesc">
+                Block potentially malicious third-party scripts from running
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleScriptBlock" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title" id="realtimeTitle">Real-time Monitoring</div>
+              <div class="setting-desc" id="realtimeDesc">
+                Continuously monitor web pages for security threats
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleRealtime" checked disabled />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <!-- AI Analysis Feature -->
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title" id="aiTitle">
+                AI Analysis
+                <span
+                  style="
+                    background: #f59e0b;
+                    color: #fff;
+                    padding: 2px 8px;
+                    border-radius: 6px;
+                    font-size: 12px;
+                    vertical-align: middle;
+                    margin-left: 8px;
+                  "
+                  >BETA</span
+                >
+              </div>
+              <div class="setting-desc" id="aiDesc">
+                Analyze page content using Gemini AI (BETA)
+              </div>
+              <div
+                style="margin-top: 8px; color: #f59e0b; font-size: 13px; font-weight: 500"
+                id="aiWarning"
+              >
+                ⚠️ AI analysis may slow down browsing speed. Consider before enabling.
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleAI" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="section">
+          <h2 id="appearanceTitle">🎨 Appearance</h2>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title" id="themeTitle">Theme</div>
+              <div class="setting-desc" id="themeDesc">Choose between light and dark mode</div>
+            </div>
+            <div class="theme-buttons">
+              <button class="theme-btn" id="lightThemeBtn">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+                <span id="lightThemeText">Light</span>
+              </button>
+              <button class="theme-btn" id="darkThemeBtn">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span id="darkThemeText">Dark</span>
+              </button>
+            </div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title" id="languageTitle">Language</div>
+              <div class="setting-desc" id="languageDesc">Choose your preferred language</div>
+            </div>
+            <div class="language-select">
+              <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="vi">Tiếng Việt</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data & Privacy -->
+        <div class="section">
+          <h2 id="dataTitle">🔒 Data & Privacy</h2>
+          <div class="info-box">
+            <p id="privacyText">
+              <strong>Your privacy matters.</strong> Security Guardian processes all data locally on
+              your device. We do not collect, store, or transmit any personal information to
+              external servers.
+            </p>
+          </div>
+
+          <div class="setting-item">
+            <button class="btn btn-danger" id="clearDataBtn">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="3 6 5 6 21 6" />
+                <path
+                  d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                />
+              </svg>
+              <span id="clearDataBtnText">Clear All Data & Reset Settings</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PIN Protection -->
+        <div class="section" id="pinSection">
+          <h2 id="pinSectionTitle">🔐 PIN Protection</h2>
+          <div class="setting-item" style="align-items: flex-start">
+            <div class="setting-info" style="width: 100%">
+              <div class="setting-title" id="pinProtectionTitle">Parental Control PIN</div>
+              <div class="setting-desc" id="pinProtectionDesc">
+                Protect settings from unauthorized changes. Requires PIN to modify blacklist,
+                disable protection, or uninstall extension.
+              </div>
+
+              <!-- PIN Status -->
+              <div
+                id="pinStatus"
+                style="
+                  margin-top: 16px;
+                  padding: 12px 16px;
+                  border-radius: 8px;
+                  background: var(--bg-secondary);
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  flex-wrap: wrap;
+                  gap: 12px;
+                "
+              >
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span id="pinStatusIcon">🔓</span>
+                  <span id="pinStatusText">PIN Protection Disabled</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button class="btn btn-primary" id="enablePinBtn" style="display: none">
+                    <span id="enablePinBtnText">Enable PIN</span>
+                  </button>
+                  <button class="btn btn-primary" id="changePinBtn" style="display: none">
+                    <span id="changePinBtnText">Change PIN</span>
+                  </button>
+                  <button class="btn btn-secondary" id="disablePinBtn" style="display: none">
+                    <span id="disablePinBtnText">Disable PIN</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trusted Sites -->
+        <div class="section" id="trustedSection">
+          <h2 id="trustedSectionTitle">✅ Trusted Sites</h2>
+          <div class="setting-item" style="align-items: flex-start">
+            <div class="setting-info" style="width: 100%">
+              <div class="setting-title" id="trustedTitle">Trusted Sites (Whitelist)</div>
+              <div class="setting-desc" id="trustedDesc">
+                Add domains you trust to reduce false warnings.
+              </div>
+              <div
+                class="input-row"
+                style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"
+              >
+                <input
+                  id="trustedDomainInput"
+                  type="text"
+                  placeholder="example.com"
+                  style="
+                    flex: 1;
+                    min-width: 220px;
+                    padding: 10px 12px;
+                    border: 1px solid var(--border-color);
+                    border-radius: 10px;
+                    background: var(--bg-primary);
+                    color: var(--text-primary);
+                  "
+                />
+                <button class="btn" id="addTrustedBtn">
+                  <span id="addTrustedBtnText">Add</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="info-box">
+            <ul
+              id="trustedList"
+              class="trusted-list"
+              style="
+                list-style: none;
+                padding-left: 0;
+                margin: 0;
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+              "
+            ></ul>
+            <p id="trustedEmpty" style="margin: 8px 0 0; color: var(--text-secondary)">
+              No trusted sites yet.
+            </p>
+          </div>
+        </div>
+
+        <!-- Blacklist -->
+        <div class="section" id="blacklistSection">
+          <h2 id="blacklistSectionTitle">🚫 Blocked Sites</h2>
+          <div class="setting-item" style="align-items: flex-start">
+            <div class="setting-info" style="width: 100%">
+              <div class="setting-title" id="blacklistTitle">Blocked Sites (Blacklist)</div>
+              <div class="setting-desc" id="blacklistDesc">
+                Block specific domains completely. Access will be denied without warning.
+              </div>
+              <div
+                class="input-row"
+                style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"
+              >
+                <input
+                  id="blacklistDomainInput"
+                  type="text"
+                  placeholder="example.com"
+                  style="
+                    flex: 1;
+                    min-width: 220px;
+                    padding: 10px 12px;
+                    border: 1px solid var(--border-color);
+                    border-radius: 10px;
+                    background: var(--bg-primary);
+                    color: var(--text-primary);
+                  "
+                />
+                <button class="btn btn-danger" id="addBlacklistBtn">
+                  <span id="addBlacklistBtnText">Block</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="info-box">
+            <ul
+              id="blacklistList"
+              class="blacklist-list"
+              style="
+                list-style: none;
+                padding-left: 0;
+                margin: 0;
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+              "
+            ></ul>
+            <p id="blacklistEmpty" style="margin: 8px 0 0; color: var(--text-secondary)">
+              No blocked sites yet.
+            </p>
+          </div>
+
+          <!-- Keyword Blocking -->
+          <div class="setting-item" style="align-items: flex-start; margin-top: 24px">
+            <div class="setting-info" style="width: 100%">
+              <div class="setting-title" id="blockKeywordsTitle">🔤 Keyword Blocking</div>
+              <div class="setting-desc" id="blockKeywordsDesc">
+                Block any URL containing these keywords (e.g., "porn", "gambling", "game")
+              </div>
+              <div
+                class="input-row"
+                style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"
+              >
+                <input
+                  id="keywordInput"
+                  type="text"
+                  placeholder="Enter keyword..."
+                  style="
+                    flex: 1;
+                    min-width: 220px;
+                    padding: 10px 12px;
+                    border: 1px solid var(--border-color);
+                    border-radius: 10px;
+                    background: var(--bg-primary);
+                    color: var(--text-primary);
+                  "
+                />
+                <button class="btn btn-danger" id="addKeywordBtn">
+                  <span>Add Keyword</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="info-box">
+            <ul
+              id="keywordsList"
+              class="keywords-list"
+              style="
+                list-style: none;
+                padding-left: 0;
+                margin: 0;
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+              "
+            ></ul>
+            <p id="keywordsEmpty" style="margin: 8px 0 0; color: var(--text-secondary)">
+              No keywords added yet.
+            </p>
+          </div>
+
+          <!-- Category Blocking -->
+          <div class="setting-item" style="align-items: flex-start; margin-top: 24px">
+            <div class="setting-info" style="width: 100%">
+              <div class="setting-title" id="blacklistCategoriesTitle">
+                📂 Quick Block Categories
+              </div>
+              <div class="setting-desc" id="blacklistCategoriesDesc">
+                Enable categories to automatically block related websites
+              </div>
+              <div class="categories-grid" style="margin-top: 16px; display: grid; gap: 12px">
+                <!-- Adult Content -->
+                <label class="category-item">
+                  <input type="checkbox" id="categoryAdult" data-category="adult" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">🔞</span>
+                      <span class="category-name" id="categoryAdultName">Adult Content</span>
+                    </div>
+                    <div class="category-keywords" id="categoryAdultKeywords">
+                      porn, xxx, adult, nude, nsfw...
+                    </div>
+                  </div>
+                </label>
+
+                <!-- Gambling -->
+                <label class="category-item">
+                  <input type="checkbox" id="categoryGambling" data-category="gambling" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">🎰</span>
+                      <span class="category-name" id="categoryGamblingName">Gambling</span>
+                    </div>
+                    <div class="category-keywords" id="categoryGamblingKeywords">
+                      casino, poker, bet, lottery...
+                    </div>
+                  </div>
+                </label>
+
+                <!-- Social Media -->
+                <label class="category-item">
+                  <input type="checkbox" id="categorySocialMedia" data-category="socialMedia" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">📱</span>
+                      <span class="category-name" id="categorySocialMediaName">Social Media</span>
+                    </div>
+                    <div class="category-keywords" id="categorySocialMediaKeywords">
+                      facebook, twitter, instagram, tiktok...
+                    </div>
+                  </div>
+                </label>
+
+                <!-- Gaming -->
+                <label class="category-item">
+                  <input type="checkbox" id="categoryGaming" data-category="gaming" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">🎮</span>
+                      <span class="category-name" id="categoryGamingName">Gaming</span>
+                    </div>
+                    <div class="category-keywords" id="categoryGamingKeywords">
+                      minecraft, roblox, fortnite, steam...
+                    </div>
+                  </div>
+                </label>
+
+                <!-- Streaming -->
+                <label class="category-item">
+                  <input type="checkbox" id="categoryStreaming" data-category="streaming" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">📺</span>
+                      <span class="category-name" id="categoryStreamingName">Video Streaming</span>
+                    </div>
+                    <div class="category-keywords" id="categoryStreamingKeywords">
+                      youtube, netflix, twitch, vimeo...
+                    </div>
+                  </div>
+                </label>
+
+                <!-- Shopping -->
+                <label class="category-item">
+                  <input type="checkbox" id="categoryShopping" data-category="shopping" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">🛒</span>
+                      <span class="category-name" id="categoryShoppingName">Shopping</span>
+                    </div>
+                    <div class="category-keywords" id="categoryShoppingKeywords">
+                      shopee, lazada, tiki, amazon, ebay...
+                    </div>
+                  </div>
+                </label>
+
+                <!-- Violence -->
+                <label class="category-item">
+                  <input type="checkbox" id="categoryViolence" data-category="violence" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">⚔️</span>
+                      <span class="category-name" id="categoryViolenceName">Violence</span>
+                    </div>
+                    <div class="category-keywords" id="categoryViolenceKeywords">
+                      murder, blood, shooting, terror, war...
+                    </div>
+                  </div>
+                </label>
+
+                <!-- Drugs -->
+                <label class="category-item">
+                  <input type="checkbox" id="categoryDrugs" data-category="drugs" />
+                  <div class="category-content">
+                    <div class="category-header">
+                      <span class="category-icon">💊</span>
+                      <span class="category-name" id="categoryDrugsName">Drugs</span>
+                    </div>
+                    <div class="category-keywords" id="categoryDrugsKeywords">
+                      drug, cocaine, weed, marijuana, heroin...
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="section">
+          <h2 id="aboutTitle">ℹ️ About</h2>
+          <div class="info-box">
+            <p><strong id="aboutVersionText">Security Guardian v1.0.0</strong></p>
+            <p id="aboutDescText">
+              A browser extension to protect you from phishing and malicious scripts.
+            </p>
+            <p style="margin-top: 12px; color: var(--text-secondary); font-size: 13px">
+              © 2025 trchicuong.
+            </p>
+          </div>
+        </div>
+        <!-- Updates -->
+        <div class="section" id="updatesSection">
+          <h2 id="updatesSectionTitle">⬆️ Updates</h2>
+          <div class="info-box">
+            <p><strong id="currentVersion">Current Version: v1.0.0</strong></p>
+            <p id="updateStatus">Status: Not checked yet</p>
+            <p
+              id="lastChecked"
+              style="margin-top: 8px; color: var(--text-secondary); font-size: 13px"
+            >
+              Last checked: —
+            </p>
+          </div>
+          <div class="info-box" id="releaseNotesBox" style="display: none">
+            <p><strong id="releaseNotesTitle">Release Notes</strong></p>
+            <div id="releaseNotes" style="margin-top: 8px; white-space: pre-line"></div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title" id="updatesTitle">Manual Update</div>
+              <div class="setting-desc" id="updatesDesc">
+                Check for updates and download the latest build from the server.
+              </div>
+            </div>
+            <div class="update-buttons">
+              <button class="btn" id="checkUpdateBtn">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="23 4 23 10 17 10" />
+                  <polyline points="1 20 1 14 7 14" />
+                  <path d="M3.51 9a9 9 0 0 1 14.13-3.36L23 10" />
+                  <path d="M20.49 15a9 9 0 0 1-14.13 3.36L1 14" />
+                </svg>
+                <span id="checkUpdateBtnText">Check Update</span>
+              </button>
+              <button class="btn" id="downloadUpdateBtn" style="display: none">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span id="downloadUpdateBtnText">Download Update</span>
+              </button>
+              <button class="btn" id="openDownloadedFolderBtn" style="display: none">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M3 7h5l2 2h11v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
+                </svg>
+                <span id="openDownloadedFolderBtnText">Open Downloaded Folder</span>
+              </button>
+              <button class="btn" id="openExtensionsPageBtn">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M15 3h6v6" />
+                  <path d="M10 14 21 3" />
+                  <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                </svg>
+                <span id="openExtensionsPageBtnText">Open Extensions Page</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save notification -->
+      <div class="save-notification" id="saveNotification">
+        <span id="saveNotificationText">✓ Settings saved successfully</span>
+      </div>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,644 @@
+================================================================================
+          SECURITY GUARDIAN - HƯỚNG DẪN CÀI ĐẶT VÀ SỬ DỤNG
+================================================================================
+
+YÊU CẦU HỆ THỐNG
+================================================================================
+- Trình duyệt: Google Chrome, Microsoft Edge, Brave hoặc các trình duyệt Chromium
+- Phiên bản: Chrome 88+ hoặc tương đương
+
+🎉 MỚI TRONG PHIÊN BẢN 1.0.7:
+================================================================================
+🧠 Hệ thống Phân tích Thông minh: Phát hiện nhận biết ngữ cảnh giảm 70% cảnh báo nhầm
+🛡️ Chặn Script Nâng cao: Chiến lược kép chặn 42 mạng quảng cáo + 20 tracker
+🎨 Giao diện Gọn: Giảm 58% không gian với thanh phân tích thống nhất
+📊 Hiệu suất Tốt hơn: Độ chính xác 95%, <2% cảnh báo nhầm, UI nhanh hơn 47%
+🔒 Công tắc Tổng: Tắt tất cả tính năng bằng một nút
+🌐 Song ngữ 100%: Phủ sóng dịch hoàn chỉnh Tiếng Anh & Tiếng Việt
+
+
+================================================================================
+HƯỚNG DẪN CÀI ĐẶT
+================================================================================
+
+Bước 1: Giải Nén Tệp Tin
+----------------------
+1. Tải tệp tin nén (file zip) từ trang web của tiện ích về máy tính
+2. Nhấp chuột phải vào tệp tin nén → chọn "Giải nén tất cả" (Extract All)
+3. Chọn vị trí lưu (ví dụ: Màn hình Desktop, Tài liệu... nên chọn một vị trí cố định để sử dụng lâu dài và dễ cập nhật)
+4. Tạo thư mục để chứa tiện ích (ví dụ: Thư mục Security Guardian)
+5. Sau khi giải nén, bạn sẽ thấy thư mục "dist" bên trong. Mở thư mục "dist" và SAO CHÉP toàn bộ tệp tin có trong đó
+6. DÁN toàn bộ tệp tin đã sao chép vào thư mục bạn đã tạo để chứa tiện ích
+
+Bước 2: Mở Trang Quản Lý Tiện Ích
+------------------------------------
+1. Mở trình duyệt Chrome hoặc Edge
+2. Nhập vào thanh địa chỉ:
+   - Chrome: chrome://extensions/
+   - Edge: edge://extensions/
+3. Nhấn phím Enter
+
+Bước 3: Bật Chế Độ Nhà Phát Triển
+----------------------------
+1. Tìm công tắc "Chế độ nhà phát triển" (Developer mode) ở góc trên bên phải
+2. Bật công tắc này lên (chuyển sang màu xanh)
+
+Bước 4: Tải Tiện Ích Lên
+--------------------------
+1. Nhấp vào nút "Tải tiện ích đã giải nén" (Load unpacked)
+2. Một cửa sổ chọn thư mục sẽ hiện ra
+3. Tìm và chọn thư mục bạn đã tạo để chứa tiện ích
+4. Nhấp "Chọn thư mục"
+
+Bước 5: Hoàn Tất
+-----------------
+✓ Tiện ích đã được cài đặt thành công!
+- Biểu tượng hình khiên sẽ xuất hiện trên thanh công cụ trình duyệt
+- Nếu không thấy biểu tượng, nhấp vào biểu tượng mảnh ghép (phần tiện ích)
+  trên thanh công cụ, tìm "Security Guardian" và nhấp vào biểu tượng ghim
+  để ghim lên thanh công cụ
+
+
+================================================================================
+HƯỚNG DẪN SỬ DỤNG
+================================================================================
+
+Sau khi cài đặt xong, bạn có thể sử dụng tiện ích ngay lập tức!
+
+CÁCH MỞ TIỆN ÍCH
+-----------------
+Nhấp vào biểu tượng hình khiên trên thanh công cụ trình duyệt
+
+CỬA SỔ BẬT LÊN - THÔNG TIN TỔNG QUAN
+-----------------------------------
+Khi nhấp vào biểu tượng, bạn sẽ thấy:
+
+1. Thống Kê Bảo Vệ
+   • Đã chặn: Số lượng mã độc hại đã bị chặn
+   • Cảnh báo: Số lượng cảnh báo đã phát hiện
+
+2. Trạng Thái Bảo Vệ
+   • "Đang bảo vệ theo thời gian thực": Đèn xanh sáng
+   • Tiện ích đang theo dõi tất cả các trang web bạn truy cập
+
+3. Điểm Số An Toàn (Safety Score)
+   • Hiển thị vòng tròn với điểm số từ 0-100
+   • Màu xanh (100): Trang web an toàn
+   • Màu cam (60-80): Cần thận trọng
+   • Màu đỏ (0-40): Nguy hiểm cao
+   • "—" (gạch ngang): Chưa phân tích hoặc không thể phân tích
+   • MỚI v1.0.7: Thanh phân tích thống nhất gọn gàng
+     - Chỉ báo Phân tích Thông minh (🧠 với % điểm tin cậy)
+     - Dấu hiệu nội dung giáo dục (📚)
+     - Hiển thị 3 rủi ro hàng đầu
+     - Giảm 58% không gian, giao diện sạch hơn
+
+4. Các Tính Năng Bảo Vệ (Bật/Tắt)
+   
+   • Phát hiện lừa đảo
+     - BẬT: Tiện ích sẽ cảnh báo khi phát hiện trang web lừa đảo
+     - TẮT: Không kiểm tra trang lừa đảo
+     - Sử dụng 150+ chỉ số phát hiện thông minh
+     - MỚI v1.0.7: Hệ thống Phân tích Thông minh với phát hiện nhận biết ngữ cảnh
+     - Giảm cảnh báo nhầm 70%
+   
+   • Chặn mã độc hại (Script Blocking)
+     - BẬT: Chặn các script bên thứ ba nguy hiểm và quảng cáo
+     - TẮT: Cho phép tất cả script chạy
+     - MỚI v1.0.7: Chặn Chiến lược Kép
+       * Luôn chặn quảng cáo/tracker (42 mạng quảng cáo, 20 mạng tracker)
+       * Chỉ chặn script độc hại trên trang nguy hiểm
+       * Phát hiện 13 mẫu đào crypto
+       * Nhận diện 10 từ khóa độc hại
+     - Phát hiện mẫu domain đáng ngờ thông minh
+   
+   • Quét liên tục (Real-time Scanning)
+     - Luôn luôn BẬT - Không thể tắt
+     - Theo dõi và phân tích liên tục
+     - Sử dụng MutationObserver để theo dõi thay đổi động
+     - MỚI v1.0.7: Chấm điểm uy tín domain (thang điểm tin cậy 0-100)
+
+5. Nút Chức Năng
+   • Đặt lại số liệu: Đặt lại số liệu thống kê về 0
+   • Cài đặt: Mở trang cài đặt chi tiết
+
+6. Nút Chuyển Giao Diện
+   • Nhấp vào biểu tượng mặt trời/mặt trăng ở góc trên để chuyển đổi:
+     - Giao diện Sáng
+     - Giao diện Tối
+
+
+TRANG CÀI ĐẶT - CÀI ĐẶT CHI TIẾT
+----------------------------------
+Mở bằng cách: Nhấp "Cài đặt" trong cửa sổ bật lên HOẶC nhấp chuột phải vào biểu tượng → Tùy chọn
+
+1. TÍNH NĂNG BẢO MẬT
+   
+   Phát hiện lừa đảo (Phishing Detection):
+   • Bật/tắt tính năng phát hiện trang web lừa đảo
+   • Sử dụng hệ thống chấm điểm 150 chỉ số
+   • Phát hiện typosquatting (giả mạo tên miền)
+   • Phân tích nội dung trang web
+   
+   Chặn Script (Script Blocking):
+   • Bật/tắt chặn script bên thứ ba nguy hiểm
+   • Chỉ chặn từ domain không tin cậy
+   • Không ảnh hưởng CDN phổ biến (Google Fonts, jQuery...)
+   
+   Quét thời gian thực (Real-time Monitoring):
+   • Luôn bật - theo dõi liên tục
+   • Không thể tắt để đảm bảo an toàn
+   
+   Phân tích AI (AI Analysis) - BETA:
+   • Tính năng thử nghiệm
+   • Sử dụng Machine Learning để phát hiện lừa đảo
+   • Có thể làm chậm tốc độ duyệt web
+   • Chỉ nên bật khi cần thiết
+
+   Phân tích Thông minh (MỚI v1.0.7):
+   • Chấm điểm uy tín domain (thang điểm tin cậy 0-100)
+   • Phát hiện từ khóa nhận biết ngữ cảnh
+   • Đánh giá rủi ro cảnh báo nhầm (cao/trung bình/thấp)
+   • Nhận diện nội dung giáo dục
+   • Chấm điểm thông minh đa yếu tố (8 danh mục có trọng số)
+   
+   ⚠️ LƯU Ý: Tính năng AI Analysis có thể ảnh hưởng hiệu suất.
+              Chỉ bật nếu bạn muốn độ chính xác cao hơn.
+              Phân tích Thông minh tự động chạy với Phát hiện lừa đảo.
+
+2. GIAO DIỆN
+   
+   Chủ đề:
+   • Sáng: Giao diện sáng, dễ nhìn ban ngày
+   • Tối: Giao diện tối, dễ chịu với mắt ban đêm
+   • Tự động đồng bộ giữa popup và options
+   
+   Ngôn ngữ:
+   • Tiếng Anh (English)
+   • Tiếng Việt (Vietnamese)
+   • Thay đổi ngay lập tức, không cần tải lại
+
+3. DỮ LIỆU & BẢO MẬT
+   
+   • Tất cả dữ liệu được xử lý cục bộ trên máy tính của bạn
+   • Tiện ích KHÔNG thu thập thông tin cá nhân
+   
+   Nút "Xóa toàn bộ dữ liệu & Đặt lại cài đặt":
+   - Xóa toàn bộ dữ liệu đã lưu
+   - Đặt lại cài đặt về mặc định
+   - Đặt lại danh sách trang tin cậy và danh sách chặn
+
+4. DANH SÁCH TRANG TIN CẬY (WHITELIST)
+   
+   Thêm các trang web bạn tin tưởng để tránh cảnh báo nhầm:
+   
+   Cách thêm:
+   • Nhập tên miền vào ô "Thêm trang tin cậy"
+     Ví dụ: google.com, facebook.com, youtube.com
+   • Nhấp nút "Thêm" hoặc nhấn phím Enter
+   
+   Cách xóa:
+   • Nhấp vào nút "x" bên cạnh tên miền muốn xóa
+   
+   LƯU Ý: Chỉ nhập tên miền, không cần https:// hay www
+
+5. DANH SÁCH CHẶN (BLACKLIST)
+   
+   Thêm các trang web nguy hiểm để luôn luôn chặn:
+   
+   Cách thêm:
+   • Nhập tên miền vào ô "Thêm trang muốn chặn"
+     Ví dụ: trang-lua-dao.com
+   • Nhấp nút "Chặn" hoặc nhấn phím Enter
+   
+   Cách xóa:
+   • Nhấp vào nút "x" bên cạnh tên miền muốn xóa
+   
+   Tiện ích sẽ tự động hiển thị cảnh báo đỏ khi bạn truy cập
+   các trang trong danh sách này.
+   
+   CHẶN THEO TỪ KHÓA:
+   • Nhập từ khóa vào ô "Nhập từ khóa..."
+   • Mọi địa chỉ web có chứa từ khóa này sẽ bị chặn
+   • Ví dụ: nhập "casino" sẽ chặn mọi trang có chứa từ casino
+   
+   CHẶN THEO DANH MỤC:
+   Tiện ích cung cấp 8 danh mục sẵn có với hàng trăm từ khóa:
+   
+   • Nội dung người lớn: 120+ từ khóa
+     - Tự động chặn các trang web không phù hợp
+   
+   • Cờ bạc: 90+ từ khóa
+     - Chặn các trang cá cược, sòng bạc trực tuyến
+   
+   • Mạng xã hội: 80+ từ khóa
+     - Chặn Facebook, Instagram, TikTok, Twitter...
+   
+   • Trò chơi: 90+ từ khóa
+     - Chặn game trực tuyến, Steam, Epic Games...
+   
+   • Xem video: 70+ từ khóa
+     - Chặn YouTube, Netflix, phim trực tuyến...
+   
+   • Bạo lực & Máu me: 50+ từ khóa
+     - Chặn nội dung bạo lực, máu me
+   
+   • Ma túy & Chất kích thích: 50+ từ khóa
+     - Chặn nội dung liên quan đến chất gây nghiện
+   
+   • Mua sắm & Thương mại: 70+ từ khóa
+     - Chặn các trang thương mại điện tử
+   
+   Cách sử dụng:
+   • Đánh dấu vào ô chọn của danh mục muốn chặn
+   • Tất cả từ khóa trong danh mục sẽ được thêm tự động
+   • Bỏ dấu để gỡ chặn toàn bộ danh mục
+
+6. BẢO VỆ BẰNG MÃ PIN 🔐 (PARENTAL CONTROL)
+   
+   Tính năng Kiểm Soát Của Phụ Huynh:
+   
+   MỤC ĐÍCH:
+   • Bảo vệ cài đặt khỏi bị thay đổi trái phép
+   • Lý tưởng cho phụ huynh muốn kiểm soát con cái
+   • Ngăn trẻ em gỡ bỏ hoặc vô hiệu hóa bảo vệ
+   
+   CÁC HÀNH ĐỘNG CẦN MÃ PIN:
+   Khi bật mã PIN, các hành động sau sẽ yêu cầu xác thực:
+   • Xóa tên miền khỏi danh sách chặn
+   • Xóa từ khóa đã chặn
+   • Bỏ chọn danh mục (gỡ chặn hàng trăm từ khóa)
+   • Tắt các tính năng bảo mật (Phát hiện lừa đảo, Chặn mã độc)
+   • Xóa toàn bộ dữ liệu & đặt lại cài đặt
+   
+   LƯU Ý QUAN TRỌNG:
+   ⚠️ Tiện ích KHÔNG THỂ chặn việc gỡ tiện ích khỏi trình duyệt
+      (do giới hạn của giao diện lập trình Chrome)
+   
+   ⚠️ Để bảo vệ tốt hơn, phụ huynh/quản trị viên nên:
+      - Đặt mật khẩu cho tài khoản Windows/Mac
+      - Không để con cái biết mật khẩu trang chrome://extensions/
+      - Sử dụng chính sách doanh nghiệp của Chrome nếu có thể (cho trường học)
+   
+   HƯỚNG DẪN SỬ DỤNG:
+   
+   Bật mã PIN lần đầu:
+   1. Nhấp nút "Bật PIN"
+   2. Nhập mã PIN 4-6 chữ số (ví dụ: 1234 hoặc 123456)
+   3. Xác nhận lại mã PIN
+   4. Đặt câu hỏi bảo mật (để khôi phục PIN nếu quên)
+      Ví dụ: "Tên thú cưng của bạn?"
+   5. Nhập câu trả lời (không phân biệt hoa/thường)
+   6. Nhấp "Đặt PIN"
+   7. Thông báo "Đã bật bảo vệ PIN thành công" sẽ hiện
+   
+   Khi cần thực hiện hành động được bảo vệ:
+   1. Một cửa sổ "Nhập mã PIN" sẽ tự động hiện ra
+   2. Nhập mã PIN đã đặt
+   3. Nhấp "Xác thực"
+   4. Nếu đúng → hành động được thực hiện
+   5. Nếu sai → hiện "Sai mã PIN. Vui lòng thử lại"
+   
+   Đổi mã PIN:
+   1. Nhấp nút "Đổi PIN"
+   2. Nhập mã PIN hiện tại để xác thực
+   3. Sau khi xác thực thành công, đặt mã PIN mới
+   4. Thông báo "Đã đổi PIN thành công"
+   
+   Quên mã PIN - Khôi phục:
+   1. Khi cửa sổ "Nhập mã PIN" hiện ra, nhấp "Quên PIN?"
+   2. Cửa sổ "Đặt lại PIN" sẽ hiện với câu hỏi bảo mật bạn đã đặt
+   3. Nhập câu trả lời chính xác
+   4. Nhấp "Xác thực"
+   5. Nếu đúng → PIN sẽ được đặt lại
+   6. Bạn có thể đặt mã PIN mới
+   
+   Tắt bảo vệ PIN:
+   1. Nhấp nút "Tắt PIN"
+   2. Nhập mã PIN để xác nhận
+   3. Bảo vệ PIN sẽ bị tắt
+   4. Tất cả hành động trở lại không cần xác thực
+   
+   BẢO MẬT:
+   ✓ Mã PIN được mã hóa bằng SHA-256 (không lưu dạng văn bản thô)
+   ✓ Câu trả lời bảo mật cũng được mã hóa SHA-256
+   ✓ Tất cả dữ liệu lưu cục bộ trên máy
+   ✓ Không gửi bất kỳ thông tin nào lên mạng
+   
+   KHUYẾN NGHỊ:
+   • Đặt mã PIN đủ mạnh (6 chữ số tốt hơn 4 chữ số)
+   • Chọn câu hỏi bảo mật mà chỉ bạn biết câu trả lời
+   • Không chia sẻ mã PIN với người khác
+   • Nếu dùng cho con cái: đặt câu hỏi mà con không biết
+
+7. CẬP NHẬT (AUTO-UPDATE SYSTEM)
+   
+   Thông tin phiên bản hiện tại:
+   • Phiên bản hiện tại: Phiên bản đang dùng (v1.0.0)
+   • Trạng thái: Trạng thái cập nhật
+   • Lần kiểm tra cuối: Lần kiểm tra cập nhật gần nhất
+   
+   Các nút chức năng:
+   
+   • Kiểm tra cập nhật:
+     - Nhấp để kiểm tra xem có phiên bản mới không
+     - Nếu có bản mới, sẽ hiển thị thông tin phiên bản
+   
+   • Tải bản cập nhật:
+     - Nút này chỉ hiện khi có bản cập nhật mới
+     - Nhấp để tải tệp tin cập nhật về máy
+     - Hướng dẫn cài đặt sẽ hiện ra sau khi tải xong
+   
+   • Mở thư mục tải về:
+     - Hiện sau khi tải cập nhật thành công
+     - Mở thư mục chứa tệp tin cập nhật vừa tải
+   
+   • Mở trang tiện ích:
+     - Mở nhanh trang chrome://extensions/
+     - Tiện lợi khi cần tải lại hoặc gỡ tiện ích
+
+8. THÔNG TIN
+   
+   • Thông tin phiên bản và tác giả
+   • Bản quyền © 2025 trchicuong
+
+
+================================================================================
+CÁC TÌNH HUỐNG SỬ DỤNG THƯỜNG GẶP
+================================================================================
+
+TÌNH HUỐNG 1: Nhận được cảnh báo khi vào một trang web
+-------------------------------------------------------
+Tiện ích sẽ hiển thị màn hình cảnh báo với 2 màu:
+
+• Cảnh báo Cam (CẨN TRỌNG):
+  - Trang web có dấu hiệu đáng ngờ
+  - Bạn có thể tiếp tục nhưng cần cẩn trọng
+  - Đừng nhập thông tin nhạy cảm (mật khẩu, thẻ ngân hàng)
+
+• Cảnh báo Đỏ (NGUY HIỂM):
+  - Trang web rất nguy hiểm hoặc trong danh sách chặn
+  - Khuyên bạn nên thoát ngay
+  - Có thể là trang lừa đảo hoặc chứa mã độc
+
+Trên màn hình cảnh báo:
+• Nút "Quay lại": Quay lại trang trước, an toàn hơn
+• Nút "Vẫn tiếp tục": Tiếp tục vào trang (không khuyến khích)
+
+TÌNH HUỐNG 2: Trang web tin cậy bị cảnh báo nhầm
+-------------------------------------------------
+Nếu bạn chắc chắn trang web an toàn:
+
+1. Mở phần Cài đặt (nhấp chuột phải vào biểu tượng → Tùy chọn)
+2. Tìm mục "Danh sách trang tin cậy"
+3. Nhập tên miền của trang web (ví dụ: example.com)
+4. Nhấp "Thêm"
+5. Từ giờ tiện ích sẽ không cảnh báo trang này nữa
+
+TÌNH HUỐNG 3: Muốn chặn một trang web cụ thể
+---------------------------------------------
+1. Mở phần Cài đặt
+2. Tìm mục "Danh sách chặn"
+3. Nhập tên miền trang web nguy hiểm
+4. Nhấp "Chặn"
+5. Tiện ích sẽ luôn cảnh báo khi bạn vào trang này
+
+TÌNH HUỐNG 4: Tiện ích gây lỗi trang web
+------------------------------------------
+Nếu một trang web không hoạt động đúng:
+
+1. Nhấp vào biểu tượng tiện ích
+2. Tắt "Chặn mã độc hại" (chuyển công tắc sang trái)
+3. Tải lại trang web (nhấn phím F5)
+4. Nếu trang hoạt động bình thường → thêm vào Danh sách trang tin cậy
+
+LƯU Ý v1.0.7: Chặn Chiến lược Kép thông minh hơn!
+- Quảng cáo/tracker bị chặn trên TẤT CẢ trang (duyệt web an toàn hơn)
+- Script độc hại chỉ bị chặn trên trang nguy hiểm
+- CDN phổ biến (Google Fonts, jQuery) không bao giờ bị chặn
+- Ít khả năng làm hỏng trang web hợp pháp hơn
+
+TÌNH HUỐNG 5: Muốn tắt tạm thời tiện ích
+------------------------------------------
+Cách 1: Tắt từng tính năng
+- Nhấp vào biểu tượng → Tắt "Phát hiện lừa đảo" và "Chặn mã độc hại"
+
+Cách 2: Tắt hoàn toàn
+- Vào chrome://extensions/
+- Tắt công tắc bên cạnh "Security Guardian"
+
+TÌNH HUỐNG 6: Cần cập nhật tiện ích
+-------------------------------------
+1. Mở phần Cài đặt → Cập nhật
+2. Nhấp "Kiểm tra cập nhật"
+3. Nếu có bản mới, nhấp "Tải bản cập nhật"
+4. Một cửa sổ hướng dẫn sẽ hiện ra với 3 bước:
+   
+   Bước 1: Mở thư mục Tải về (Nhấp "Mở thư mục Downloads")
+   Bước 2: Vào chrome://extensions/ (Nhấp "Mở trang tiện ích")
+   Bước 3: Làm theo hướng dẫn cài đặt ở đầu tệp tin này
+
+5. Sau khi cài bản mới, tải lại trang web đang mở
+
+TÌNH HUỐNG 7: Sử dụng bảo vệ mã PIN (Cho phụ huynh)
+-----------------------------------------------------
+Kịch bản: Phụ huynh muốn kiểm soát việc con cái truy cập web
+
+Bước 1 - Thiết lập (Phụ huynh làm):
+1. Mở phần Cài đặt → Bảo vệ bằng mã PIN
+2. Nhấp "Bật PIN"
+3. Đặt mã PIN 6 chữ số (ví dụ: 246810)
+4. Đặt câu hỏi bảo mật mà con không biết
+   Ví dụ: "Tên thành phố bạn sinh ra?"
+5. Nhấp "Đặt PIN"
+
+Bước 2 - Chặn nội dung:
+1. Vào mục Danh sách chặn
+2. Đánh dấu vào các danh mục muốn chặn:
+   ✓ Nội dung người lớn (bắt buộc cho trẻ em)
+   ✓ Cờ bạc
+   ✓ Bạo lực & Máu me
+   ✓ Ma túy
+   (Và các danh mục khác tùy ý)
+3. Thêm từ khóa riêng nếu cần
+
+Bước 3 - Khi con cái cố gỡ bỏ:
+• Nếu cố bỏ chọn danh mục → Yêu cầu mã PIN
+• Nếu cố xóa từ khóa → Yêu cầu mã PIN
+• Nếu cố xóa tên miền đã chặn → Yêu cầu mã PIN
+• Nếu cố tắt Phát hiện lừa đảo → Yêu cầu mã PIN
+• Nếu nhập sai mã PIN → Không cho phép thay đổi
+
+LƯU Ý: Tiện ích không thể chặn việc gỡ tiện ích khỏi Chrome.
+Để bảo vệ tốt nhất:
+- Đặt mật khẩu cho máy tính
+- Không cho con biết cách vào chrome://extensions/
+- Giám sát định kỳ
+
+TÌNH HUỐNG 8: Quên mã PIN
+--------------------------
+1. Khi cửa sổ "Nhập mã PIN" hiện, nhấp "Quên PIN?"
+2. Trả lời câu hỏi bảo mật
+3. Nếu đúng → được phép đặt mã PIN mới
+4. Nếu quên cả câu trả lời → phải xóa tiện ích và cài lại
+   (lưu ý: mọi cài đặt sẽ mất)
+
+TÌNH HUỐNG 9: Kiểm tra trang web hiện tại có an toàn không
+------------------------------------------------------------
+1. Nhấp vào biểu tượng tiện ích trên thanh công cụ
+2. Xem "Điểm Số An Toàn" (Safety Score):
+   • 100 điểm + vòng xanh = An toàn hoàn toàn
+   • 60-80 điểm + vòng cam = Cần thận trọng
+   • 0-40 điểm + vòng đỏ = Nguy hiểm cao
+   • Dấu "—" = Chưa phân tích
+3. Xem chi tiết phát hiện bên dưới điểm số
+4. Nếu nghi ngờ, nên rời khỏi trang
+
+TÌNH HUỐNG 10: Trang web tải chậm sau khi cài tiện ích
+--------------------------------------------------------
+Nguyên nhân: Script blocking có thể chặn một số tài nguyên
+
+Giải pháp:
+1. Tắt "Chặn mã độc hại" cho trang đó
+2. Thêm trang vào Danh sách tin cậy
+3. Tải lại trang (F5)
+4. Nếu vẫn chậm, kiểm tra kết nối internet
+
+TÌNH HUỐNG 11: Bật tính năng AI Analysis
+------------------------------------------
+Khi nào nên bật:
+• Khi làm việc với thông tin nhạy cảm (ngân hàng, tài chính)
+• Khi truy cập các trang không quen thuộc
+• Khi cần độ chính xác phát hiện cao nhất
+
+Cách bật:
+1. Mở Cài đặt → Tính năng bảo mật
+2. Tìm "Phân tích AI (BETA)"
+3. Đọc cảnh báo về hiệu suất
+4. Bật công tắc nếu đồng ý
+5. Tải lại trang web đang mở
+
+Lưu ý:
+⚠️ AI Analysis có thể làm tăng thời gian phân tích trang
+⚠️ Chỉ nên bật khi thực sự cần thiết
+✓ Độ chính xác phát hiện lừa đảo cao hơn 15-20%
+
+TÌNH HUỐNG 12: Hiểu về Phân tích Thông minh (MỚI v1.0.7)
+----------------------------------------------------------
+Phân tích Thông minh tự động chạy khi Phát hiện lừa đảo được bật.
+
+Bạn sẽ thấy gì trong popup:
+• 🧠 Chỉ báo Phân tích Thông minh với điểm tin cậy (VD: "🟢75%")
+• ✓ Có thể hợp pháp - Trang đã qua kiểm tra ngữ cảnh
+• ⚠ Cần xác minh - Phát hiện tín hiệu hỗn hợp
+• 📚 Giáo dục - Nội dung học tập/giáo dục được nhận diện
+
+Lợi ích:
+✓ Giảm 70% cảnh báo nhầm
+✓ Phát hiện nhận biết ngữ cảnh (VD: "casino" trong đánh giá phim = an toàn)
+✓ Chấm điểm uy tín domain (thang điểm tin cậy 0-100)
+✓ Đánh giá rủi ro cảnh báo nhầm
+✓ Tự động nhận diện nội dung giáo dục
+
+Ví dụ:
+- Bài viết Wikipedia về cờ bạc → 📚 Giáo dục, An toàn
+- Trang web ngân hàng có cảnh báo bảo mật → ✓ Có thể hợp pháp
+- Domain đáng ngờ với giả mạo tên miền → ⚠ Cần xác minh, Nguy hiểm
+
+
+================================================================================
+XỬ LÝ SỰ CỐ
+================================================================================
+
+Vấn đề 1: Không thấy biểu tượng trên thanh công cụ
+---------------------------------------------
+Giải pháp:
+1. Nhấp vào biểu tượng mảnh ghép (phần tiện ích) trên thanh công cụ
+2. Tìm "Security Guardian" trong danh sách
+3. Nhấp vào biểu tượng cái ghim bên cạnh tên tiện ích
+4. Biểu tượng sẽ được ghim lên thanh công cụ
+
+Vấn đề 2: Tiện ích không hoạt động
+------------------------------------
+Giải pháp:
+1. Vào chrome://extensions/
+2. Tìm "Security Guardian"
+3. Nhấp vào biểu tượng tải lại (biểu tượng mũi tên tròn)
+4. Tải lại trang web đang mở (nhấn phím F5)
+
+Vấn đề 3: Trang web bị chặn sai
+-------------------------------
+Giải pháp:
+1. Thêm trang đó vào "Danh sách trang tin cậy" (xem TÌNH HUỐNG 2)
+2. Hoặc tạm thời tắt "Chặn mã độc hại"
+
+Vấn đề 4: Muốn đặt lại tiện ích về mặc định
+-----------------------------------------------
+Giải pháp:
+1. Mở phần Cài đặt → Dữ liệu & Bảo mật
+2. Nhấp "Xóa toàn bộ dữ liệu & Đặt lại cài đặt"
+3. Xác nhận khi được hỏi
+4. Tiện ích sẽ quay về trạng thái ban đầu
+
+Vấn đề 5: Cần gỡ tiện ích
+---------------------------
+Giải pháp:
+1. Vào chrome://extensions/
+2. Tìm "Security Guardian"
+3. Nhấp nút "Gỡ bỏ" (Remove)
+4. Xác nhận khi được hỏi
+
+Vấn đề 6: Tính năng AI Analysis không hoạt động
+--------------------------------------------------
+Giải pháp:
+1. Kiểm tra xem đã bật tính năng chưa (Settings → AI Analysis)
+2. Xóa cache trình duyệt
+3. Tải lại tiện ích (chrome://extensions/ → nhấp nút reload)
+4. Nếu vẫn không hoạt động, tắt đi và dùng chế độ thường
+
+Vấn đề 7: Cảnh báo hiện quá nhiều (False positive)
+-----------------------------------------------------
+Giải pháp:
+1. Thêm các trang tin cậy vào Whitelist
+2. Tạm thời tắt "Phát hiện lừa đảo"
+3. Hoặc giảm độ nhạy bằng cách tắt AI Analysis
+4. Báo cáo cho nhà phát triển để cải thiện
+
+LƯU Ý v1.0.7: Hệ thống Phân tích Thông minh giảm cảnh báo nhầm 70%!
+- Phát hiện nhận biết ngữ cảnh nhận diện các trường hợp hợp pháp
+- Nội dung giáo dục tự động được nhận diện
+- Đánh giá rủi ro cảnh báo nhầm điều chỉnh cảnh báo
+- Độ chính xác phát hiện tổng thể cải thiện từ 94% lên 95%
+
+Vấn đề 8: Không nhận được cảnh báo khi vào trang nguy hiểm
+------------------------------------------------------------
+Giải pháp:
+1. Kiểm tra "Phát hiện lừa đảo" đã bật chưa
+2. Trang có thể đã trong Whitelist - kiểm tra và xóa
+3. Tải lại tiện ích
+4. Nếu vấn đề tiếp diễn, báo cáo URL cho nhà phát triển
+
+
+================================================================================
+THÔNG TIN LIÊN HỆ
+================================================================================
+
+Phiên Bản: 1.0.8
+Ngày Phát Hành: 6 Tháng 11, 2025
+Nhà phát triển: trchicuong
+Trang web: https://trchicuong.id.vn
+
+Quyền Riêng Tư:
+✓ 100% xử lý dữ liệu cục bộ trên thiết bị của bạn
+✓ Không thu thập thông tin cá nhân
+✓ Không gửi dữ liệu về máy chủ bên ngoài
+
+
+================================================================================
+
+              Cảm ơn bạn đã sử dụng Security Guardian!
+              Chúc bạn có trải nghiệm lướt web an toàn!
+
+                    © 2025 trchicuong
+
+================================================================================

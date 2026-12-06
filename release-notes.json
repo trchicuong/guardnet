@@ -1,0 +1,5 @@
+{
+  "latestVersion": "1.0.8",
+  "downloadUrl": "https://safe.trchicuong.id.vn/security-extension/releases/SecurityGuardian-v1.0.8-1762874217840.zip",
+  "releaseNotes": "🔧 Security Guardian v1.0.8 - Patch Update\n\n📦 BUILD OPTIMIZATION:\n• HTML Minification: Reduced file size by 34-42%\n• CSS Minification: Reduced file size by 20%\n• Production Ready: All assets fully minified and optimized\n\n🎯 IMPROVEMENTS:\n• Minified popup.html: 8.11 KB → 5.37 KB (-34%)\n• Minified options.html: 25.4 KB → 14.8 KB (-42%)\n• Minified popup.css: 16 KB → 12.8 KB (-20%)\n• Minified options.css: 21.5 KB → 17.1 KB (-20%)\n• Faster load times and better performance\n\n🔒 SECURITY:\n• Enhanced source code protection through minification\n• All HTML/CSS assets obfuscated in production builds\n• Maintains full functionality with optimized delivery\n\n✨ This is a maintenance patch focusing on build optimization and file size reduction."
+}
