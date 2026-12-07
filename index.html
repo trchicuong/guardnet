@@ -4,17 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const saved = localStorage.getItem('gn-color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch {}
+    </script>
     <meta
       name="description"
-      content="GuardNet giúp bạn lướt web an toàn hơn mỗi ngày: ngăn chặn trang giả mạo, lừa đảo và nội dung không mong muốn ngay trên trình duyệt."
+      content="GuardNet tự động ngăn các trang giả mạo ngân hàng, bẫy đánh cắp mật khẩu, tệp tải xuống nguy hiểm và nội dung không phù hợp ngay trên trình duyệt — hoàn toàn miễn phí và riêng tư."
     />
-    <meta property="og:title" content="GuardNet — Lướt web an toàn và riêng tư" />
+    <meta property="og:title" content="GuardNet — Lướt web an toàn và riêng tư mỗi ngày" />
     <meta
       property="og:description"
-      content="Ngăn chặn trang giả mạo ngân hàng, lừa đảo trực tuyến và nội dung xấu hoàn toàn miễn phí ngay trên máy tính của bạn."
+      content="Ngăn trang giả mạo ngân hàng, đánh cắp mật khẩu, tệp tải xuống nguy hiểm và nội dung xấu hoàn toàn miễn phí ngay trên máy tính của bạn."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
     />
     <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon48.png" />
-    <title>GuardNet — Lướt web an toàn và riêng tư</title>
+    <title>GuardNet — Lướt web an toàn và riêng tư mỗi ngày</title>
   </head>
   <body>
     <div id="app"></div>

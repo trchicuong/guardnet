@@ -1,66 +1,360 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  --gn-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui,
-    "Segoe UI", sans-serif;
-  --gn-bg: #ffffff;
-  --gn-bg-alt: #f5f5f7;
-  --gn-surface: #ffffff;
-  --gn-nav: rgba(255, 255, 255, 0.84);
-  --gn-border: rgba(0, 0, 0, 0.08);
-  --gn-border-strong: rgba(0, 0, 0, 0.14);
-  --gn-text: #1d1d1f;
-  --gn-text-secondary: #6e6e73;
-  --gn-text-muted: #86868b;
+  color-scheme: light dark;
+  --gn-font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    system-ui, "Segoe UI", sans-serif;
+
+  /* ChongLuaDao-inspired deep petrol-teal chrome paired with authentic GuardNet emerald */
+  --gn-teal-950: #091d22;
+  --gn-teal-900: #0d2a31;
+  --gn-teal-800: #123640;
+  --gn-teal-700: #184450;
+
   --gn-brand: #169b48;
   --gn-brand-hover: #12803b;
-  --gn-brand-soft: rgba(22, 155, 72, 0.1);
+  --gn-brand-bright: #22c55e;
+  --gn-brand-soft: rgba(22, 155, 72, 0.12);
+
+  --gn-warning: #d97706;
+  --gn-warning-soft: rgba(217, 119, 6, 0.14);
+
   --gn-danger: #d70015;
-  --gn-danger-soft: rgba(215, 0, 21, 0.08);
+  --gn-danger-soft: rgba(215, 0, 21, 0.12);
+
+  /* Crisp Light Mode Hierarchy (tinted mint canvas + distinct elevated pure-white cards) */
+  --gn-bg: #e6f0ee;
+  --gn-bg-subtle: #f2f8f7;
+  --gn-surface: #ffffff;
+  --gn-surface-muted: #d7e7e4;
+  --gn-text: #0c2126;
+  --gn-text-secondary: #3a5259;
+  --gn-text-muted: #5a737a;
+  --gn-border: rgba(12, 33, 38, 0.14);
+  --gn-border-strong: rgba(12, 33, 38, 0.24);
+  --gn-sidebar-active-bg: #0d2a31;
+  --gn-sidebar-active-text: #ffffff;
+  --gn-card-shadow: 0 10px 28px rgba(10, 31, 37, 0.08), 0 1px 3px rgba(10, 31, 37, 0.05);
 }
 
-[data-theme="dark"] {
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])):not([data-theme="light"]) {
+    --gn-bg: #071013;
+    --gn-bg-subtle: #0d1a1f;
+    --gn-surface: #13252c;
+    --gn-surface-muted: #1a323b;
+    --gn-text: #f3f8f9;
+    --gn-text-secondary: #b6cbd1;
+    --gn-text-muted: #84a0a8;
+    --gn-danger: #ef4444;
+    --gn-danger-soft: rgba(239, 68, 68, 0.15);
+    --gn-border: rgba(255, 255, 255, 0.13);
+    --gn-border-strong: rgba(255, 255, 255, 0.24);
+    --gn-sidebar-active-bg: #169b48;
+    --gn-sidebar-active-text: #ffffff;
+    --gn-card-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --gn-bg: #000000;
-  --gn-bg-alt: #161617;
-  --gn-surface: #1d1d1f;
-  --gn-nav: rgba(0, 0, 0, 0.84);
-  --gn-border: rgba(255, 255, 255, 0.1);
-  --gn-border-strong: rgba(255, 255, 255, 0.18);
-  --gn-text: #f5f5f7;
-  --gn-text-secondary: #a1a1a6;
-  --gn-text-muted: #86868b;
-  --gn-brand: #28cd59;
-  --gn-brand-hover: #22b44e;
-  --gn-brand-soft: rgba(40, 205, 89, 0.14);
-  --gn-danger: #ff453a;
-  --gn-danger-soft: rgba(255, 69, 58, 0.14);
+  --gn-bg: #071013;
+  --gn-bg-subtle: #0d1a1f;
+  --gn-surface: #13252c;
+  --gn-surface-muted: #1a323b;
+  --gn-text: #f3f8f9;
+  --gn-text-secondary: #b6cbd1;
+  --gn-text-muted: #84a0a8;
+  --gn-danger: #ef4444;
+  --gn-danger-soft: rgba(239, 68, 68, 0.15);
+  --gn-border: rgba(255, 255, 255, 0.13);
+  --gn-border-strong: rgba(255, 255, 255, 0.24);
+  --gn-sidebar-active-bg: #169b48;
+  --gn-sidebar-active-text: #ffffff;
+  --gn-card-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
-* {
-  box-sizing: border-box;
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
-html,
-body,
-button,
-input,
-a {
-  font-family: var(--gn-font-sans);
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--gn-bg);
-  color: var(--gn-text);
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--gn-bg);
+    color: var(--gn-text);
+    font-family: var(--gn-font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  a {
+    font-family: var(--gn-font-sans);
+  }
+
+  :is(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--gn-brand-bright);
+    outline-offset: 2px;
+  }
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hero deep petrol-teal backdrop + eye-centered radar rings */
+.gn-hero-bg {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #07181d 0%, #0d2a31 58%, #113741 100%);
+}
+
+.gn-sentinel-stage {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.gn-sentinel-radar-rings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1520px;
+  height: 1520px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gn-sentinel-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(22, 155, 72, 0.24) 0%, rgba(16, 52, 62, 0.14) 48%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gn-sentinel-wrap {
+  position: relative;
+  z-index: 1;
+  width: 214px;
+  height: 214px;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 640px) {
+  .gn-sentinel-wrap {
+    width: 242px;
+    height: 242px;
+  }
+}
+
+.gn-sentinel-shadow {
+  position: relative;
+  z-index: 1;
+  width: 132px;
+  height: 16px;
+  margin-top: -2px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, transparent 72%);
+}
+
+.gn-sentinel-ring-outer {
+  transform-origin: 110px 110px;
+}
+
+.gn-sentinel-ring-inner {
+  transform-origin: 110px 110px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gn-sentinel-ring-outer {
+    animation: gn-spin-cw 24s linear infinite;
+  }
+
+  .gn-sentinel-ring-inner {
+    animation: gn-spin-ccw 15s linear infinite;
+  }
+
+  .gn-sentinel-pulse {
+    transform-origin: 110px 110px;
+    animation: gn-iris-pulse 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes gn-spin-cw {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gn-spin-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes gn-iris-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Concentric radar rings for "3 Mức Cảnh Báo" */
+.gn-radar-stage {
+  position: relative;
+}
+
+.gn-radar-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px dashed var(--gn-border-strong);
+  pointer-events: none;
+}
+
+/* Horizontal scroll-snap carousel */
+.gn-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: manipulation;
+}
+
+.gn-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gn-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.gn-carousel-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+
+.gn-carousel-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 6px 4px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  touch-action: manipulation;
+}
+
+.gn-carousel-marker-pill {
+  display: block;
+  height: 7px;
+  width: 7px;
+  border-radius: 9999px;
+  background: var(--gn-border-strong);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.gn-carousel-marker[aria-current="true"] .gn-carousel-marker-pill {
+  width: 26px;
+  background: var(--gn-brand);
+}
+
+/* Native <details> FAQ accordion */
+.gn-accordion details summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.gn-accordion details summary::-webkit-details-marker {
+  display: none;
+}
+
+.gn-accordion details .gn-accordion-chevron {
+  transition: transform 0.22s ease;
+}
+
+.gn-accordion details[open] .gn-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.gn-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.gn-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gn-accordion details::details-content {
+    transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Vertical numbered step timeline in Download Guide */
+.gn-step-row {
+  position: relative;
+}
+
+.gn-step-row:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--gn-border);
+}
+
+/* Hide scrollbars cleanly on horizontal mobile tab strip */
+.gn-no-scrollbar {
+  scrollbar-width: none;
+}
+
+.gn-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
