@@ -8,4 +8,4 @@ export const GITHUB_SECURITY_URL = `${GITHUB_REPO_URL}/blob/main/SECURITY.md`;
 export const GITHUB_ISSUES_URL = `${GITHUB_REPO_URL}/issues`;
 export const GITHUB_LICENSE_URL = `${GITHUB_REPO_URL}/blob/main/LICENSE`;
 export const DISCORD_INVITE_URL = 'https://discord.gg/DGK4tCvVWy';
-export const FALLBACK_VERSION = 'v2.2.0';
+export const FALLBACK_VERSION = 'v2.3.0';

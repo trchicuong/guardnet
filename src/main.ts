@@ -257,6 +257,18 @@ function render(): void {
   }
 }
 
+function compareSemverTag(a: string, b: string): number {
+  const pa = a.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const pb = b.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    const na = pa[i] ?? 0;
+    const nb = pb[i] ?? 0;
+    if (na > nb) return 1;
+    if (na < nb) return -1;
+  }
+  return 0;
+}
+
 async function loadLatestRelease(): Promise<void> {
   try {
     const res = await fetch(GITHUB_RELEASES_API_LATEST, {
@@ -270,6 +282,9 @@ async function loadLatestRelease(): Promise<void> {
     };
 
     const tag = typeof payload.tag_name === 'string' ? payload.tag_name : FALLBACK_VERSION;
+    if (compareSemverTag(tag, FALLBACK_VERSION) < 0) {
+      return;
+    }
     const assets = Array.isArray(payload.assets) ? payload.assets : [];
     const zipAsset = assets.find(
       (a) =>

@@ -41,7 +41,10 @@ export type IconName =
   | 'cpu'
   | 'terminal'
   | 'settings'
-  | 'discord';
+  | 'discord'
+  | 'filter'
+  | 'layers'
+  | 'arrowUpRight';
 
 const ICON_PATHS: Record<IconName, string[]> = {
   shieldCheck: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'm9 12 2 2 4-4'],
@@ -173,6 +176,13 @@ const ICON_PATHS: Record<IconName, string[]> = {
     'M18.9 5.3a15 15 0 0 0-3.7-1.1l-.4.8a13.7 13.7 0 0 0-5.6 0l-.4-.8a15 15 0 0 0-3.7 1.1C2.8 8.8 2.1 12.2 2.4 15.6a15.2 15.2 0 0 0 4.6 2.3l.9-1.4a9.8 9.8 0 0 1-1.5-.7l.4-.3a10.7 10.7 0 0 0 10.4 0l.4.3a9.8 9.8 0 0 1-1.5.7l.9 1.4a15.2 15.2 0 0 0 4.6-2.3c.4-3.9-.6-7.3-3.2-10.3Z',
     'M9.2 13.5a1.5 1.5 0 1 1 0-3a1.5 1.5 0 0 1 0 3Zm5.6 0a1.5 1.5 0 1 1 0-3a1.5 1.5 0 0 1 0 3Z',
   ],
+  filter: ['M22 3H2l8 9.46V19l4 2v-8.54L22 3z'],
+  layers: [
+    'm12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z',
+    'm22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65',
+    'm22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65',
+  ],
+  arrowUpRight: ['M7 7h10v10', 'M7 17 17 7'],
 };
 
 export function createIcon(name: IconName, size = 18, className = ''): SVGSVGElement {

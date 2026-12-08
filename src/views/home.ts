@@ -4,6 +4,7 @@ import {
   GITHUB_REPO_URL,
   GITHUB_SECURITY_URL,
 } from '../config';
+import { createSentinelEye3D } from '../components/sentinel-eye-3d';
 import { el } from '../dom';
 import { COPY } from '../i18n';
 import { createBrowserIcon, createIcon } from '../icons';
@@ -44,298 +45,6 @@ function createCenteredRadarRingsSvg(): SVGSVGElement {
     );
   }
   return svg;
-}
-
-interface SentinelEyeRig {
-  svg: SVGSVGElement;
-  shellGrad: SVGRadialGradientElement;
-  scleraGrad: SVGRadialGradientElement;
-  armorGroup: SVGGElement;
-  socketOuterGroup: SVGGElement;
-  irisGroup: SVGGElement;
-  pupilGroup: SVGGElement;
-  highlightGroup: SVGGElement;
-}
-
-function createSentinelEyeSvg(): SentinelEyeRig {
-  const svg = createSvgNode('svg', {
-    viewBox: '0 0 220 220',
-    class: 'w-full h-full drop-shadow-[0_22px_36px_rgba(0,0,0,0.45)]',
-    'aria-hidden': 'true',
-  }) as SVGSVGElement;
-
-  const defs = createSvgNode('defs', {});
-
-  const addGrad = (
-    tag: 'radialGradient' | 'linearGradient',
-    id: string,
-    attrs: Record<string, string>,
-    stops: Array<[string, string]>,
-  ): SVGElement => {
-    const g = createSvgNode(tag, { id, ...attrs });
-    for (const [offset, color] of stops) {
-      g.appendChild(createSvgNode('stop', { offset, 'stop-color': color }));
-    }
-    defs.appendChild(g);
-    return g;
-  };
-
-  // Armored spherical 3D emerald-teal body (specular light shifts gently opposite gaze)
-  const shellGrad = addGrad('radialGradient', 'gn-eye-shell', { cx: '36%', cy: '28%', r: '72%' }, [
-    ['0%', '#42d47d'],
-    ['34%', '#19974c'],
-    ['74%', '#0d4e39'],
-    ['100%', '#051f22'],
-  ]) as SVGRadialGradientElement;
-
-  // Top & bottom carbon-teal protective visor hoods
-  addGrad('linearGradient', 'gn-eye-armor', { x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
-    ['0%', '#1d525c'],
-    ['55%', '#0f3038'],
-    ['100%', '#071a1f'],
-  ]);
-
-  // Metallic lens bezel ring
-  addGrad('linearGradient', 'gn-eye-bezel', { x1: '15%', y1: '10%', x2: '85%', y2: '90%' }, [
-    ['0%', '#477c85'],
-    ['50%', '#133942'],
-    ['100%', '#071a1f'],
-  ]);
-
-  // Concave dark optical socket
-  addGrad('radialGradient', 'gn-eye-socket', { cx: '50%', cy: '48%', r: '55%' }, [
-    ['0%', '#081b20'],
-    ['78%', '#041013'],
-    ['100%', '#02090b'],
-  ]);
-
-  // Full spherical sclera lighting (fills entire socket cleanly, zero dark gap edges)
-  const scleraGrad = addGrad('radialGradient', 'gn-eye-sclera', { cx: '45%', cy: '38%', r: '62%' }, [
-    ['0%', '#ffffff'],
-    ['58%', '#e4eded'],
-    ['86%', '#adc2c0'],
-    ['100%', '#627c7e'],
-  ]) as SVGRadialGradientElement;
-
-  // Vibrant emerald-teal iris
-  addGrad('radialGradient', 'gn-eye-iris', { cx: '45%', cy: '40%', r: '56%' }, [
-    ['0%', '#4ade80'],
-    ['48%', '#169b48'],
-    ['86%', '#0b4e38'],
-    ['100%', '#062b26'],
-  ]);
-
-  const clipOrb = createSvgNode('clipPath', { id: 'gn-eye-orb-clip' });
-  clipOrb.appendChild(createSvgNode('circle', { cx: '110', cy: '110', r: '94' }));
-  defs.appendChild(clipOrb);
-
-  const clipSocket = createSvgNode('clipPath', { id: 'gn-eye-socket-clip' });
-  clipSocket.appendChild(createSvgNode('circle', { cx: '110', cy: '110', r: '61' }));
-  defs.appendChild(clipSocket);
-
-  svg.appendChild(defs);
-
-  // Outer subtle atmospheric glow ring
-  svg.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '102',
-      fill: 'none',
-      stroke: 'rgba(34, 197, 94, 0.22)',
-      'stroke-width': '1',
-      'stroke-dasharray': '5 6',
-    }),
-  );
-
-  // Main 3D sphere shell (always remains a crisp circle)
-  svg.appendChild(createSvgNode('circle', { cx: '110', cy: '110', r: '94', fill: 'url(#gn-eye-shell)' }));
-
-  // Protective top/bottom visor plates inside orb clip (pitch vertically when looking up/down)
-  const armorClipWrap = createSvgNode('g', { 'clip-path': 'url(#gn-eye-orb-clip)' });
-  const armorGroup = createSvgNode('g', {}) as SVGGElement;
-  armorGroup.appendChild(
-    createSvgNode('path', {
-      d: 'M10 56 C42 20, 178 20, 210 56 L210 4 L10 4 Z',
-      fill: 'url(#gn-eye-armor)',
-      opacity: '0.94',
-    }),
-  );
-  armorGroup.appendChild(
-    createSvgNode('path', {
-      d: 'M10 164 C44 200, 176 200, 210 164 L210 216 L10 216 Z',
-      fill: 'url(#gn-eye-armor)',
-      opacity: '0.94',
-    }),
-  );
-  armorGroup.appendChild(
-    createSvgNode('path', {
-      d: 'M42 40 C72 21, 148 21, 178 40',
-      fill: 'none',
-      stroke: 'rgba(255, 255, 255, 0.34)',
-      'stroke-width': '2.4',
-      'stroke-linecap': 'round',
-    }),
-  );
-  armorClipWrap.appendChild(armorGroup);
-  svg.appendChild(armorClipWrap);
-
-  // Rotatable 3D turret socket (HUD ring + bezel + socket + spherical eyeball + iris)
-  const socketOuterGroup = createSvgNode('g', {}) as SVGGElement;
-
-  const outerHud = createSvgNode('g', { class: 'gn-sentinel-ring-outer' });
-  outerHud.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '80',
-      fill: 'none',
-      stroke: 'rgba(255, 255, 255, 0.22)',
-      'stroke-width': '1.2',
-      'stroke-dasharray': '3 10',
-    }),
-  );
-  socketOuterGroup.appendChild(outerHud);
-
-  socketOuterGroup.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '70',
-      fill: 'url(#gn-eye-bezel)',
-      stroke: 'rgba(255, 255, 255, 0.22)',
-      'stroke-width': '1.5',
-    }),
-  );
-  socketOuterGroup.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '61',
-      fill: 'url(#gn-eye-socket)',
-    }),
-  );
-
-  // Full spherical sclera filling entire socket cleanly (no dark crescents when rotating)
-  const clippedEye = createSvgNode('g', { 'clip-path': 'url(#gn-eye-socket-clip)' });
-  clippedEye.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '63',
-      fill: 'url(#gn-eye-sclera)',
-    }),
-  );
-
-  // Foreshortened rotating iris disc on the sphere surface
-  const irisGroup = createSvgNode('g', {}) as SVGGElement;
-  irisGroup.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '34',
-      fill: 'url(#gn-eye-iris)',
-      stroke: '#0b2f26',
-      'stroke-width': '2.2',
-    }),
-  );
-
-  const innerSegs = createSvgNode('g', { class: 'gn-sentinel-ring-inner' });
-  innerSegs.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '27',
-      fill: 'none',
-      stroke: 'rgba(255, 255, 255, 0.45)',
-      'stroke-width': '1.6',
-      'stroke-dasharray': '18 10 6 10',
-    }),
-  );
-  irisGroup.appendChild(innerSegs);
-
-  // Pupil + GuardNet shield (subtle forward depth parallax)
-  const pupilGroup = createSvgNode('g', {}) as SVGGElement;
-  pupilGroup.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '17.5',
-      fill: '#071b20',
-      class: 'gn-sentinel-pulse',
-    }),
-  );
-  pupilGroup.appendChild(
-    createSvgNode('path', {
-      d: 'M110 99 L118 102.5 V109.5 C118 114.6 114.6 118.9 110 120.5 C105.4 118.9 102 114.6 102 109.5 V102.5 L110 99 Z',
-      fill: '#22c55e',
-      stroke: '#dcfce7',
-      'stroke-width': '1.2',
-      'stroke-linejoin': 'round',
-    }),
-  );
-  irisGroup.appendChild(pupilGroup);
-  clippedEye.appendChild(irisGroup);
-
-  // Soft concave socket rim shadow + glossy outer glass reflection (stays near light source)
-  clippedEye.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '60.5',
-      fill: 'none',
-      stroke: 'rgba(4, 16, 20, 0.45)',
-      'stroke-width': '5',
-    }),
-  );
-
-  const highlightGroup = createSvgNode('g', {}) as SVGGElement;
-  highlightGroup.appendChild(
-    createSvgNode('ellipse', {
-      cx: '90',
-      cy: '86',
-      rx: '13',
-      ry: '6.5',
-      transform: 'rotate(-28 90 86)',
-      fill: 'rgba(255, 255, 255, 0.62)',
-    }),
-  );
-  highlightGroup.appendChild(
-    createSvgNode('circle', {
-      cx: '126',
-      cy: '126',
-      r: '3.6',
-      fill: 'rgba(255, 255, 255, 0.42)',
-    }),
-  );
-  clippedEye.appendChild(highlightGroup);
-
-  socketOuterGroup.appendChild(clippedEye);
-
-  // Outer lens rim highlight
-  socketOuterGroup.appendChild(
-    createSvgNode('circle', {
-      cx: '110',
-      cy: '110',
-      r: '61',
-      fill: 'none',
-      stroke: 'rgba(255, 255, 255, 0.16)',
-      'stroke-width': '1.2',
-    }),
-  );
-
-  armorClipWrap.appendChild(socketOuterGroup);
-
-  return {
-    svg,
-    shellGrad,
-    scleraGrad,
-    armorGroup,
-    socketOuterGroup,
-    irisGroup,
-    pupilGroup,
-    highlightGroup,
-  };
 }
 
 function createDonutChartSvg(percentText: string): SVGSVGElement {
@@ -381,7 +90,7 @@ function createDonutChartSvg(percentText: string): SVGSVGElement {
 export function renderHomeView(
   lang: Lang,
   resolvedTheme: ThemeChoice,
-  _releaseInfo: ReleaseInfo,
+  releaseInfo: ReleaseInfo,
   callbacks: AppCallbacks,
 ): { element: HTMLElement; cleanup: () => void } {
   const copy = COPY[lang];
@@ -469,8 +178,8 @@ export function renderHomeView(
   const radarRingsSvg = createCenteredRadarRingsSvg();
   const sentinelGlow = el('div', 'gn-sentinel-glow');
   const sentinelWrap = el('div', 'gn-sentinel-wrap');
-  const eyeRig = createSentinelEyeSvg();
-  sentinelWrap.appendChild(eyeRig.svg);
+  const eye3d = createSentinelEye3D();
+  sentinelWrap.appendChild(eye3d.canvas);
   const sentinelShadow = el('div', 'gn-sentinel-shadow');
 
   sentinelStage.append(radarRingsSvg, sentinelGlow, sentinelWrap, sentinelShadow);
@@ -481,10 +190,10 @@ export function renderHomeView(
   let pointerY = 0;
   let hasPointer = false;
   let lastPointerMs = 0;
-  // Smooth normalized gaze coordinates in [-1, 1] radial unit circle
   let curNx = 0;
   let curNy = 0;
   let rafId: number | null = null;
+  let heroVisible = true;
 
   const onPointerMove = (e: PointerEvent) => {
     pointerX = e.clientX;
@@ -493,29 +202,19 @@ export function renderHomeView(
     lastPointerMs = performance.now();
   };
 
-  const sphericalProjection = (
-    cx: number,
-    cy: number,
-    tx: number,
-    ty: number,
-    mag: number,
-    scaleRadial: number,
-  ): string => {
-    if (mag < 0.002) return `translate(${tx.toFixed(2)}, ${ty.toFixed(2)})`;
-    const deg = (Math.atan2(ty, tx) * 180) / Math.PI;
-    const compress = 1 - mag * mag * (1 - scaleRadial);
-    return `translate(${(cx + tx).toFixed(2)}, ${(cy + ty).toFixed(2)}) rotate(${deg.toFixed(1)}) scale(${compress.toFixed(3)}, 1) rotate(${(-deg).toFixed(1)}) translate(${-cx}, ${-cy})`;
+  const renderStaticPose = () => {
+    eye3d.renderFrame(-0.14, 0.06, 0);
+    sentinelWrap.style.transform = '';
+    sentinelShadow.style.transform = '';
   };
 
   const tickEye = (nowMs: number) => {
     if (motionReducedQuery.matches) {
-      eyeRig.armorGroup.setAttribute('transform', 'translate(0, 0)');
-      eyeRig.socketOuterGroup.setAttribute('transform', 'translate(0, 0)');
-      eyeRig.irisGroup.setAttribute('transform', 'translate(0, 0)');
-      eyeRig.pupilGroup.setAttribute('transform', 'translate(0, 0)');
-      eyeRig.highlightGroup.setAttribute('transform', 'translate(0, 0)');
-      sentinelWrap.style.transform = '';
-      sentinelShadow.style.transform = '';
+      renderStaticPose();
+      rafId = null;
+      return;
+    }
+    if (!heroVisible || document.hidden) {
       rafId = null;
       return;
     }
@@ -525,7 +224,7 @@ export function renderHomeView(
     let targetNy = 0;
 
     if (hasPointer && nowMs - lastPointerMs < 2600) {
-      const rect = eyeRig.svg.getBoundingClientRect();
+      const rect = eye3d.canvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
@@ -545,46 +244,9 @@ export function renderHomeView(
     curNx += (targetNx - curNx) * 0.13;
     curNy += (targetNy - curNy) * 0.13;
 
-    const mag = Math.min(1, Math.hypot(curNx, curNy));
+    eye3d.renderFrame(curNx, curNy, t);
 
-    // Shift light highlights smoothly over 3D sphere & sclera
-    eyeRig.shellGrad.setAttribute('cx', `${(36 - curNx * 9).toFixed(1)}%`);
-    eyeRig.shellGrad.setAttribute('cy', `${(28 - curNy * 9).toFixed(1)}%`);
-    eyeRig.scleraGrad.setAttribute('cx', `${(45 + curNx * 12).toFixed(1)}%`);
-    eyeRig.scleraGrad.setAttribute('cy', `${(38 + curNy * 12).toFixed(1)}%`);
-
-    // 1. Visor hood pitches subtly with vertical look
-    eyeRig.armorGroup.setAttribute('transform', `translate(0, ${(curNy * 5).toFixed(2)})`);
-
-    // 2. Socket + bezel turns toward target with gentle 3D foreshortening (sphere keeps crisp circle)
-    const sx = curNx * 10;
-    const sy = curNy * 8.5;
-    eyeRig.socketOuterGroup.setAttribute(
-      'transform',
-      sphericalProjection(110, 110, sx, sy, mag, 0.88),
-    );
-
-    // 3. Iris glides across the spherical sclera and naturally foreshortens into an ellipse near edges
-    const ix = curNx * 22;
-    const iy = curNy * 18.5;
-    eyeRig.irisGroup.setAttribute(
-      'transform',
-      sphericalProjection(110, 110, ix, iy, mag, 0.74),
-    );
-
-    // 4. Inner pupil + GuardNet shield add forward parallax depth
-    eyeRig.pupilGroup.setAttribute(
-      'transform',
-      `translate(${(curNx * 4.5).toFixed(2)}, ${(curNy * 3.8).toFixed(2)})`,
-    );
-
-    // 5. Lens glass specular stays gently anchored to lighting
-    eyeRig.highlightGroup.setAttribute(
-      'transform',
-      `translate(${(-curNx * 3.5).toFixed(2)}, ${(-curNy * 3).toFixed(2)})`,
-    );
-
-    // Pure vertical levitation only (keeps 3D sphere silhouette round instead of flat-card oval squash)
+    // Pure vertical levitation only (keeps 3D sphere silhouette truly round)
     const floatY = Math.sin(t * 1.45) * 5;
     sentinelWrap.style.transform = `translateY(${floatY.toFixed(2)}px)`;
     sentinelShadow.style.transform = `scale(${(1 - floatY * 0.015).toFixed(3)})`;
@@ -592,17 +254,47 @@ export function renderHomeView(
     rafId = window.requestAnimationFrame(tickEye);
   };
 
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
-  if (!motionReducedQuery.matches) {
-    rafId = window.requestAnimationFrame(tickEye);
+  const ensureTicking = () => {
+    if (motionReducedQuery.matches) {
+      renderStaticPose();
+      return;
+    }
+    if (rafId === null && heroVisible && !document.hidden) {
+      rafId = window.requestAnimationFrame(tickEye);
+    }
+  };
+
+  let heroObserver: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    heroObserver = new IntersectionObserver(
+      (entries) => {
+        heroVisible = entries[0]?.isIntersecting ?? true;
+        ensureTicking();
+      },
+      { threshold: 0.02 },
+    );
+    heroObserver.observe(heroBg);
   }
+
+  const onVisibilityChange = () => ensureTicking();
+  const onReducedMotionChange = () => ensureTicking();
+
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  motionReducedQuery.addEventListener('change', onReducedMotionChange);
+  ensureTicking();
 
   const cleanup = () => {
     window.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    motionReducedQuery.removeEventListener('change', onReducedMotionChange);
+    heroObserver?.disconnect();
+    heroObserver = null;
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);
       rafId = null;
     }
+    eye3d.destroy();
   };
 
   heroGrid.append(heroContent, sentinelCol);
@@ -743,31 +435,46 @@ export function renderHomeView(
 
   introLeft.append(introEyebrow, introTitle, introDesc, highlightList, introCta);
 
-  // Right: Authentic Replica of GuardNet's Real Popup UI (src/entrypoints/popup/App.tsx)
+  // Right: Authentic Replica of GuardNet's Real v2.3.0 Popup UI (src/entrypoints/popup/App.tsx)
   const introRight = el('div', 'lg:col-span-6 flex justify-center');
   const popupShell = el(
     'div',
     'w-full max-w-[392px] overflow-hidden rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-bg-subtle)] shadow-[var(--gn-card-shadow)]',
   );
 
-  // Popup Header (exact match to real GuardNet popup: Logo + GuardNet | Theme toggle + Settings gear)
+  // Brand-Synced Deep Petrol-Teal Popup Header (Logo + GuardNet + Version Pill | Lock + Theme + Settings)
   const popupHead = el(
     'div',
-    'flex items-center justify-between border-b border-[var(--gn-border)] bg-[var(--gn-surface)] px-4 py-3',
+    'flex items-center justify-between border-b border-white/10 bg-[#0d2a31] px-4 py-3 text-white',
   );
-  const popupBrand = el('div', 'flex items-center gap-2');
-  const popupLogo = el('img', 'h-6 w-6 rounded-md');
+  const popupBrand = el('div', 'flex items-center gap-2.5 min-w-0');
+  const popupLogo = el('img', 'h-6 w-6 rounded-lg shrink-0');
   popupLogo.src = '/icons/icon48.png';
   popupLogo.alt = 'GuardNet';
+  const popupVersionPill = el(
+    'span',
+    'rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300 tabular',
+    releaseInfo.version.startsWith('v') ? releaseInfo.version : `v${releaseInfo.version}`,
+  );
   popupBrand.append(
     popupLogo,
-    el('span', 'text-[14px] font-bold text-[var(--gn-text)]', 'GuardNet'),
+    el('span', 'text-[15px] font-bold tracking-tight text-white', 'GuardNet'),
+    popupVersionPill,
   );
-  const popupHeadIcons = el('div', 'flex items-center gap-1');
+  const popupHeadIcons = el('div', 'flex items-center gap-1.5 shrink-0');
+
+  const popupLockBtn = el(
+    'button',
+    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-slate-200 hover:bg-white/[0.14] cursor-pointer transition-colors',
+  );
+  popupLockBtn.type = 'button';
+  popupLockBtn.setAttribute('aria-label', copy.intro.popupDemo.lockLabel);
+  popupLockBtn.appendChild(createIcon('lock', 14));
+  popupLockBtn.addEventListener('click', () => callbacks.navigateDownload('pin'));
 
   const popupThemeBtn = el(
     'button',
-    'inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-muted)] hover:text-[var(--gn-text)] cursor-pointer transition-colors',
+    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/[0.14] cursor-pointer transition-colors',
   );
   popupThemeBtn.type = 'button';
   popupThemeBtn.setAttribute(
@@ -779,28 +486,33 @@ export function renderHomeView(
 
   const popupSettingsBtn = el(
     'button',
-    'inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-muted)] hover:text-[var(--gn-text)] cursor-pointer transition-colors',
+    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/[0.14] cursor-pointer transition-colors',
   );
   popupSettingsBtn.type = 'button';
   popupSettingsBtn.setAttribute('aria-label', copy.intro.popupDemo.openConsole);
   popupSettingsBtn.appendChild(createIcon('settings', 15));
   popupSettingsBtn.addEventListener('click', () => callbacks.navigateDownload('pin'));
 
-  popupHeadIcons.append(popupThemeBtn, popupSettingsBtn);
+  popupHeadIcons.append(popupLockBtn, popupThemeBtn, popupSettingsBtn);
   popupHead.append(popupBrand, popupHeadIcons);
 
   // Popup Main Body
-  const popupBody = el('div', 'p-4 space-y-3');
+  const popupBody = el('div', 'p-4 space-y-3.5');
 
   // Current Site Status Card
   const siteCard = el(
     'div',
-    'rounded-xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-3.5 space-y-3',
+    'rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-4 space-y-3 shadow-xs',
   );
-  const siteTop = el('div', 'flex items-start justify-between gap-2');
+  const siteTop = el('div', 'flex items-start justify-between gap-2.5');
   const siteInfo = el('div', 'min-w-0');
+  const domainRow = el('div', 'flex items-center gap-1.5');
+  domainRow.append(
+    el('span', 'font-mono text-[14.5px] font-bold text-[var(--gn-text)] truncate', copy.intro.popupDemo.domain),
+    createIcon('refresh', 13, 'shrink-0 text-[var(--gn-text-muted)]'),
+  );
   siteInfo.append(
-    el('div', 'font-mono text-[14px] font-bold text-[var(--gn-text)] truncate', copy.intro.popupDemo.domain),
+    domainRow,
     el('div', 'mt-0.5 text-[12px] text-[var(--gn-text-secondary)] leading-snug', copy.intro.popupDemo.summary),
   );
   const siteBadge = el(
@@ -810,53 +522,72 @@ export function renderHomeView(
   siteBadge.append(createIcon('shieldCheck', 12), el('span', '', copy.intro.popupDemo.verdictBadge));
   siteTop.append(siteInfo, siteBadge);
 
-  const siteActions = el('div', 'grid grid-cols-2 gap-2 border-t border-[var(--gn-border)] pt-2.5');
+  const siteActions = el('div', 'grid grid-cols-2 gap-2.5 border-t border-[var(--gn-border)] pt-3');
   siteActions.append(
     el(
       'div',
-      'rounded-lg border border-[var(--gn-border)] bg-[var(--gn-bg-subtle)] py-1.5 text-center text-[12px] font-semibold text-[var(--gn-text)]',
+      'rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg-subtle)] py-1.5 text-center text-[12.5px] font-semibold text-[var(--gn-text)]',
       copy.intro.popupDemo.trustSite,
     ),
     el(
       'div',
-      'rounded-lg border border-[var(--gn-border)] bg-[var(--gn-bg-subtle)] py-1.5 text-center text-[12px] font-semibold text-[var(--gn-text-secondary)]',
+      'rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg-subtle)] py-1.5 text-center text-[12.5px] font-semibold text-[var(--gn-text-secondary)]',
       copy.intro.popupDemo.blockSite,
     ),
   );
   siteCard.append(siteTop, siteActions);
 
-  // Quick Protection Label & 3 Real Interactive Switches
+  // Quick Protection Label + Active Mode Link & 3 Real Interactive Switches
   const controlsWrap = el('div', 'space-y-1.5');
-  controlsWrap.appendChild(
-    el('div', 'px-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--gn-text-muted)]', copy.intro.popupDemo.controlsHeader),
+  const controlsTopRow = el('div', 'flex items-center justify-between px-1');
+  controlsTopRow.append(
+    el('span', 'text-[11px] font-bold uppercase tracking-wider text-[var(--gn-text-muted)]', copy.intro.popupDemo.controlsHeader),
   );
+  const modeLink = el(
+    'a',
+    'text-[11px] font-semibold text-[var(--gn-brand)] hover:underline no-underline',
+    copy.intro.popupDemo.profileLabel,
+  );
+  modeLink.href = '#showcase';
+  modeLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    callbacks.navigateHome('showcase');
+  });
+  controlsTopRow.appendChild(modeLink);
+  controlsWrap.appendChild(controlsTopRow);
+
   const toggleStates = copy.intro.popupDemo.toggles.map((t) => t.enabled);
   const toggleCard = el(
     'div',
-    'divide-y divide-[var(--gn-border)] overflow-hidden rounded-xl border border-[var(--gn-border)] bg-[var(--gn-surface)]',
+    'divide-y divide-[var(--gn-border)] overflow-hidden rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)]',
   );
 
   copy.intro.popupDemo.toggles.forEach((t, idx) => {
+    const initialEnabled = toggleStates[idx] ?? true;
     const row = el(
       'button',
-      'w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-left cursor-pointer hover:bg-[var(--gn-bg-subtle)] transition-colors',
+      'w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left cursor-pointer hover:bg-[var(--gn-bg-subtle)] transition-colors',
     );
     row.type = 'button';
     row.setAttribute('role', 'switch');
-    row.setAttribute('aria-checked', String(toggleStates[idx] ?? true));
+    row.setAttribute('aria-checked', String(initialEnabled));
 
     const labelWrap = el('div');
-    const titleEl = el('div', 'text-[12.5px] font-semibold text-[var(--gn-text)]', t.label);
+    const titleEl = el('div', 'text-[13px] font-medium text-[var(--gn-text)]', t.label);
     const stateEl = el(
       'div',
-      'text-[10.5px] font-medium text-[var(--gn-brand)]',
-      copy.intro.popupDemo.toggledOnText,
+      initialEnabled
+        ? 'text-[10.5px] font-medium text-[var(--gn-brand)]'
+        : 'text-[10.5px] font-medium text-[var(--gn-text-muted)]',
+      initialEnabled ? copy.intro.popupDemo.toggledOnText : copy.intro.popupDemo.toggledOffText,
     );
     labelWrap.append(titleEl, stateEl);
 
     const track = el(
       'span',
-      'inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-[var(--gn-brand)] p-0.5 transition-colors justify-end',
+      initialEnabled
+        ? 'inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-[var(--gn-brand)] p-0.5 transition-colors justify-end'
+        : 'inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-[var(--gn-border-strong)] p-0.5 transition-colors justify-start',
     );
     const knob = el('span', 'h-4 w-4 rounded-full bg-white shadow-xs');
     track.appendChild(knob);
@@ -879,18 +610,39 @@ export function renderHomeView(
   });
   controlsWrap.appendChild(toggleCard);
 
-  // Bottom Real Summary Metrics (Scripts Blocked / Threats Stopped)
-  const popupStats = el('div', 'grid grid-cols-2 gap-2.5');
-  const stat1 = el('div', 'rounded-xl border border-[var(--gn-border)] bg-[var(--gn-surface)] px-3 py-2.5');
-  stat1.append(
-    el('div', 'text-[11px] text-[var(--gn-text-secondary)]', copy.intro.popupDemo.scriptsLabel),
-    el('div', 'mt-0.5 font-mono text-[16px] font-bold text-[var(--gn-text)] tabular', copy.intro.popupDemo.scriptsValue),
+  // Bottom Real Summary Metrics (Balanced Icon Cards)
+  const popupStats = el('div', 'grid grid-cols-2 gap-3');
+  const stat1 = el(
+    'div',
+    'rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)] px-3.5 py-3 flex items-center gap-2.5',
   );
-  const stat2 = el('div', 'rounded-xl border border-[var(--gn-border)] bg-[var(--gn-surface)] px-3 py-2.5');
-  stat2.append(
-    el('div', 'text-[11px] text-[var(--gn-text-secondary)]', copy.intro.popupDemo.threatsLabel),
-    el('div', 'mt-0.5 font-mono text-[16px] font-bold text-[var(--gn-brand)] tabular', copy.intro.popupDemo.threatsValue),
+  const stat1Icon = el(
+    'div',
+    'h-8 w-8 rounded-lg bg-[var(--gn-bg-subtle)] border border-[var(--gn-border)] flex items-center justify-center shrink-0 text-[var(--gn-text-secondary)]',
   );
+  stat1Icon.appendChild(createIcon('filter', 15));
+  const stat1Text = el('div', 'min-w-0');
+  stat1Text.append(
+    el('div', 'text-[10.5px] text-[var(--gn-text-secondary)] leading-tight line-clamp-2', copy.intro.popupDemo.scriptsLabel),
+    el('div', 'mt-0.5 font-mono text-[16px] font-bold text-[var(--gn-text)] tabular leading-tight', copy.intro.popupDemo.scriptsValue),
+  );
+  stat1.append(stat1Icon, stat1Text);
+
+  const stat2 = el(
+    'div',
+    'rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)] px-3.5 py-3 flex items-center gap-2.5',
+  );
+  const stat2Icon = el(
+    'div',
+    'h-8 w-8 rounded-lg bg-[var(--gn-brand-soft)] border border-[var(--gn-brand)]/20 flex items-center justify-center shrink-0 text-[var(--gn-brand)]',
+  );
+  stat2Icon.appendChild(createIcon('shieldAlert', 15));
+  const stat2Text = el('div', 'min-w-0');
+  stat2Text.append(
+    el('div', 'text-[10.5px] text-[var(--gn-text-secondary)] leading-tight line-clamp-2', copy.intro.popupDemo.threatsLabel),
+    el('div', 'mt-0.5 font-mono text-[16px] font-bold text-[var(--gn-brand)] tabular leading-tight', copy.intro.popupDemo.threatsValue),
+  );
+  stat2.append(stat2Icon, stat2Text);
   popupStats.append(stat1, stat2);
 
   popupBody.append(siteCard, controlsWrap, popupStats);
@@ -898,12 +650,13 @@ export function renderHomeView(
   // Popup Footer Bar
   const popupFoot = el(
     'div',
-    'flex items-center justify-between border-t border-[var(--gn-border)] bg-[var(--gn-surface)] px-4 py-2.5 text-[12px]',
+    'flex items-center justify-between border-t border-[var(--gn-border)] bg-[var(--gn-surface)] px-4 py-3 text-[12.5px]',
   );
-  popupFoot.append(
-    el('span', 'font-medium text-[var(--gn-text-secondary)]', copy.intro.popupDemo.manageFilters),
-    el('span', 'font-semibold text-[var(--gn-brand)]', copy.intro.popupDemo.openConsole),
-  );
+  const footLeft = el('span', 'inline-flex items-center gap-1.5 font-semibold text-[var(--gn-text-secondary)]');
+  footLeft.append(createIcon('layers', 14), el('span', '', copy.intro.popupDemo.manageFilters));
+  const footRight = el('span', 'inline-flex items-center gap-1 font-semibold text-[var(--gn-brand)]');
+  footRight.append(el('span', '', copy.intro.popupDemo.openConsole), createIcon('arrowUpRight', 14));
+  popupFoot.append(footLeft, footRight);
 
   popupShell.append(popupHead, popupBody, popupFoot);
   introRight.appendChild(popupShell);
@@ -1222,27 +975,31 @@ export function renderHomeView(
 
     const card = el(
       'div',
-      'mx-auto w-full max-w-2xl rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-6 sm:p-7 space-y-4 shadow-xs',
+      'mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)] shadow-xs',
     );
-    const top = el('div', 'flex flex-wrap items-center justify-between gap-2');
+    const top = el(
+      'div',
+      'flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 bg-[#0d2a31] px-5 py-3.5 text-white',
+    );
     const brandChip = el('div', 'flex items-center gap-2');
-    const ic = el('img', 'h-5 w-5 rounded');
+    const ic = el('img', 'h-5 w-5 rounded-md shrink-0');
     ic.src = '/icons/icon32.png';
     ic.alt = 'GuardNet';
-    brandChip.append(ic, el('span', 'text-[14px] font-bold text-[var(--gn-text)]', 'GuardNet'));
+    brandChip.append(ic, el('span', 'text-[14px] font-bold text-white', 'GuardNet'));
 
     const isAlertSlide = slide.id === 'blocked' || slide.id === 'runtime' || slide.id === 'downloads';
     const badgeCls = isAlertSlide
-      ? 'rounded-full bg-[var(--gn-danger-soft)] px-3 py-1 text-[11.5px] font-bold text-[var(--gn-danger)] tabular'
-      : 'rounded-full bg-[var(--gn-brand-soft)] px-3 py-1 text-[11.5px] font-bold text-[var(--gn-brand)] tabular';
+      ? 'inline-flex items-center gap-1.5 rounded-full border border-red-400/30 bg-red-500/15 px-3 py-1 text-[11.5px] font-bold text-red-200 tabular'
+      : 'inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11.5px] font-bold text-emerald-200 tabular';
 
     const rightChips = el('div', 'flex flex-wrap items-center gap-2');
     rightChips.append(
-      el('span', 'rounded-md bg-[var(--gn-bg)] px-2.5 py-0.5 font-mono text-[11.5px] text-[var(--gn-text-secondary)]', slide.domain),
+      el('span', 'rounded-md border border-white/15 bg-white/[0.08] px-2.5 py-0.5 font-mono text-[11.5px] text-slate-200', slide.domain),
       el('span', badgeCls, slide.badge),
     );
     top.append(brandChip, rightChips);
 
+    const cardBody = el('div', 'p-5 sm:p-6 space-y-4');
     const heading = el('h3', 'text-[18px] sm:text-[20px] font-bold text-[var(--gn-text)]', slide.heading);
     const desc = el('p', 'text-[14px] leading-relaxed text-[var(--gn-text-secondary)]', slide.description);
 
@@ -1260,7 +1017,7 @@ export function renderHomeView(
       bullets.appendChild(row);
     }
 
-    card.append(top, heading, desc, bullets);
+    cardBody.append(heading, desc, bullets);
 
     if (slide.categoryChips && slide.categoryChips.length > 0) {
       const chipGrid = el('div', 'grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1');
@@ -1273,7 +1030,7 @@ export function renderHomeView(
           ),
         );
       }
-      card.appendChild(chipGrid);
+      cardBody.appendChild(chipGrid);
     }
 
     const bottomRow = el('div', 'flex flex-wrap items-center justify-between gap-3 border-t border-[var(--gn-border)] pt-3');
@@ -1295,7 +1052,8 @@ export function renderHomeView(
       );
     }
     bottomRow.append(actionWrap, el('span', 'text-[12px] text-[var(--gn-text-muted)]', slide.extraNote));
-    card.appendChild(bottomRow);
+    cardBody.appendChild(bottomRow);
+    card.append(top, cardBody);
 
     slideEl.appendChild(card);
     slideElements.push(slideEl);

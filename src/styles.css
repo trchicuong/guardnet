@@ -191,51 +191,6 @@
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, transparent 72%);
 }
 
-.gn-sentinel-ring-outer {
-  transform-origin: 110px 110px;
-}
-
-.gn-sentinel-ring-inner {
-  transform-origin: 110px 110px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gn-sentinel-ring-outer {
-    animation: gn-spin-cw 24s linear infinite;
-  }
-
-  .gn-sentinel-ring-inner {
-    animation: gn-spin-ccw 15s linear infinite;
-  }
-
-  .gn-sentinel-pulse {
-    transform-origin: 110px 110px;
-    animation: gn-iris-pulse 3.6s ease-in-out infinite;
-  }
-}
-
-@keyframes gn-spin-cw {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes gn-spin-ccw {
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-@keyframes gn-iris-pulse {
-  0%,
-  100% {
-    opacity: 0.72;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 /* Concentric radar rings for "3 Mức Cảnh Báo" */
 .gn-radar-stage {
   position: relative;

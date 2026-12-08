@@ -81,11 +81,14 @@ export interface LandingCopy {
     highlights: string[];
     popupDemo: {
       domain: string;
+      rescanLabel: string;
+      lockLabel: string;
       verdictBadge: string;
       summary: string;
       trustSite: string;
       blockSite: string;
       controlsHeader: string;
+      profileLabel: string;
       toggles: Array<{ label: string; enabled: boolean }>;
       toggledOnText: string;
       toggledOffText: string;
@@ -272,26 +275,29 @@ export const COPY: Record<Lang, LandingCopy> = {
       highlights: [
         "Không cần tạo tài khoản, không hiển thị quảng cáo làm phiền",
         "Nhận diện trang giả mạo 88 ngân hàng, ví điện tử, VNeID và dịch vụ quen thuộc",
-        "Có bộ lọc 8 nhóm nội dung gia đình và khóa mã PIN riêng tư",
+        "Có 3 chế độ bảo vệ (Cân bằng, Gia đình, Bảo mật cao), 8 bộ lọc và khóa mã PIN riêng tư",
       ],
       popupDemo: {
         domain: "vietcombank.com.vn",
+        rescanLabel: "Kiểm tra lại trang",
+        lockLabel: "Khóa PIN đang bảo vệ cài đặt",
         verdictBadge: "An toàn · 100/100",
         summary:
-          "Không phát hiện mối đe dọa trên trang này · 3 đã chặn trên tab này",
+          "Không phát hiện dấu hiệu lừa đảo trên trang này · 3 đã chặn trên trang này",
         trustSite: "Tin cậy trang",
         blockSite: "Chặn trang này",
         controlsHeader: "BẢO VỆ NHANH",
+        profileLabel: "Chế độ: Cân bằng",
         toggles: [
           { label: "Chống lừa đảo & giả mạo", enabled: true },
-          { label: "Chặn quảng cáo & script theo dõi", enabled: true },
+          { label: "Chặn quảng cáo & theo dõi", enabled: true },
           { label: "Tự động chặn trang nguy hiểm", enabled: true },
         ],
         toggledOnText: "Đang bật",
         toggledOffText: "Đang tắt",
-        scriptsLabel: "Script đã chặn",
+        scriptsLabel: "Quảng cáo & theo dõi đã chặn",
         scriptsValue: "1.248",
-        threatsLabel: "Trang độc hại đã ngăn",
+        threatsLabel: "Trang nguy hiểm đã ngăn",
         threatsValue: "37",
         manageFilters: "Bộ lọc nội dung (8)",
         openConsole: "Mở Cài đặt",
@@ -409,12 +415,12 @@ export const COPY: Record<Lang, LandingCopy> = {
         {
           id: "network",
           tabTitle: "Chặn quảng cáo, theo dõi & cập nhật mỗi ngày",
-          badge: "228.000+ trang xấu",
+          badge: "865.000+ trang xấu",
           domain: "Cập nhật mỗi ngày",
           heading:
             "Gạt bỏ quảng cáo phiền nhiễu và làm mới danh sách lừa đảo hàng ngày",
           description:
-            "Ngăn sẵn các đoạn mã theo dõi thói quen duyệt web, mã đào tiền ảo chạy ngầm và quảng cáo làm chậm trang. Kho dữ liệu hơn 228.000 trang xấu được tự động làm mới mỗi ngày từ 5 nguồn an toàn mạng uy tín.",
+            "Ngăn sẵn các thành phần theo dõi thói quen duyệt web, mã đào tiền ảo chạy ngầm và quảng cáo làm chậm trang. Kho dữ liệu hơn 865.000 trang xấu được tự động làm mới mỗi ngày từ 10 nguồn Việt Nam & quốc tế uy tín.",
           bullets: [
             "Kể cả trên trang bạn chọn Tin cậy, các nguồn mã độc nguy hiểm vẫn luôn bị chặn ở tầng nền",
             "Chỉ tải danh sách trang xấu về máy — lịch sử truy cập của bạn không bao giờ bị gửi đi đâu",
@@ -425,13 +431,13 @@ export const COPY: Record<Lang, LandingCopy> = {
         },
         {
           id: "family",
-          tabTitle: "Lọc 8 nhóm nội dung gia đình & từ khóa riêng",
-          badge: "8 nhóm nội dung",
+          tabTitle: "3 chế độ bảo vệ, 8 bộ lọc gia đình & từ khóa",
+          badge: "Gia đình & Trẻ nhỏ",
           domain: "Cài đặt → Chặn & Bộ lọc",
           heading:
             "Giữ môi trường mạng lành mạnh cho con nhỏ và máy dùng chung",
           description:
-            "Chọn nhanh từng nhóm nội dung cần hạn chế hoặc thêm từ khóa cấm của riêng bạn. Bộ lọc hiểu cả tiếng Việt có dấu, không dấu và kiểu viết tách chữ lách luật (như c.a.s.i.n.o).",
+            "Chọn chế độ Gia đình để bật đồng thời 4 bộ lọc bảo vệ trẻ nhỏ (18+, Cờ bạc, Bạo lực, Chất cấm), hoặc bật tắt từng nhóm và thêm từ khóa cấm chống viết tách chữ lách luật (như c.a.s.i.n.o).",
           bullets: [
             "Tự động tránh chặn nhầm khi từ khóa xuất hiện trên các trang tin tức, học tập chính thống",
             "Quản lý rõ ràng riêng biệt giữa Trang bị chặn, Trang tin cậy và Từ khóa cấm",
@@ -455,12 +461,12 @@ export const COPY: Record<Lang, LandingCopy> = {
           tabTitle: "Khóa mã PIN, Nhật ký hoạt động & Sao lưu",
           badge: "Khóa PIN riêng tư",
           domain: "Cài đặt → Khóa bảo mật",
-          heading: "Khóa cài đặt bằng mã PIN 4–6 số & dễ dàng sao lưu",
+          heading: "Khóa cài đặt bằng mã PIN 4–6 số & theo dõi nhật ký gọn gàng",
           description:
-            "Tránh việc trẻ nhỏ hoặc người khác tự ý tắt bảo vệ hay gỡ danh sách chặn. Bạn cũng có thể xem lại 200 cảnh báo gần nhất và lưu lại cài đặt ra tệp để dùng cho máy khác.",
+            "Ngăn trẻ nhỏ hoặc người dùng chung tự ý tắt bảo vệ hay sửa bộ lọc. Tìm kiếm, lọc và xem theo trang tối đa 200 cảnh báo gần nhất ngay trên máy hoặc xuất tệp sao lưu bất kỳ lúc nào.",
           bullets: [
-            "Khóa tự mở trong 5 phút khi thao tác, tự khóa lại khi sai quá 5 lần · Kèm mã khôi phục 16 ký tự nếu lỡ quên",
-            "Tùy chọn yêu cầu PIN riêng cho từng nhóm thao tác; tệp sao lưu không bao giờ chứa mã PIN của bạn",
+            "Luôn hỏi lại PIN cũ khi đổi PIN · Mở thao tác 5 phút và tự khóa tạm nếu nhập sai quá 5 lần · Kèm mã khôi phục 16 ký tự",
+            "Tùy chọn hỏi mã PIN riêng cho từng nhóm thao tác; tệp sao lưu không bao giờ chứa mã PIN của bạn",
           ],
           actionLabel: "Mọi dữ liệu nằm gọn trên máy bạn",
           extraNote:
@@ -489,19 +495,19 @@ export const COPY: Record<Lang, LandingCopy> = {
         {
           icon: "database",
           title: "Chặn theo dõi & Cập nhật mỗi ngày",
-          body: "Gạt bỏ quảng cáo, trình theo dõi và cập nhật hơn 228.000 trang xấu hàng ngày từ 5 nguồn mở uy tín.",
+          body: "Gạt bỏ quảng cáo, trình theo dõi và cập nhật hơn 865.000 trang xấu hàng ngày từ 10 nguồn Việt Nam & quốc tế.",
           slideIndex: 3,
         },
         {
           icon: "sliders",
-          title: "Lọc 8 nhóm nội dung gia đình",
-          body: "Bật nhanh 8 nhóm cần hạn chế và từ khóa cấm chống viết lách, nhưng vẫn giữ nguyên trang học tập và tin tức.",
+          title: "3 chế độ & 8 bộ lọc gia đình",
+          body: "Chuyển nhanh chế độ bảo vệ hoặc bật bộ lọc nội dung và từ khóa cấm, nhưng vẫn giữ nguyên trang học tập và tin tức.",
           slideIndex: 4,
         },
         {
           icon: "lock",
-          title: "Khóa mã PIN & Sao lưu dễ dàng",
-          body: "Đặt mã PIN 4–6 số giữ chặt bộ lọc, xem lại 200 lịch sử chặn gần nhất và xuất/nhập cài đặt nhanh chóng.",
+          title: "Khóa mã PIN & Nhật ký theo trang",
+          body: "Đặt mã PIN 4–6 số giữ chặt bộ lọc, tìm kiếm theo trang 200 lịch sử gần nhất và xuất/nhập cài đặt dễ dàng.",
           slideIndex: 5,
         },
       ],
@@ -515,9 +521,9 @@ export const COPY: Record<Lang, LandingCopy> = {
       ringValue: "100%",
       ringLabel: "Kiểm tra trực tiếp trên máy bạn — không gửi lịch sử đi đâu",
       metrics: [
-        { value: "0 byte", label: "Lịch sử web gửi ra ngoài" },
+        { value: "0 dữ liệu", label: "Lịch sử web gửi ra ngoài" },
         { value: "88", label: "Ngân hàng & thương hiệu được bảo vệ" },
-        { value: "228.000+", label: "Trang xấu được cập nhật mỗi ngày" },
+        { value: "865.000+", label: "Trang xấu Việt Nam & quốc tế" },
         { value: "< 1 phút", label: "Thời gian cài đặt xong" },
       ],
       closingEyebrow: "HOÀN TOÀN MIỄN PHÍ · KHÔNG QUẢNG CÁO",
@@ -539,7 +545,7 @@ export const COPY: Record<Lang, LandingCopy> = {
         },
         {
           q: "GuardNet lấy danh sách trang xấu từ đâu và có an toàn không?",
-          a: "Danh sách hơn 228.000 trang lừa đảo và mã độc được tổng hợp mỗi ngày từ 5 nguồn an toàn mạng uy tín (OpenPhish, URLhaus, Phishing Filter, Phishing.Army, HaGeZi) và được kiểm tra chữ ký an toàn tự động trước khi cập nhật vào máy bạn.",
+          a: "Danh sách hơn 865.000 trang lừa đảo và mã độc được tổng hợp mỗi ngày từ 10 nguồn an toàn mạng Việt Nam & quốc tế uy tín (Chống Lừa Đảo, VN Badsite Filter, CERT.PL, Phishing.Database, PhishDestroy, OpenPhish, URLhaus, Phishing Filter, Phishing.Army, HaGeZi) và được kiểm tra chữ ký an toàn tự động trước khi cập nhật vào máy bạn.",
         },
         {
           q: "Tôi có thể cài GuardNet trên những trình duyệt nào?",
@@ -566,7 +572,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     },
     downloadPage: {
       backHome: "Quay về trang chủ",
-      title: "Cách GuardNet bảo vệ bạn:",
+      title: "Hướng dẫn tải & cài đặt GuardNet",
       subtitle:
         "Tải gói cài đặt chính thức từ GitHub và thêm vào trình duyệt chỉ trong 4 bước đơn giản.",
       downloadCardTitle: "Bộ cài đặt GuardNet cho trình duyệt máy tính",
@@ -607,7 +613,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           tipsTitle: "Nên làm ngay sau khi cài xong",
           tipsSteps: [
             "Nhấn biểu tượng mảnh ghép trên thanh công cụ Chrome rồi ghim GuardNet lại để tiện theo dõi trang web.",
-            'Mở mục Chi tiết của GuardNet và bật "Cho phép ở chế độ ẩn danh" nếu muốn được bảo vệ cả khi mở tab ẩn danh.',
+            'Mở mục Chi tiết của GuardNet và bật "Cho phép ở chế độ ẩn danh" nếu muốn được bảo vệ cả khi mở cửa sổ ẩn danh.',
             "Mở Cài đặt của GuardNet để chọn 8 nhóm lọc gia đình hoặc tạo mã PIN khóa cài đặt nếu dùng chung máy tính.",
           ],
         },
@@ -688,7 +694,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           tipsTitle: "Mẹo sử dụng với Brave",
           tipsSteps: [
             "Ghim GuardNet lên thanh công cụ để bật tắt nhanh hoặc quét lại trang bất cứ lúc nào.",
-            'Bật "Cho phép trong tab riêng tư" ở mục Chi tiết nếu cần.',
+            'Bật "Cho phép trong cửa sổ riêng tư" ở mục Chi tiết nếu cần.',
             "Có thể xuất tệp sao lưu cài đặt trong GuardNet để chuyển cấu hình sang máy tính khác.",
           ],
         },
@@ -895,25 +901,28 @@ export const COPY: Record<Lang, LandingCopy> = {
       highlights: [
         "No account required and zero intrusive ads",
         "Spots fake sites mimicking 88 familiar banks, e-wallets, and global services",
-        "Includes 8 family content filters and a private PIN lock",
+        "Offers 3 protection modes (Balanced, Family, High Security), 8 filters, and a private PIN lock",
       ],
       popupDemo: {
         domain: "vietcombank.com.vn",
+        rescanLabel: "Check page again",
+        lockLabel: "PIN Lock is protecting settings",
         verdictBadge: "Safe · 100/100",
-        summary: "No threats found on this page · 3 blocked on tab",
-        trustSite: "Trust Site",
-        blockSite: "Block Site",
+        summary: "No threats found on this page · 3 blocked on this page",
+        trustSite: "Trust Website",
+        blockSite: "Block Website",
         controlsHeader: "QUICK PROTECTION",
+        profileLabel: "Mode: Balanced",
         toggles: [
-          { label: "Phishing & Scam Protection", enabled: true },
-          { label: "Ad, Tracker & Script Blocker", enabled: true },
+          { label: "Fake Site & Scam Shield", enabled: true },
+          { label: "Ads & Tracker Blocker", enabled: true },
           { label: "Auto-Block Dangerous Sites", enabled: true },
         ],
         toggledOnText: "On",
         toggledOffText: "Off",
-        scriptsLabel: "Scripts Blocked",
+        scriptsLabel: "Ads & Trackers Blocked",
         scriptsValue: "1,248",
-        threatsLabel: "Threats Stopped",
+        threatsLabel: "Harmful Sites Stopped",
         threatsValue: "37",
         manageFilters: "Content Filters (8)",
         openConsole: "Open Settings",
@@ -1005,14 +1014,14 @@ export const COPY: Record<Lang, LandingCopy> = {
           heading:
             "Blocks pages from quietly stealing passwords or tricking your clipboard",
           description:
-            "Even if a phishing site was created minutes ago and is not on any blacklist yet, GuardNet watches for risky behavior right inside your browser.",
+            "Even if a phishing site was created minutes ago and is not on any scam list yet, GuardNet watches for risky behavior right inside your browser.",
           bullets: [
-            "Stops websites from secretly sending passwords or OTP codes to Telegram, Discord, or hidden dropboxes",
+            "Stops websites from secretly sending passwords or OTP codes to Telegram, Discord, or hidden collectors",
             'Blocks fake "Verify you are human" tricks that try to sneak harmful commands onto your clipboard',
           ],
           actionLabel: "Stopped before data leaves your page",
           extraNote:
-            "Protects against brand-new scam links before blacklists catch up.",
+            "Protects against brand-new scam links before scam lists catch up.",
         },
         {
           id: "downloads",
@@ -1033,28 +1042,28 @@ export const COPY: Record<Lang, LandingCopy> = {
         {
           id: "network",
           tabTitle: "Block Ads, Trackers & Refresh Threat Data Daily",
-          badge: "228,000+ Known Threats",
+          badge: "865,000+ Known Threats",
           domain: "Updated Daily",
           heading:
-            "Keeps pages cleaner while updating over 228,000 threat entries every day",
+            "Keeps pages cleaner while updating over 865,000 threat entries every day",
           description:
-            "Blocks intrusive ads, activity trackers, and background crypto miners automatically. Its database of 228,000+ harmful sites refreshes daily from 5 respected open security sources.",
+            "Blocks intrusive ads, activity trackers, and background coin miners automatically. Its database of 865,000+ harmful sites refreshes daily from 10 trusted Vietnamese & global safety lists.",
           bullets: [
             "Even on sites you mark as Trusted, known malicious script sources stay blocked automatically",
             "Only fetches public threat lists to your device — your visited URLs stay private",
           ],
-          actionLabel: "Refreshed automatically every 24h",
+          actionLabel: "Refreshed automatically every day",
           extraNote:
             'You can also click "Update Now" anytime inside Protection settings.',
         },
         {
           id: "family",
-          tabTitle: "8 Family Filters & Smart Keyword Blocking",
-          badge: "8 Built-in Categories",
-          domain: "Settings → Blocking",
+          tabTitle: "3 Protection Modes, 8 Family Filters & Keywords",
+          badge: "Family & Kids",
+          domain: "Settings → Blocking & Filters",
           heading: "Keep shared and family computers safe for everyone",
           description:
-            "Turn on any of 8 content categories with one switch or add custom blocked words. It catches disguised spellings (like c.a.s.i.n.o) while leaving news and study sites open.",
+            "Pick Family mode to turn on 4 child-safe filters at once (Adult, Gambling, Violence, Drugs), or toggle any of the 8 categories and add blocked words that catch disguised spellings (like c.a.s.i.n.o).",
           bullets: [
             "Smart context checks avoid accidental blocks on news articles and school resources",
             "Separate lists let you manage Blocked Sites, Trusted Sites, and Keywords cleanly",
@@ -1067,10 +1076,10 @@ export const COPY: Record<Lang, LandingCopy> = {
             "Video & Streaming",
             "Shopping",
             "Violence & Gore",
-            "Drugs & Controlled",
+            "Drugs & Substances",
           ],
           actionLabel: "Flexible rules per household",
-          extraNote: "Trusted sites you whitelist always take top priority.",
+          extraNote: "Websites in your trusted list always take top priority.",
         },
         {
           id: "pin",
@@ -1078,11 +1087,11 @@ export const COPY: Record<Lang, LandingCopy> = {
           badge: "Private PIN Lock",
           domain: "Settings → Security Lock",
           heading:
-            "Lock settings with a 4–6 digit PIN & back up rules in one click",
+            "Lock settings with a 4–6 digit PIN & browse paginated activity cleanly",
           description:
-            "Stop kids or anyone sharing the PC from turning off shields or clearing blocked sites. Review your last 200 alerts locally and save settings to a file anytime.",
+            "Stop kids or anyone sharing the PC from turning off shields or clearing blocked sites. Search, filter, and page through your last 200 alerts locally, or save a backup file anytime.",
           bullets: [
-            "5-minute unlock window while configuring · Brief cooldown after 5 wrong tries · 16-character recovery code if forgotten",
+            "Always verifies your current PIN before changing it · 5-minute unlock window · Brief cooldown after 5 wrong tries · 16-character recovery code",
             "Choose exactly which actions require your PIN; exported backup files never include your PIN",
           ],
           actionLabel: "Stored 100% on your computer",
@@ -1106,25 +1115,25 @@ export const COPY: Record<Lang, LandingCopy> = {
         {
           icon: "fileWarning",
           title: "Safe Real-Time Download Checks",
-          body: "Auto-pauses disguised *.pdf.exe files and untrusted installers as soon as downloads begin.",
+          body: "Auto-pauses disguised .pdf.exe files and untrusted installers as soon as downloads begin.",
           slideIndex: 2,
         },
         {
           icon: "database",
           title: "Cleaner Web & Daily Threat Updates",
-          body: "Blocks ads and trackers while refreshing 228,000+ known scam sites daily from 5 trusted public feeds.",
+          body: "Blocks ads and trackers while refreshing 865,000+ known scam sites daily from 10 Vietnamese & global sources.",
           slideIndex: 3,
         },
         {
           icon: "sliders",
-          title: "8 Family Content Categories",
-          body: "Filter entire categories and disguised keywords effortlessly while sparing news and educational sites.",
+          title: "3 Modes & 8 Family Filters",
+          body: "Switch modes or filter entire categories and disguised keywords effortlessly while sparing news and study sites.",
           slideIndex: 4,
         },
         {
           icon: "lock",
           title: "PIN Lock & One-File Backups",
-          body: "Protect settings with a 4–6 digit PIN, browse your last 200 local alerts, and export rules anytime.",
+          body: "Protect settings with a 4–6 digit PIN, browse your last 200 local alerts by page, and export rules anytime.",
           slideIndex: 5,
         },
       ],
@@ -1138,9 +1147,9 @@ export const COPY: Record<Lang, LandingCopy> = {
       ringValue: "100%",
       ringLabel: "Checked right inside your browser — nothing sent out",
       metrics: [
-        { value: "0 bytes", label: "Browsing history uploaded" },
+        { value: "0 data", label: "Browsing history uploaded" },
         { value: "88", label: "Banks & global brands shielded" },
-        { value: "228,000+", label: "Scam entries updated daily" },
+        { value: "865,000+", label: "VN & global threat entries" },
         { value: "< 1 min", label: "Quick setup time" },
       ],
       closingEyebrow: "COMPLETELY FREE · ZERO ADS",
@@ -1161,8 +1170,8 @@ export const COPY: Record<Lang, LandingCopy> = {
           a: "Never. All site checks, password guards, and family filters run directly on your computer. Only public lists of harmful websites are downloaded daily if auto-update is enabled.",
         },
         {
-          q: "Where do the 228,000+ threat entries come from?",
-          a: "GuardNet combines 5 respected public security lists every day (OpenPhish, URLhaus, Phishing Filter, Phishing.Army, and HaGeZi) and automatically verifies safety signatures before applying updates on your device.",
+          q: "Where does GuardNet get its list of harmful websites, and is it safe?",
+          a: "GuardNet combines 10 respected Vietnamese and global security lists every day (including Chống Lừa Đảo, VN Badsite Filter, CERT.PL, Phishing.Database, PhishDestroy, OpenPhish, URLhaus, Phishing Filter, Phishing.Army, and HaGeZi) and automatically verifies safety signatures before applying updates on your device.",
         },
         {
           q: "Which browsers support GuardNet?",
@@ -1193,7 +1202,7 @@ export const COPY: Record<Lang, LandingCopy> = {
     },
     downloadPage: {
       backHome: "Back to Home",
-      title: "How GuardNet protects you:",
+      title: "Download & Install GuardNet",
       subtitle:
         "Download the official package from GitHub and add it to your browser in 4 simple steps.",
       downloadCardTitle: "GuardNet Desktop Browser Package",
@@ -1314,7 +1323,7 @@ export const COPY: Record<Lang, LandingCopy> = {
           ],
           tipsTitle: "Brave setup tips",
           tipsSteps: [
-            "Pin GuardNet to your toolbar to see blocked scripts or manually rescan any page.",
+            "Pin GuardNet to your toolbar to see blocked trackers or check any page again anytime.",
             'Enable "Allow in Private" inside Details if needed.',
             "Export a settings backup file anytime if moving to another PC.",
           ],
