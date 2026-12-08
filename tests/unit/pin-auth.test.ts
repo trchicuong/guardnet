@@ -64,4 +64,32 @@ describe('PBKDF2 PIN Auth & Lockout', () => {
     expect(await verifySecret(normalizeRecoveryCodeInput(code.toLowerCase()), rec)).toBe(true);
     expect(await verifySecret('WRONG00000000000', rec)).toBe(false);
   });
+
+  it('fails closed on corrupt or empty hash records and escalates lockout durations monotonically', async () => {
+    expect(
+      await verifySecret('1234', { hash: '', salt: 'aa'.repeat(16), iterations: 210_000 }),
+    ).toBe(false);
+    expect(
+      await verifySecret('1234', { hash: 'aa'.repeat(32), salt: '', iterations: 210_000 }),
+    ).toBe(false);
+    expect(
+      await verifySecret('1234', {
+        hash: 'zz'.repeat(32),
+        salt: 'aa'.repeat(16),
+        iterations: 210_000,
+      }),
+    ).toBe(false);
+
+    const t0 = 1_700_000_000_000;
+    let state = resetPinFailures();
+    for (let i = 0; i < 4; i++) {
+      state = recordPinFailure(state, t0);
+    }
+    const durations: number[] = [];
+    for (let step = 0; step < LOCKOUT_SCHEDULE_MS.length; step++) {
+      state = recordPinFailure(state, t0);
+      durations.push((state.lockedUntil ?? 0) - t0);
+    }
+    expect(durations).toEqual([...LOCKOUT_SCHEDULE_MS]);
+  });
 });

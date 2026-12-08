@@ -27,3 +27,6 @@ test-results/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Standalone landing page (maintained separately from extension branch)
+landing/

@@ -9,6 +9,7 @@ export interface StoredBloomRecord {
   sha256: string;
   entryCount: number;
   syncedAt: number;
+  sources?: string[];
   buffer: ArrayBuffer;
 }
 

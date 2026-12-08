@@ -39,6 +39,7 @@ import type {
   BrandRule,
   CategoryRule,
   PageSnapshot,
+  ProtectionProfileId,
   ProtectionSettings,
   ThreatSignal,
 } from './types';
@@ -59,6 +60,7 @@ export interface EvalContext {
   protection: ProtectionSettings;
   accessControl: AccessControlPolicy;
   sessionBypasses: Record<string, number>;
+  profile?: ProtectionProfileId;
   now?: number;
 }
 
@@ -272,14 +274,21 @@ export class GuardNetEngine {
     const bloomSignal = this.checkBloom(url, domainInfo.hostname, domainInfo.etldPlusOne);
     if (bloomSignal) signals.push(bloomSignal);
 
+    const isPopular = this.isPopularDomain(domainInfo.hostname, domainInfo.etldPlusOne);
+    const homographSignals = analyzeHomograph(domainInfo.hostname);
+    const typoSignals = analyzeTyposquatting(domainInfo.hostname, this.brands).filter(
+      (s) => !(isPopular && s.severity !== 'critical' && homographSignals.length === 0),
+    );
+
     signals.push(...analyzeUrlStructure(url, this.tldRisk, false));
-    signals.push(...analyzeHomograph(domainInfo.hostname));
-    signals.push(...analyzeTyposquatting(domainInfo.hostname, this.brands));
+    signals.push(...homographSignals);
+    signals.push(...typoSignals);
 
     const scored = aggregateRisk(domainInfo.etldPlusOne, signals, null, {
       autoBlockCritical: ctx.protection.autoBlockCritical,
       bloomHit: bloomSignal !== null,
-      isPopularDomain: this.isPopularDomain(domainInfo.hostname, domainInfo.etldPlusOne),
+      isPopularDomain: isPopular,
+      profile: ctx.profile ?? 'balanced',
     });
 
     return {
@@ -452,18 +461,32 @@ export class GuardNetEngine {
     }
 
     const hasSensitiveInputs = snapshot.forms.some(
-      (f) => f.hasPasswordInput || f.hasHiddenCredentialInput || f.sensitiveFieldCount > 0,
+      (f) =>
+        (f.isVisible !== false || f.hasHiddenCredentialInput) &&
+        (f.hasPasswordInput || f.hasHiddenCredentialInput || f.sensitiveFieldCount > 0),
     );
 
+    const isPopular = this.isPopularDomain(domainInfo.hostname, domainInfo.etldPlusOne);
     const signals: ThreatSignal[] = [];
     const bloomSignal = this.checkBloom(snapshot.url, domainInfo.hostname, domainInfo.etldPlusOne);
     if (bloomSignal) signals.push(bloomSignal);
 
     signals.push(...analyzeUrlStructure(snapshot.url, this.tldRisk, hasSensitiveInputs));
-    signals.push(...analyzeHomograph(domainInfo.hostname));
-    signals.push(...analyzeTyposquatting(domainInfo.hostname, this.brands));
+    const homographSignals = analyzeHomograph(domainInfo.hostname);
+    signals.push(...homographSignals);
 
     const brandMismatchSignals = analyzeBrandMismatch(domainInfo.hostname, snapshot, this.brands);
+    const typoSignals = analyzeTyposquatting(domainInfo.hostname, this.brands).filter(
+      (s) =>
+        !(
+          isPopular &&
+          s.severity !== 'critical' &&
+          homographSignals.length === 0 &&
+          brandMismatchSignals.length === 0 &&
+          !snapshot.hasExfilSinkRef
+        ),
+    );
+    signals.push(...typoSignals);
     signals.push(...brandMismatchSignals);
 
     const isAbusedHosting =
@@ -507,7 +530,6 @@ export class GuardNetEngine {
       });
     }
 
-    const isPopular = this.isPopularDomain(domainInfo.hostname, domainInfo.etldPlusOne);
     signals.push(
       ...analyzeRedirectChain(
         hasSensitiveInputs,
@@ -567,6 +589,7 @@ export class GuardNetEngine {
       autoBlockCritical: ctx.protection.autoBlockCritical,
       bloomHit: bloomSignal !== null,
       isPopularDomain: isPopular,
+      profile: ctx.profile ?? 'balanced',
     });
 
     return {

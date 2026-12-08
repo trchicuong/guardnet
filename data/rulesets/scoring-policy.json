@@ -1,0 +1,56 @@
+{
+  "profiles": {
+    "balanced": {
+      "cautionThreshold": 35,
+      "dangerThreshold": 70,
+      "corroborationCap": 30,
+      "mlThreshold": 0.72,
+      "mlHighThreshold": 0.88,
+      "mlMaxWeight": 28,
+      "eduContentDampen": 0.5,
+      "popularDampen": 0.45,
+      "recommendedCategories": []
+    },
+    "family": {
+      "cautionThreshold": 30,
+      "dangerThreshold": 65,
+      "corroborationCap": 28,
+      "mlThreshold": 0.68,
+      "mlHighThreshold": 0.85,
+      "mlMaxWeight": 30,
+      "eduContentDampen": 0.55,
+      "popularDampen": 0.5,
+      "recommendedCategories": ["adult", "gambling", "violence", "drugs"]
+    },
+    "strict": {
+      "cautionThreshold": 28,
+      "dangerThreshold": 60,
+      "corroborationCap": 34,
+      "mlThreshold": 0.64,
+      "mlHighThreshold": 0.8,
+      "mlMaxWeight": 32,
+      "eduContentDampen": 0.65,
+      "popularDampen": 0.6,
+      "recommendedCategories": []
+    }
+  },
+  "typosquatting": {
+    "minBrandLength": 4,
+    "skeletonOnlyMaxLength": 5,
+    "dist1MaxLength": 8,
+    "dist2MinLength": 9
+  },
+  "categoryContent": {
+    "headWeight": 55,
+    "metaWeight": 25,
+    "bodyWeight": 18,
+    "blockThreshold": 55,
+    "bodyOnlyMinDistinct": 4,
+    "bodyOnlyMinOccurrences": 6,
+    "bodyOnlyMinDensityPer1kWords": 4,
+    "protectiveSuppressionMinMatches": 2
+  },
+  "activityLog": {
+    "dedupWindowMs": 120000
+  }
+}

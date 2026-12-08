@@ -1,189 +1,249 @@
+import type { ThreatSignal } from '../../core/engine/types';
+import { en } from './en';
+import { vi } from './vi';
+
 export const SIGNAL_MESSAGES_EN: Record<string, string> = {
-  'signal.policy.whitelist': 'Domain {domain} is on your trusted whitelist',
+  'signal.policy.whitelist': 'Website {domain} is on your trusted list',
   'signal.policy.sessionBypass': 'Temporary 15-minute access granted for {domain}',
-  'signal.policy.blacklist': 'Domain {domain} is on your blocklist',
+  'signal.policy.blacklist': 'Website {domain} is on your blocked list',
   'signal.policy.blockedKeyword': 'Blocked keyword "{keyword}" matched',
-  'signal.policy.categoryBlocked': 'Domain {domain} belongs to blocked category "{category}"',
-  'signal.bloom.threatFeedHit': 'Domain {domain} matched verified local threat intelligence',
-  'signal.url.ipHost': 'URL uses a raw IP address ({host}) instead of a domain name',
-  'signal.url.atAuthority': 'URL contains an "@" credential obfuscation pattern',
-  'signal.url.excessiveSubdomains': 'URL contains an unusual number of subdomains ({count})',
-  'signal.url.excessiveHyphens': 'Hostname contains excessive hyphens ({count})',
-  'signal.url.highEntropy': 'Domain name appears randomly generated',
-  'signal.url.riskyTld': 'Domain uses a high-risk top-level domain ({tld})',
-  'signal.url.insecureHttp': 'Connection is not encrypted with HTTPS',
-  'signal.url.httpWithSensitiveForm': 'Page requests sensitive credentials over unencrypted HTTP',
-  'signal.url.openRedirect': 'URL embeds an open-redirect trap toward external domain {target}',
-  'signal.url.dangerousDownload': 'Suspicious direct executable or APK download path detected',
-  'signal.url.suspiciousRedirectChain': 'Page reached login via {hops} suspicious redirect hop(s)',
+  'signal.policy.categoryBlocked': 'Website {domain} belongs to blocked category "{category}"',
+  'signal.bloom.threatFeedHit': 'Website {domain} matched the verified database of harmful sites',
+  'signal.url.ipHost':
+    'Address uses a numeric server address ({host}) instead of a normal website name',
+  'signal.url.atAuthority': 'Address uses an "@" disguise pattern to hide the real destination',
+  'signal.url.excessiveSubdomains': 'Website address has an unusual number of levels ({count})',
+  'signal.url.excessiveHyphens': 'Website name contains an unusual number of hyphens ({count})',
+  'signal.url.highEntropy': 'Website name appears randomly generated',
+  'signal.url.riskyTld': 'Website ends with an ending frequently abused for scams ({tld})',
+  'signal.url.insecureHttp': 'Connection is not protected with encryption',
+  'signal.url.httpWithSensitiveForm':
+    'Page asks for passwords or sensitive details over an unencrypted connection',
+  'signal.url.openRedirect': 'Link tries to redirect you away toward unfamiliar site {target}',
+  'signal.url.dangerousDownload': 'Suspicious direct installer or app download link detected',
+  'signal.url.suspiciousRedirectChain': 'Sign-in page arrived after {hops} unusual redirects',
   'signal.url.abusedHostingCredential':
-    'Credential form hosted on free/shared platform ({platform})',
-  'signal.url.abusedHostingBrand': 'Brand references hosted on free/shared platform ({platform})',
-  'signal.url.homograph': 'Domain {domain} uses lookalike Unicode characters (IDN homograph)',
-  'signal.url.punycode': 'Internationalized Punycode domain detected ({domain})',
-  'signal.url.typosquatting': 'Domain {domain} closely resembles {brand} (possible typosquatting)',
-  'signal.dom.brandMismatch': 'Page impersonates {brand} with a credential form on {domain}',
-  'signal.dom.faviconBrandMismatch': 'Page uses {brand} favicon on unofficial domain {domain}',
+    'Login form is hosted on a free website builder often abused for scams ({platform})',
+  'signal.url.abusedHostingBrand': 'Brand references appear on a free shared platform ({platform})',
+  'signal.url.homograph': 'Website {domain} uses lookalike foreign letters to imitate another name',
+  'signal.url.punycode': 'Encoded lookalike domain detected ({domain})',
+  'signal.url.typosquatting': 'Website {domain} looks suspiciously similar to {brand}',
+  'signal.dom.brandMismatch':
+    'Page looks like {brand} and asks to sign in on unofficial site {domain}',
+  'signal.dom.faviconBrandMismatch': 'Page uses {brand} tab icon on unofficial site {domain}',
   'signal.dom.deadLinkClone':
-    'Login page has {percent}% non-functional links (typical cloned template)',
-  'signal.dom.crossOriginForm': 'Form submits credentials outside {domain}',
-  'signal.dom.hiddenCredentialForm': 'Hidden form with credential inputs detected',
-  'signal.dom.sensitiveFields': 'Page requests {count} sensitive personal or payment fields',
-  'signal.dom.hiddenIframe': 'Detected {count} hidden external iframe(s)',
-  'signal.dom.instantRedirect': 'Page performs an instant automatic redirect',
-  'signal.dom.mixedContent': 'HTTPS page loads {count} insecure HTTP resource(s)',
-  'signal.dom.fullscreenOverlay': 'Full-screen fixed credential overlay detected',
-  'signal.dom.exfilSinkScript': 'Page scripts reference external credential dropbox ({target})',
+    'Login page has {percent}% non-working buttons or links (common on copied scam pages)',
+  'signal.dom.crossOriginForm': 'Form sends your login details outside {domain}',
+  'signal.dom.hiddenCredentialForm': 'Hidden login or password form detected on this page',
+  'signal.dom.sensitiveFields': 'Page asks for {count} sensitive personal or card fields',
+  'signal.dom.hiddenIframe': 'Detected {count} hidden embedded frame(s) loading external content',
+  'signal.dom.instantRedirect': 'Page triggers an immediate automatic redirect',
+  'signal.dom.mixedContent': 'Protected page loads {count} unencrypted item(s)',
+  'signal.dom.fullscreenOverlay':
+    'Full-screen sign-in prompt covers the page without a close option',
+  'signal.dom.exfilSinkScript': 'Page code links to an external data dropbox ({target})',
   'signal.dom.clickfixLure':
-    'Page displays fake verification instructions to run clipboard commands',
-  'signal.content.urgency': 'Detected {count} high-pressure urgency phrase(s)',
-  'signal.content.scam': 'Detected {count} common scam or bait phrase(s)',
+    'Page shows fake verification instructions asking you to paste hidden commands',
+  'signal.content.urgency': 'Detected {count} urgent pressure phrase(s) rushing you to act',
+  'signal.content.scam': 'Detected {count} common scam or prize-bait phrase(s)',
   'signal.content.credentialSolicitation':
-    'Page solicits sensitive secrets or OTP codes ({count} match)',
+    'Page asks for secret passcodes, seed phrases, or OTP codes ({count} match)',
   'signal.ml.phishingProbability':
-    'Local ML classifier flagged high phishing similarity ({percent}%)',
+    'On-device smart check flagged high scam similarity ({percent}%)',
   'signal.runtime.telegramExfil':
-    'Blocked live credential exfiltration attempt to Telegram Bot API ({target})',
+    'Blocked a hidden attempt to send login details to Telegram ({target})',
   'signal.runtime.webhookExfil':
-    'Blocked live credential exfiltration attempt to external webhook ({target})',
+    'Blocked a hidden attempt to send login details to an external collector ({target})',
   'signal.runtime.clickfixClipboard':
-    'Blocked hidden shell command injection into clipboard ({indicator})',
-  'signal.download.doubleExtension': 'Paused disguised double-extension executable download',
-  'signal.download.riskyExecutable': 'Flagged executable or APK download from an untrusted source',
+    'Blocked a hidden attempt to copy harmful commands into your clipboard ({indicator})',
+  'signal.download.doubleExtension': 'Paused a disguised file pretending to be a normal document',
+  'signal.download.riskyExecutable': 'Flagged a program or app installer from an untrusted website',
 };
 
 export const SIGNAL_MESSAGES_VI: Record<string, string> = {
-  'signal.policy.whitelist': 'Tên miền {domain} nằm trong danh sách tin cậy của bạn',
-  'signal.policy.sessionBypass': 'Đã cấp quyền truy cập tạm thời 15 phút cho {domain}',
-  'signal.policy.blacklist': 'Tên miền {domain} nằm trong danh sách chặn của bạn',
+  'signal.policy.whitelist': 'Trang web {domain} nằm trong danh sách tin cậy của bạn',
+  'signal.policy.sessionBypass': 'Đã cho phép mở tạm 15 phút cho trang {domain}',
+  'signal.policy.blacklist': 'Trang web {domain} nằm trong danh sách chặn của bạn',
   'signal.policy.blockedKeyword': 'Phát hiện từ khóa bị chặn "{keyword}"',
-  'signal.policy.categoryBlocked': 'Tên miền {domain} thuộc nhóm nội dung bị chặn "{category}"',
-  'signal.bloom.threatFeedHit': 'Tên miền {domain} trùng khớp cơ sở dữ liệu mối đe dọa cục bộ',
-  'signal.url.ipHost': 'URL dùng địa chỉ IP trực tiếp ({host}) thay cho tên miền',
-  'signal.url.atAuthority': 'URL chứa ký tự "@" nhằm che giấu tên miền đích',
-  'signal.url.excessiveSubdomains': 'URL chứa quá nhiều tên miền phụ ({count})',
-  'signal.url.excessiveHyphens': 'Tên miền chứa nhiều dấu gạch ngang bất thường ({count})',
-  'signal.url.highEntropy': 'Tên miền có cấu trúc ký tự ngẫu nhiên bất thường',
-  'signal.url.riskyTld': 'Tên miền sử dụng đuôi miền có tỷ lệ rủi ro cao ({tld})',
-  'signal.url.insecureHttp': 'Kết nối không được mã hóa bằng HTTPS',
-  'signal.url.httpWithSensitiveForm': 'Trang yêu cầu nhập thông tin nhạy cảm qua HTTP không mã hóa',
-  'signal.url.openRedirect': 'URL chứa tham số chuyển hướng ra tên miền ngoài ({target})',
-  'signal.url.dangerousDownload': 'Phát hiện đường dẫn tải tệp thực thi hoặc APK đáng ngờ',
-  'signal.url.suspiciousRedirectChain': 'Trang đăng nhập đi qua {hops} bước chuyển hướng đáng ngờ',
+  'signal.policy.categoryBlocked': 'Trang web {domain} thuộc nhóm nội dung bị chặn "{category}"',
+  'signal.bloom.threatFeedHit':
+    'Trang web {domain} trùng khớp danh sách trang xấu đã được kiểm chứng',
+  'signal.url.ipHost': 'Địa chỉ dùng dãy số trực tiếp ({host}) thay cho tên trang web thông thường',
+  'signal.url.atAuthority': 'Địa chỉ chứa ký tự "@" nhằm che giấu trang đích thật sự',
+  'signal.url.excessiveSubdomains': 'Địa chỉ chứa quá nhiều tên miền phụ bất thường ({count})',
+  'signal.url.excessiveHyphens': 'Tên trang web chứa nhiều dấu gạch nối bất thường ({count})',
+  'signal.url.highEntropy': 'Tên trang web có chuỗi ký tự ngẫu nhiên bất thường',
+  'signal.url.riskyTld': 'Trang web dùng đuôi miền hay bị kẻ gian lợi dụng ({tld})',
+  'signal.url.insecureHttp': 'Kết nối chưa được bảo vệ bằng mã hóa riêng tư',
+  'signal.url.httpWithSensitiveForm':
+    'Trang hỏi mật khẩu hoặc thông tin nhạy cảm trên kết nối không mã hóa',
+  'signal.url.openRedirect': 'Liên kết tìm cách chuyển hướng bạn sang trang ngoài {target}',
+  'signal.url.dangerousDownload': 'Phát hiện liên kết tải trực tiếp bộ cài hoặc ứng dụng đáng ngờ',
+  'signal.url.suspiciousRedirectChain':
+    'Trang đăng nhập đi qua {hops} lần chuyển hướng vòng vèo bất thường',
   'signal.url.abusedHostingCredential':
-    'Biểu mẫu đăng nhập đặt trên nền tảng lưu trữ miễn phí ({platform})',
+    'Khung đăng nhập đặt trên dịch vụ tạo web miễn phí ({platform})',
   'signal.url.abusedHostingBrand':
-    'Nội dung nhắc đến thương hiệu trên nền tảng lưu trữ miễn phí ({platform})',
-  'signal.url.homograph': 'Tên miền {domain} dùng ký tự Unicode giả mạo (IDN homograph)',
-  'signal.url.punycode': 'Phát hiện tên miền quốc tế hóa Punycode ({domain})',
-  'signal.url.typosquatting': 'Tên miền {domain} gần giống thương hiệu {brand} (nghi vấn giả mạo)',
-  'signal.dom.brandMismatch': 'Trang giả mạo {brand} kèm biểu mẫu đăng nhập trên {domain}',
+    'Nhắc đến thương hiệu quen thuộc trên trang tạo web miễn phí ({platform})',
+  'signal.url.homograph':
+    'Trang {domain} dùng ký tự nhìn giống hệt nhưng khác bảng chữ cái để đánh lừa',
+  'signal.url.punycode': 'Phát hiện tên trang dùng mã ký tự đánh lừa thị giác ({domain})',
+  'signal.url.typosquatting': 'Tên trang {domain} cố tình viết gần giống thương hiệu {brand}',
+  'signal.dom.brandMismatch': 'Trang mang giao diện của {brand} nhưng mở trên địa chỉ lạ {domain}',
   'signal.dom.faviconBrandMismatch':
-    'Trang dùng biểu tượng (favicon) của {brand} trên tên miền lạ {domain}',
+    'Trang lấy biểu tượng của {brand} đặt lên trang web lạ {domain}',
   'signal.dom.deadLinkClone':
-    'Trang đăng nhập có {percent}% liên kết chết (dấu hiệu trang nhân bản)',
-  'signal.dom.crossOriginForm': 'Biểu mẫu gửi dữ liệu nhạy cảm ra ngoài tên miền {domain}',
-  'signal.dom.hiddenCredentialForm': 'Phát hiện biểu mẫu ẩn chứa trường nhập thông tin đăng nhập',
-  'signal.dom.sensitiveFields': 'Trang yêu cầu {count} trường dữ liệu nhạy cảm hoặc thẻ thanh toán',
-  'signal.dom.hiddenIframe': 'Phát hiện {count} iframe ẩn trỏ ra tên miền ngoài',
-  'signal.dom.instantRedirect': 'Trang thực hiện chuyển hướng tự động tức thì',
-  'signal.dom.mixedContent': 'Trang HTTPS đang tải {count} tài nguyên HTTP không an toàn',
-  'signal.dom.fullscreenOverlay': 'Phát hiện lớp phủ đăng nhập toàn màn hình bất thường',
+    'Trang đăng nhập có {percent}% nút bấm không hoạt động (dấu hiệu trang sao chép)',
+  'signal.dom.crossOriginForm': 'Khung đăng nhập gửi mật khẩu của bạn ra ngoài trang {domain}',
+  'signal.dom.hiddenCredentialForm': 'Phát hiện khung nhập mật khẩu bị giấu kín trên trang',
+  'signal.dom.sensitiveFields':
+    'Trang yêu cầu {count} thông tin cá nhân hoặc thẻ thanh toán nhạy cảm',
+  'signal.dom.hiddenIframe': 'Phát hiện {count} khung nhúng ẩn kết nối ra bên ngoài',
+  'signal.dom.instantRedirect': 'Trang tự động chuyển sang địa chỉ khác ngay lập tức',
+  'signal.dom.mixedContent': 'Trang bảo mật đang tải {count} thành phần thiếu mã hóa an toàn',
+  'signal.dom.fullscreenOverlay':
+    'Phát hiện khung đăng nhập phủ kín màn hình nhưng không có nút đóng',
   'signal.dom.exfilSinkScript':
-    'Mã nguồn trang chứa liên kết gửi dữ liệu ra dịch vụ trung gian ({target})',
-  'signal.dom.clickfixLure':
-    'Trang hiển thị hướng dẫn giả mạo dụ người dùng chạy lệnh từ bộ nhớ tạm',
-  'signal.content.urgency': 'Phát hiện {count} cụm từ tạo áp lực khẩn cấp',
-  'signal.content.scam': 'Phát hiện {count} dấu hiệu nội dung lừa đảo hoặc bẫy thưởng',
+    'Mã trang web có dấu hiệu kết nối tới nơi thu thập dữ liệu ngoài ({target})',
+  'signal.dom.clickfixLure': 'Trang hiện hướng dẫn xác minh giả để dụ bạn dán lệnh lạ vào máy',
+  'signal.content.urgency': 'Phát hiện {count} câu thúc giục khẩn cấp nhằm gây áp lực cho bạn',
+  'signal.content.scam': 'Phát hiện {count} dấu hiệu nội dung lừa đảo hoặc bẫy nhận thưởng',
   'signal.content.credentialSolicitation':
-    'Trang yêu cầu cung cấp mã bí mật hoặc mã OTP ({count} dấu hiệu)',
-  'signal.ml.phishingProbability': 'Mô hình ML cục bộ đánh giá xác suất giả mạo cao ({percent}%)',
+    'Trang yêu cầu nhập mã OTP, mật khẩu ngân hàng hoặc cụm từ ví ({count} dấu hiệu)',
+  'signal.ml.phishingProbability':
+    'Kiểm tra thông minh trên máy đánh giá nguy cơ giả mạo cao ({percent}%)',
   'signal.runtime.telegramExfil':
-    'Đã chặn hành vi gửi lén thông tin đăng nhập qua Telegram Bot API ({target})',
+    'Đã chặn hành vi lén gửi thông tin đăng nhập qua Telegram ({target})',
   'signal.runtime.webhookExfil':
-    'Đã chặn hành vi gửi lén thông tin đăng nhập qua webhook ngoài ({target})',
+    'Đã chặn hành vi lén gửi thông tin đăng nhập ra địa chỉ thu thập ngoài ({target})',
   'signal.runtime.clickfixClipboard':
-    'Đã chặn mã độc tự động chèn lệnh thực thi vào bộ nhớ tạm ({indicator})',
-  'signal.download.doubleExtension': 'Đã tạm dừng tệp thực thi giả dạng hai phần mở rộng nguy hiểm',
+    'Đã chặn hành vi tự động chép lệnh nguy hiểm vào bộ nhớ tạm ({indicator})',
+  'signal.download.doubleExtension': 'Đã tạm dừng tệp cài đặt giả dạng tài liệu thông thường',
   'signal.download.riskyExecutable':
-    'Cảnh báo tệp cài đặt hoặc APK tải xuống từ nguồn chưa tin cậy',
+    'Cảnh báo tệp cài đặt hoặc ứng dụng tải về từ trang chưa đáng tin cậy',
 };
 
 const SIGNAL_SUMMARIES_EN: Record<string, string> = {
-  'signal.policy.whitelist': 'Trusted by user whitelist',
+  'signal.policy.whitelist': 'In your trusted list',
   'signal.policy.sessionBypass': 'Temporary 15-minute access granted',
-  'signal.policy.blacklist': 'Blocked by user blocklist',
-  'signal.policy.blockedKeyword': 'Matched a blocked keyword rule',
+  'signal.policy.blacklist': 'In your blocked list',
+  'signal.policy.blockedKeyword': 'Matched a blocked keyword',
   'signal.policy.categoryBlocked': 'Matched a blocked content category',
-  'signal.bloom.threatFeedHit': 'Matched verified local threat database',
-  'signal.url.ipHost': 'URL uses a raw IP address instead of a domain name',
-  'signal.url.excessiveSubdomains': 'URL contains an unusual number of subdomains',
-  'signal.url.excessiveHyphens': 'Hostname contains excessive hyphens',
-  'signal.url.riskyTld': 'Domain uses a high-risk top-level domain',
-  'signal.url.openRedirect': 'URL embeds an open-redirect trap toward an external domain',
-  'signal.url.suspiciousRedirectChain': 'Login reached via suspicious redirect chain',
-  'signal.url.abusedHostingCredential': 'Credential form hosted on a free/shared platform',
-  'signal.url.abusedHostingBrand': 'Brand references hosted on a free/shared platform',
-  'signal.url.homograph': 'Lookalike Unicode characters detected (IDN homograph)',
-  'signal.url.punycode': 'Internationalized Punycode domain detected',
-  'signal.url.typosquatting': 'Domain closely resembles a protected brand',
-  'signal.dom.brandMismatch': 'Page impersonates a known brand with a credential form',
-  'signal.dom.faviconBrandMismatch': 'Page uses a brand favicon on an unofficial domain',
-  'signal.dom.deadLinkClone': 'Login page has mostly non-functional links',
-  'signal.dom.crossOriginForm': 'Form submits credentials outside the current domain',
-  'signal.dom.sensitiveFields': 'Page requests multiple sensitive personal or payment fields',
-  'signal.dom.hiddenIframe': 'Detected hidden external iframe(s)',
-  'signal.dom.mixedContent': 'HTTPS page loads insecure HTTP resource(s)',
-  'signal.dom.exfilSinkScript': 'Page scripts reference an external credential webhook',
-  'signal.dom.clickfixLure': 'Page attempts fake verification Run-dialog lure',
-  'signal.content.urgency': 'Detected high-pressure urgency language',
-  'signal.content.scam': 'Detected common scam or bait language',
-  'signal.content.credentialSolicitation': 'Page solicits sensitive secrets or OTP codes',
-  'signal.ml.phishingProbability': 'Local ML classifier flagged high phishing similarity',
-  'signal.runtime.telegramExfil': 'Blocked live credential exfiltration to Telegram Bot API',
-  'signal.runtime.webhookExfil': 'Blocked live credential exfiltration to external webhook',
-  'signal.runtime.clickfixClipboard': 'Blocked malicious clipboard command injection',
-  'signal.download.doubleExtension': 'Paused disguised double-extension executable download',
-  'signal.download.riskyExecutable': 'Flagged executable or APK download from untrusted source',
+  'signal.bloom.threatFeedHit': 'Matched verified list of harmful sites',
+  'signal.url.ipHost': 'Uses a numeric address instead of a website name',
+  'signal.url.atAuthority': 'Uses a disguised "@" website address trick',
+  'signal.url.excessiveSubdomains': 'Unusual website address structure',
+  'signal.url.excessiveHyphens': 'Website name contains too many hyphens',
+  'signal.url.highEntropy': 'Website name looks randomly generated',
+  'signal.url.riskyTld': 'Uses a web ending often abused for scams',
+  'signal.url.insecureHttp': 'Connection is not encrypted',
+  'signal.url.httpWithSensitiveForm': 'Asks for passwords over an unencrypted connection',
+  'signal.url.openRedirect': 'Link embeds an external redirect trap',
+  'signal.url.dangerousDownload': 'Suspicious direct app or installer link',
+  'signal.url.suspiciousRedirectChain': 'Sign-in reached via suspicious redirects',
+  'signal.url.abusedHostingCredential': 'Login form hosted on a free website builder',
+  'signal.url.abusedHostingBrand': 'Brand mentioned on a free shared platform',
+  'signal.url.homograph': 'Lookalike characters disguised as a real brand',
+  'signal.url.punycode': 'Encoded lookalike website name detected',
+  'signal.url.typosquatting': 'Website name closely imitates a trusted brand',
+  'signal.dom.brandMismatch': 'Impersonates a familiar brand with a sign-in form',
+  'signal.dom.faviconBrandMismatch': 'Uses a familiar brand icon on an unfamiliar address',
+  'signal.dom.deadLinkClone': 'Sign-in page has mostly non-working links',
+  'signal.dom.crossOriginForm': 'Form sends passwords outside the current website',
+  'signal.dom.hiddenCredentialForm': 'Hidden login form detected on page',
+  'signal.dom.sensitiveFields': 'Asks for multiple sensitive personal or card fields',
+  'signal.dom.hiddenIframe': 'Hidden external frame detected on page',
+  'signal.dom.instantRedirect': 'Performs an instant automatic redirect',
+  'signal.dom.mixedContent': 'Protected page loads unencrypted items',
+  'signal.dom.fullscreenOverlay': 'Full-screen sign-in overlay without a close button',
+  'signal.dom.exfilSinkScript': 'Page links to an external data collector',
+  'signal.dom.clickfixLure': 'Shows a fake verification copy-paste command trap',
+  'signal.content.urgency': 'Uses urgent pressure wording',
+  'signal.content.scam': 'Contains common scam or prize-bait wording',
+  'signal.content.credentialSolicitation': 'Asks for secret passcodes or OTP codes',
+  'signal.ml.phishingProbability': 'On-device smart check flagged high scam similarity',
+  'signal.runtime.telegramExfil': 'Blocked hidden password theft to Telegram',
+  'signal.runtime.webhookExfil': 'Blocked hidden password theft to external collector',
+  'signal.runtime.clickfixClipboard': 'Blocked harmful clipboard command injection',
+  'signal.download.doubleExtension': 'Paused disguised document/installer download',
+  'signal.download.riskyExecutable': 'Flagged installer download from untrusted site',
 };
 
 const SIGNAL_SUMMARIES_VI: Record<string, string> = {
   'signal.policy.whitelist': 'Thuộc danh sách tin cậy của bạn',
-  'signal.policy.sessionBypass': 'Đã cấp quyền truy cập tạm thời 15 phút',
+  'signal.policy.sessionBypass': 'Đã cho phép mở tạm 15 phút',
   'signal.policy.blacklist': 'Thuộc danh sách chặn của bạn',
   'signal.policy.blockedKeyword': 'Trùng khớp từ khóa bị chặn',
   'signal.policy.categoryBlocked': 'Thuộc danh mục nội dung bị chặn',
-  'signal.bloom.threatFeedHit': 'Trùng khớp cơ sở dữ liệu mối đe dọa cục bộ',
-  'signal.url.ipHost': 'URL dùng địa chỉ IP trực tiếp thay cho tên miền',
-  'signal.url.excessiveSubdomains': 'URL chứa quá nhiều tên miền phụ',
-  'signal.url.excessiveHyphens': 'Tên miền chứa nhiều dấu gạch ngang bất thường',
-  'signal.url.riskyTld': 'Tên miền sử dụng đuôi miền có tỷ lệ rủi ro cao',
-  'signal.url.openRedirect': 'URL chứa tham số chuyển hướng ra tên miền ngoài',
-  'signal.url.suspiciousRedirectChain': 'Trang đăng nhập đi qua chuỗi chuyển hướng đáng ngờ',
-  'signal.url.abusedHostingCredential': 'Biểu mẫu đăng nhập đặt trên nền tảng lưu trữ miễn phí',
-  'signal.url.abusedHostingBrand': 'Nội dung nhắc đến thương hiệu trên nền tảng miễn phí',
-  'signal.url.homograph': 'Tên miền dùng ký tự Unicode giả mạo (IDN homograph)',
-  'signal.url.punycode': 'Phát hiện tên miền quốc tế hóa Punycode',
-  'signal.url.typosquatting': 'Tên miền gần giống thương hiệu (nghi vấn giả mạo)',
-  'signal.dom.brandMismatch': 'Trang giả mạo thương hiệu kèm biểu mẫu đăng nhập',
-  'signal.dom.faviconBrandMismatch': 'Trang dùng biểu tượng (favicon) thương hiệu trên tên miền lạ',
-  'signal.dom.deadLinkClone': 'Trang đăng nhập có nhiều liên kết chết (nghi vấn nhân bản)',
-  'signal.dom.crossOriginForm': 'Biểu mẫu gửi dữ liệu nhạy cảm ra tên miền ngoài',
-  'signal.dom.sensitiveFields': 'Trang yêu cầu nhiều trường dữ liệu nhạy cảm hoặc thẻ thanh toán',
-  'signal.dom.hiddenIframe': 'Phát hiện iframe ẩn trỏ ra tên miền ngoài',
-  'signal.dom.mixedContent': 'Trang HTTPS đang tải tài nguyên HTTP không an toàn',
-  'signal.dom.exfilSinkScript': 'Mã nguồn trang chứa liên kết gửi dữ liệu ra webhook ngoài',
-  'signal.dom.clickfixLure': 'Trang dụ người dùng chạy lệnh giả mạo xác minh',
-  'signal.content.urgency': 'Phát hiện ngôn từ tạo áp lực khẩn cấp',
-  'signal.content.scam': 'Phát hiện dấu hiệu nội dung lừa đảo hoặc bẫy thưởng',
-  'signal.content.credentialSolicitation': 'Trang yêu cầu cung cấp mã bí mật hoặc mã OTP',
-  'signal.ml.phishingProbability': 'Mô hình ML cục bộ đánh giá xác suất giả mạo cao',
-  'signal.runtime.telegramExfil': 'Đã chặn gửi lén thông tin đăng nhập qua Telegram Bot API',
-  'signal.runtime.webhookExfil': 'Đã chặn gửi lén thông tin đăng nhập qua webhook ngoài',
-  'signal.runtime.clickfixClipboard': 'Đã chặn chèn lệnh độc hại vào bộ nhớ tạm',
-  'signal.download.doubleExtension': 'Đã tạm dừng tệp thực thi giả dạng hai phần mở rộng',
-  'signal.download.riskyExecutable': 'Cảnh báo tệp cài đặt hoặc APK từ nguồn chưa tin cậy',
+  'signal.bloom.threatFeedHit': 'Trùng khớp danh sách trang xấu đã kiểm chứng',
+  'signal.url.ipHost': 'Dùng địa chỉ số trực tiếp thay cho tên trang web',
+  'signal.url.atAuthority': 'Địa chỉ chứa ký tự che giấu trang đích',
+  'signal.url.excessiveSubdomains': 'Địa chỉ web có nhiều lớp tên miền bất thường',
+  'signal.url.excessiveHyphens': 'Tên trang web chứa nhiều dấu gạch nối bất thường',
+  'signal.url.highEntropy': 'Tên trang web có cấu trúc ngẫu nhiên bất thường',
+  'signal.url.riskyTld': 'Dùng đuôi miền hay bị kẻ gian lợi dụng',
+  'signal.url.insecureHttp': 'Kết nối chưa được mã hóa an toàn',
+  'signal.url.httpWithSensitiveForm': 'Hỏi mật khẩu qua kết nối chưa mã hóa',
+  'signal.url.openRedirect': 'Liên kết chứa bẫy chuyển hướng ra trang ngoài',
+  'signal.url.dangerousDownload': 'Đường dẫn tải tệp cài đặt đáng ngờ',
+  'signal.url.suspiciousRedirectChain': 'Trang đăng nhập đi qua chuỗi chuyển hướng bất thường',
+  'signal.url.abusedHostingCredential': 'Khung đăng nhập đặt trên dịch vụ tạo web miễn phí',
+  'signal.url.abusedHostingBrand': 'Nhắc tên thương hiệu trên nền tảng tạo web miễn phí',
+  'signal.url.homograph': 'Tên trang dùng ký tự nhìn giống hệt để đánh lừa',
+  'signal.url.punycode': 'Phát hiện tên trang mã hóa đánh lừa thị giác',
+  'signal.url.typosquatting': 'Tên trang gần giống thương hiệu quen thuộc',
+  'signal.dom.brandMismatch': 'Giả mạo thương hiệu kèm khung đăng nhập',
+  'signal.dom.faviconBrandMismatch': 'Dùng biểu tượng thương hiệu trên trang web lạ',
+  'signal.dom.deadLinkClone': 'Trang đăng nhập có nhiều nút không hoạt động',
+  'signal.dom.crossOriginForm': 'Khung đăng nhập gửi mật khẩu ra trang ngoài',
+  'signal.dom.hiddenCredentialForm': 'Phát hiện khung đăng nhập bị giấu kín',
+  'signal.dom.sensitiveFields': 'Hỏi nhiều thông tin cá nhân hoặc thẻ thanh toán',
+  'signal.dom.hiddenIframe': 'Phát hiện khung nhúng ẩn kết nối ra bên ngoài',
+  'signal.dom.instantRedirect': 'Tự động chuyển hướng tức thì',
+  'signal.dom.mixedContent': 'Trang bảo mật tải thành phần chưa mã hóa',
+  'signal.dom.fullscreenOverlay': 'Khung đăng nhập phủ toàn màn hình không có nút đóng',
+  'signal.dom.exfilSinkScript': 'Trang web liên kết tới nơi thu thập dữ liệu ngoài',
+  'signal.dom.clickfixLure': 'Hiển thị bẫy xác minh dụ dán lệnh lạ',
+  'signal.content.urgency': 'Dùng ngôn từ thúc giục khẩn cấp bất thường',
+  'signal.content.scam': 'Chứa dấu hiệu nội dung lừa đảo hoặc bẫy thưởng',
+  'signal.content.credentialSolicitation': 'Yêu cầu nhập mã OTP hoặc mật khẩu nhạy cảm',
+  'signal.ml.phishingProbability': 'Kiểm tra thông minh trên máy đánh giá nguy cơ cao',
+  'signal.runtime.telegramExfil': 'Đã chặn gửi lén thông tin đăng nhập qua Telegram',
+  'signal.runtime.webhookExfil': 'Đã chặn gửi lén thông tin đăng nhập ra ngoài',
+  'signal.runtime.clickfixClipboard': 'Đã chặn chép lệnh nguy hiểm vào bộ nhớ tạm',
+  'signal.download.doubleExtension': 'Đã tạm dừng tệp giả dạng tài liệu thông thường',
+  'signal.download.riskyExecutable': 'Cảnh báo tệp cài đặt tải từ trang chưa tin cậy',
 };
+
+const REDUNDANT_PROSE_EVIDENCE_KEYS = new Set<string>([
+  'signal.content.urgency',
+  'signal.content.scam',
+  'signal.content.credentialSolicitation',
+  'signal.dom.hiddenCredentialForm',
+  'signal.dom.fullscreenOverlay',
+  'signal.dom.sensitiveFields',
+  'signal.dom.hiddenIframe',
+  'signal.dom.deadLinkClone',
+  'signal.dom.mixedContent',
+  'signal.dom.crossOriginForm',
+  'signal.dom.instantRedirect',
+  'signal.url.excessiveSubdomains',
+  'signal.url.suspiciousRedirectChain',
+  'signal.ml.phishingProbability',
+]);
+
+function localizeParamValue(key: string, val: string | number, lang: 'en' | 'vi'): string {
+  const str = String(val);
+  if (key === 'category') {
+    const dict = lang === 'vi' ? vi : en;
+    const catEntry =
+      dict.options.blocking.categories[str as keyof typeof dict.options.blocking.categories];
+    if (catEntry) {
+      return catEntry.name;
+    }
+  }
+  return str;
+}
 
 export function formatSignalMessage(
   key: string,
@@ -195,10 +255,32 @@ export function formatSignalMessage(
   let template = table[key] ?? SIGNAL_MESSAGES_EN[key] ?? fallback ?? key;
   if (params) {
     for (const [k, val] of Object.entries(params)) {
-      template = template.replaceAll(`{${k}}`, String(val));
+      template = template.replaceAll(`{${k}}`, localizeParamValue(k, val, lang));
     }
   }
   return template;
+}
+
+export function formatSignalEvidence(sig: ThreatSignal, _lang: 'en' | 'vi'): string | null {
+  if (!sig.evidence) return null;
+  if (REDUNDANT_PROSE_EVIDENCE_KEYS.has(sig.i18nKey)) {
+    return null;
+  }
+  if (sig.i18nKey === 'signal.policy.categoryBlocked') {
+    if (sig.evidence in en.options.blocking.categories) {
+      return null;
+    }
+    return sig.evidence;
+  }
+  if (
+    (sig.i18nKey === 'signal.dom.brandMismatch' ||
+      sig.i18nKey === 'signal.dom.faviconBrandMismatch') &&
+    sig.i18nParams?.brand &&
+    sig.i18nParams?.domain
+  ) {
+    return `${sig.i18nParams.brand} · ${sig.i18nParams.domain}`;
+  }
+  return sig.evidence;
 }
 
 export function formatActivitySignal(key: string, lang: 'en' | 'vi', domain?: string): string {

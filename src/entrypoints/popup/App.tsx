@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   ChevronDown,
   ChevronUp,
+  Filter,
   Layers,
   Lock,
   Moon,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   ShieldOff,
   Sun,
+  Unlock,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { matchesDomain } from '../../core/detectors/policy-gate';
@@ -24,7 +26,7 @@ import { PinPromptModal } from '../../ui/components/PinPromptModal';
 import { SignalList } from '../../ui/components/SignalList';
 import { Switch } from '../../ui/components/Switch';
 import { AppShellProvider, resolveTheme } from '../../ui/components/ThemeProvider';
-import { useI18n } from '../../ui/i18n';
+import { getInitialLoadingText, useI18n } from '../../ui/i18n';
 
 function PopupContent({
   status,
@@ -37,7 +39,8 @@ function PopupContent({
   onRescan: () => Promise<void>;
   onMutateConfig: (cfg: StoredConfig) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const numLocale = lang === 'vi' ? 'vi-VN' : 'en-US';
   const [showDetails, setShowDetails] = useState(false);
   const [rescanning, setRescanning] = useState(false);
   const [pinModalOpen, setPinModalOpen] = useState(false);
@@ -45,6 +48,7 @@ function PopupContent({
 
   const { analysis, tabBlockedCount, config } = status;
   const { settings, accessControl, stats } = config;
+  const activeProfile = settings.profile ?? 'balanced';
   const domain = analysis?.etldPlusOne || analysis?.hostname || '';
   const isWhitelisted = domain
     ? accessControl.whitelist.some((w) => matchesDomain(domain, w))
@@ -53,15 +57,29 @@ function PopupContent({
     ? accessControl.blacklist.some((b) => matchesDomain(domain, b))
     : false;
 
-  const runProtected = async (actionKey: ProtectedActionKey | null, fn: () => Promise<void>) => {
+  const runProtected = async (_actionKey: ProtectedActionKey | null, fn: () => Promise<void>) => {
     try {
       await fn();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('PIN_REQUIRED') && actionKey) {
+      if (msg.includes('PIN_REQUIRED')) {
         setPendingAction(() => fn);
         setPinModalOpen(true);
+      } else {
+        throw err;
       }
+    }
+  };
+
+  const handleLockBadgeClick = () => {
+    if (status.pinUnlocked) {
+      void (async () => {
+        await sendMessage('lockPinNow', undefined);
+        await onRefresh();
+      })();
+    } else {
+      setPendingAction(null);
+      setPinModalOpen(true);
     }
   };
 
@@ -129,44 +147,58 @@ function PopupContent({
   const isDark = resolveTheme(settings.theme) === 'dark';
 
   return (
-    <div className="w-[384px] bg-[var(--gn-canvas)] text-[var(--gn-text)] flex flex-col">
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3.5 bg-[var(--gn-surface)] border-b border-[var(--gn-border)]">
-        <div className="flex items-center gap-2.5">
+    <div className="w-[388px] bg-[var(--gn-canvas)] text-[var(--gn-text)] flex flex-col">
+      {/* Brand-Synced Deep Petrol-Teal Header */}
+      <header className="flex items-center justify-between px-4 py-3 bg-[#0d2a31] text-white border-b border-white/10">
+        <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="/icons/icon48.png"
             alt="GuardNet"
             width={24}
             height={24}
-            className="rounded-md"
+            className="rounded-lg shrink-0"
           />
-          <span className="text-[15px] font-semibold tracking-[-0.01em]">{t.brandName}</span>
-          <span className="font-mono-num text-[12px] text-[var(--gn-text-muted)]">
+          <span className="text-[15px] font-bold tracking-[-0.01em]">{t.brandName}</span>
+          <span className="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-emerald-300">
             v{config.updateState.currentVersion}
           </span>
         </div>
-        <div className="flex items-center gap-1">
-          {config.pinAuth.enabled && !status.pinUnlocked ? (
-            <span title={t.popup.unlockSession} className="p-1.5 text-[var(--gn-text-muted)]">
-              <Lock size={14} strokeWidth={1.75} />
-            </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {config.pinAuth.enabled ? (
+            <button
+              type="button"
+              onClick={handleLockBadgeClick}
+              title={status.pinUnlocked ? t.popup.lockSession : t.popup.unlockSession}
+              aria-label={status.pinUnlocked ? t.popup.lockSession : t.popup.unlockSession}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                status.pinUnlocked
+                  ? 'border-emerald-400/35 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
+                  : 'border-white/15 bg-white/[0.06] text-slate-200 hover:bg-white/[0.14]'
+              }`}
+            >
+              {status.pinUnlocked ? (
+                <Unlock size={14} strokeWidth={1.85} />
+              ) : (
+                <Lock size={14} strokeWidth={1.85} />
+              )}
+            </button>
           ) : null}
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
             onClick={() => void toggleTheme()}
             aria-label={t.popup.toggleTheme}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/[0.14] cursor-pointer transition-colors"
           >
-            {isDark ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
+            {isDark ? <Sun size={15} strokeWidth={1.85} /> : <Moon size={15} strokeWidth={1.85} />}
+          </button>
+          <button
+            type="button"
             onClick={() => void sendMessage('openOptionsPage', {})}
             aria-label={t.common.settings}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/[0.14] cursor-pointer transition-colors"
           >
-            <Settings size={16} strokeWidth={1.75} />
-          </Button>
+            <Settings size={15} strokeWidth={1.85} />
+          </button>
         </div>
       </header>
 
@@ -176,7 +208,7 @@ function PopupContent({
           <div className="flex items-start justify-between gap-2.5">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-mono-num text-[15px] font-semibold tracking-[-0.01em] truncate">
+                <span className="font-mono-num text-[15px] font-bold tracking-[-0.01em] truncate">
                   {domain || '—'}
                 </span>
                 {domain ? (
@@ -185,17 +217,17 @@ function PopupContent({
                     onClick={() => void handleRescan()}
                     title={t.popup.rescan}
                     aria-label={t.popup.rescan}
-                    className="p-1 rounded-full text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-subtle)] hover:text-[var(--gn-text)] cursor-pointer transition-colors"
+                    className="p-1 rounded-full text-[var(--gn-text-muted)] hover:bg-[var(--gn-surface-subtle)] hover:text-[var(--gn-brand)] cursor-pointer transition-colors"
                   >
                     <RefreshCw
                       size={13}
-                      strokeWidth={1.75}
+                      strokeWidth={1.85}
                       className={rescanning ? 'animate-spin' : ''}
                     />
                   </button>
                 ) : null}
               </div>
-              <div className="text-[13px] text-[var(--gn-text-secondary)] mt-0.5 leading-snug">
+              <div className="text-[12.5px] text-[var(--gn-text-secondary)] mt-0.5 leading-snug">
                 {analysis
                   ? `${
                       verdict === 'blocked'
@@ -212,7 +244,7 @@ function PopupContent({
               </div>
             </div>
             <Badge tone={tone} className="shrink-0">
-              <VerdictIcon size={12} strokeWidth={1.75} />
+              <VerdictIcon size={12} strokeWidth={1.85} />
               <span>{verdictLabel}</span>
               {analysis ? (
                 <span className="font-mono-num text-[var(--gn-text-secondary)]">
@@ -227,16 +259,16 @@ function PopupContent({
               <button
                 type="button"
                 onClick={() => setShowDetails((v) => !v)}
-                className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--gn-brand)] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--gn-brand)] hover:underline cursor-pointer"
               >
                 {showDetails ? (
                   <>
-                    <ChevronUp size={15} strokeWidth={1.75} />
+                    <ChevronUp size={15} strokeWidth={1.85} />
                     <span>{t.common.hideDetails}</span>
                   </>
                 ) : (
                   <>
-                    <ChevronDown size={15} strokeWidth={1.75} />
+                    <ChevronDown size={15} strokeWidth={1.85} />
                     <span>
                       {t.common.details} ({analysis.signals.length})
                     </span>
@@ -275,8 +307,17 @@ function PopupContent({
 
         {/* Quick Protection Switches */}
         <section>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--gn-text-muted)] px-1 mb-1.5">
-            {t.popup.controlsHeader}
+          <div className="flex items-center justify-between px-1 mb-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--gn-text-muted)]">
+              {t.popup.controlsHeader}
+            </span>
+            <button
+              type="button"
+              onClick={() => void sendMessage('openOptionsPage', { section: 'protection' })}
+              className="text-[11px] font-semibold text-[var(--gn-brand)] hover:underline cursor-pointer"
+            >
+              {t.popup.profileLabel}: {t.popup.profiles[activeProfile]}
+            </button>
           </div>
           <Card className="overflow-hidden divide-y divide-[var(--gn-border)]">
             <div className="flex items-center justify-between px-4 py-3">
@@ -308,22 +349,32 @@ function PopupContent({
           </Card>
         </section>
 
-        {/* Summary Metrics */}
+        {/* Summary Metrics (Balanced Icon Cards) */}
         <div className="grid grid-cols-2 gap-3">
-          <Card className="px-4 py-3">
-            <div className="text-[12px] text-[var(--gn-text-secondary)]">
-              {t.popup.scriptsBlockedTotal}
+          <Card className="px-3.5 py-3 flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-lg bg-[var(--gn-surface-subtle)] border border-[var(--gn-border)] flex items-center justify-center shrink-0">
+              <Filter size={15} strokeWidth={1.85} className="text-[var(--gn-text-secondary)]" />
             </div>
-            <div className="font-mono-num text-[18px] font-semibold tracking-tight mt-0.5">
-              {stats.scriptsBlockedTotal.toLocaleString()}
+            <div className="min-w-0">
+              <div className="text-[10.5px] text-[var(--gn-text-secondary)] leading-tight line-clamp-2">
+                {t.popup.scriptsBlockedTotal}
+              </div>
+              <div className="font-mono-num text-[17px] font-bold tracking-tight mt-0.5 leading-tight">
+                {stats.scriptsBlockedTotal.toLocaleString(numLocale)}
+              </div>
             </div>
           </Card>
-          <Card className="px-4 py-3">
-            <div className="text-[12px] text-[var(--gn-text-secondary)]">
-              {t.popup.threatsStoppedTotal}
+          <Card className="px-3.5 py-3 flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-lg bg-[var(--gn-brand-soft)] border border-[var(--gn-brand)]/20 flex items-center justify-center shrink-0">
+              <ShieldAlert size={15} strokeWidth={1.85} className="text-[var(--gn-brand)]" />
             </div>
-            <div className="font-mono-num text-[18px] font-semibold tracking-tight mt-0.5 text-[var(--gn-brand)]">
-              {stats.threatsBlockedTotal.toLocaleString()}
+            <div className="min-w-0">
+              <div className="text-[10.5px] text-[var(--gn-text-secondary)] leading-tight line-clamp-2">
+                {t.popup.threatsStoppedTotal}
+              </div>
+              <div className="font-mono-num text-[17px] font-bold tracking-tight mt-0.5 leading-tight text-[var(--gn-brand)]">
+                {stats.threatsBlockedTotal.toLocaleString(numLocale)}
+              </div>
             </div>
           </Card>
         </div>
@@ -334,9 +385,9 @@ function PopupContent({
         <button
           type="button"
           onClick={() => void sendMessage('openOptionsPage', { section: 'blocking' })}
-          className="inline-flex items-center gap-1.5 font-medium text-[var(--gn-text-secondary)] hover:text-[var(--gn-text)] cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1.5 font-semibold text-[var(--gn-text-secondary)] hover:text-[var(--gn-text)] cursor-pointer transition-colors"
         >
-          <Layers size={14} strokeWidth={1.75} />
+          <Layers size={14} strokeWidth={1.85} />
           <span>
             {t.popup.manageFilters} ({accessControl.blockedCategories.length})
           </span>
@@ -344,10 +395,10 @@ function PopupContent({
         <button
           type="button"
           onClick={() => void sendMessage('openOptionsPage', {})}
-          className="inline-flex items-center gap-1 font-medium text-[var(--gn-brand)] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1 font-semibold text-[var(--gn-brand)] hover:underline cursor-pointer"
         >
           <span>{t.popup.openConsole}</span>
-          <ArrowUpRight size={14} strokeWidth={1.75} />
+          <ArrowUpRight size={14} strokeWidth={1.85} />
         </button>
       </footer>
 
@@ -359,8 +410,8 @@ function PopupContent({
             const fn = pendingAction;
             setPendingAction(null);
             await fn();
-            await onRefresh();
           }
+          await onRefresh();
         }}
       />
     </div>
@@ -388,18 +439,46 @@ export function App() {
       changes: Record<string, chrome.storage.StorageChange>,
       areaName: string,
     ) => {
-      if (areaName !== 'local' || !changes.guardnet_config_v2?.newValue) return;
-      const nextCfg = changes.guardnet_config_v2.newValue as StoredConfig;
-      setStatus((prev) => (prev ? { ...prev, config: nextCfg } : prev));
+      if (areaName === 'local' && changes.guardnet_config_v2?.newValue) {
+        const nextCfg = changes.guardnet_config_v2.newValue as StoredConfig;
+        setStatus((prev) => (prev ? { ...prev, config: nextCfg } : prev));
+      }
+      if (areaName === 'session' && changes.guardnet_pin_unlocked_until) {
+        const until = changes.guardnet_pin_unlocked_until.newValue;
+        const validUntil = typeof until === 'number' && until > Date.now() ? until : null;
+        setStatus((prev) =>
+          prev
+            ? {
+                ...prev,
+                pinUnlocked: validUntil !== null,
+                pinUnlockedUntil: validUntil,
+              }
+            : prev,
+        );
+      }
     };
     chrome.storage.onChanged.addListener(onStorageChanged);
     return () => chrome.storage.onChanged.removeListener(onStorageChanged);
   }, [load]);
 
+  useEffect(() => {
+    const until = status?.pinUnlockedUntil;
+    if (!until) return;
+    const remainingMs = until - Date.now();
+    if (remainingMs <= 0) {
+      setStatus((prev) => (prev ? { ...prev, pinUnlocked: false, pinUnlockedUntil: null } : prev));
+      return;
+    }
+    const timer = setTimeout(() => {
+      setStatus((prev) => (prev ? { ...prev, pinUnlocked: false, pinUnlockedUntil: null } : prev));
+    }, remainingMs + 50);
+    return () => clearTimeout(timer);
+  }, [status?.pinUnlockedUntil]);
+
   if (!status) {
     return (
-      <div className="w-[384px] h-[460px] flex items-center justify-center bg-[var(--gn-canvas)] text-[13px] text-[var(--gn-text-muted)]">
-        Loading...
+      <div className="w-[388px] h-[460px] flex items-center justify-center bg-[var(--gn-canvas)] text-[13px] text-[var(--gn-text-muted)]">
+        {getInitialLoadingText()}
       </div>
     );
   }

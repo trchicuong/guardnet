@@ -8,15 +8,22 @@ on:
     branches: [main]
     paths:
       - 'data/rulesets/**'
+      - 'src/core/detectors/bloom-format.ts'
       - 'scripts/build-threat-feeds.ts'
+      - 'scripts/verify-release-artifacts.ts'
       - '.github/workflows/sync-threat-feed.yml'
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-threat-feed
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,13 +31,15 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build online threat feeds
+        env:
+          URLHAUS_AUTH_KEY: ${{ secrets.URLHAUS_AUTH_KEY }}
         run: npm run build:feeds -- --online
 
       - name: Prepare threat-feed release assets
@@ -39,11 +48,15 @@ jobs:
           cp public/data/threat-feed-meta.json feed-release/threat-feed.json
           cp public/data/bloom-v1.bin feed-release/bloom-v1.bin
 
+      - name: Verify threat feed quality before publishing
+        run: npm run verify:feed -- --feed-dir=feed-release --summary-file=feed-release/summary.md
+
       - name: Update threat-feed-latest GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: threat-feed-latest
           name: GuardNet Threat Feed (Latest)
+          body_path: feed-release/summary.md
           prerelease: true
           make_latest: 'false'
           overwrite_files: true

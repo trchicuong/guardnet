@@ -1,0 +1,127 @@
+[
+  {
+    "id": 1,
+    "priority": 10,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||api.telegram.org/bot",
+      "excludedInitiatorDomains": [
+        "telegram.org"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "sub_frame",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 10,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||discord.com/api/webhooks/",
+      "excludedInitiatorDomains": [
+        "discord.com",
+        "discordapp.com"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "sub_frame",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 10,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||discordapp.com/api/webhooks/",
+      "excludedInitiatorDomains": [
+        "discord.com",
+        "discordapp.com"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "sub_frame",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 4,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "webhook.site"
+      ],
+      "excludedInitiatorDomains": [
+        "webhook.site",
+        "localhost",
+        "127.0.0.1"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 4,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "requestbin.com"
+      ],
+      "excludedInitiatorDomains": [
+        "requestbin.com",
+        "localhost",
+        "127.0.0.1"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 4,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "hookbin.com"
+      ],
+      "excludedInitiatorDomains": [
+        "hookbin.com",
+        "localhost",
+        "127.0.0.1"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "other"
+      ]
+    }
+  }
+]

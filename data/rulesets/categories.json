@@ -1,6 +1,7 @@
 [
   {
     "id": "adult",
+    "contentScope": "full",
     "domains": [
       "pornhub.com",
       "xvideos.com",
@@ -67,7 +68,13 @@
       "hardcore porn",
       "nsfw",
       "porn",
-      "sex",
+      "video sex",
+      "free sex",
+      "sex video",
+      "sex tape",
+      "web sex",
+      "live sex",
+      "sex clip",
       "phim sex",
       "phim nguoi lon",
       "web den",
@@ -92,6 +99,7 @@
   },
   {
     "id": "gambling",
+    "contentScope": "full",
     "domains": [
       "bet365.com",
       "1xbet.com",
@@ -209,6 +217,7 @@
   },
   {
     "id": "socialMedia",
+    "contentScope": "platform",
     "domains": [
       "facebook.com",
       "fb.com",
@@ -250,6 +259,7 @@
   },
   {
     "id": "gaming",
+    "contentScope": "platform",
     "domains": [
       "steampowered.com",
       "store.steampowered.com",
@@ -300,6 +310,7 @@
   },
   {
     "id": "streaming",
+    "contentScope": "platform",
     "domains": [
       "youtube.com",
       "netflix.com",
@@ -347,6 +358,7 @@
   },
   {
     "id": "shopping",
+    "contentScope": "platform",
     "domains": [
       "shopee.vn",
       "shopee.com",
@@ -385,6 +397,7 @@
   },
   {
     "id": "violence",
+    "contentScope": "full",
     "domains": [
       "kaotic.com",
       "crazyshit.com",
@@ -411,6 +424,7 @@
   },
   {
     "id": "drugs",
+    "contentScope": "full",
     "domains": [
       "leafly.com",
       "weedmaps.com",

@@ -1,6 +1,6 @@
 /**
  * Pure-Node deterministic Gradient Boosted Decision Tree (CART) trainer.
- * Generates data/models/phishing-gbdt-v1.json (v2.2.0, 26 features, 40 trees)
+ * Generates data/models/phishing-gbdt-v1.json (26 features, 40 trees)
  * using multi-archetype balanced data including runtime exfil/ClickFix/redirect cues,
  * feature subsampling (colsample_bytree), L2 regularization, and minimum split gain.
  */
@@ -131,7 +131,7 @@ function generateDataset(nSamples = 4800, seed = 20261205): { X: number[][]; y: 
           0,
           pick([0, 0, 1]),
         ]);
-      } else if (u < 0.93) {
+      } else if (u < 0.87) {
         // 4. Benign static portfolio / docs on free hosting
         X.push([
           randInt(24, 90),
@@ -161,8 +161,38 @@ function generateDataset(nSamples = 4800, seed = 20261205): { X: number[][]; y: 
           0,
           0,
         ]);
+      } else if (u < 0.94) {
+        // 5. Benign multi-form e-commerce store or community forum / SPA (search + login + cart forms)
+        X.push([
+          randInt(25, 105),
+          randInt(1, 3),
+          randInt(0, 2),
+          randFloat(0.0, 0.12),
+          randFloat(2.4, 3.7),
+          randInt(0, 2),
+          0,
+          1,
+          pick([0, 0, 0, 10, 12]),
+          0,
+          0,
+          randInt(5, 10),
+          randInt(2, 5),
+          randInt(1, 2),
+          0,
+          pick([0, 0, 1]),
+          randFloat(0.05, 0.55),
+          randFloat(0.0, 0.08),
+          randFloat(0.0, 0.03),
+          0,
+          0,
+          randFloat(0.05, 0.35),
+          0,
+          0,
+          0,
+          pick([0, 0, 1]),
+        ]);
       } else {
-        // 5. Educational / security article mentioning phishing phrases (no forms/exfil)
+        // 6. Educational / security article mentioning phishing phrases (no forms/exfil)
         X.push([
           randInt(25, 95),
           randInt(1, 3),
@@ -533,8 +563,13 @@ function main(): void {
     }
   }
 
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+    version: string;
+  };
+  const modelVersion = pkg.version;
+
   const model: GBDTModel = {
-    version: '2.2.0',
+    version: modelVersion,
     featureNames: [...GBDT_FEATURE_NAMES],
     baseScore,
     learningRate,
@@ -572,7 +607,7 @@ function main(): void {
   fs.writeFileSync(outPath, serialized);
 
   console.log(
-    `[GuardNet] Trained GBDT v2.2.0 (${trees.length} trees, ${usedFeatures.size}/${numFeatures} features used, ${serialized.length} bytes), holdout accuracy=${(acc * 100).toFixed(2)}%, FPR=${(fpr * 100).toFixed(2)}%`,
+    `[GuardNet] Trained GBDT v${modelVersion} (${trees.length} trees, ${usedFeatures.size}/${numFeatures} features used, ${serialized.length} bytes), holdout accuracy=${(acc * 100).toFixed(2)}%, FPR=${(fpr * 100).toFixed(2)}%`,
   );
 }
 

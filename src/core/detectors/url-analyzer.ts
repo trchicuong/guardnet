@@ -1,5 +1,13 @@
+import detectorLists from '../../../data/rulesets/detector-lists.json';
 import type { ThreatSignal } from '../engine/types';
-import { extractEtldPlusOne } from './policy-gate';
+import { extractEtldPlusOne, isDomainInList } from './policy-gate';
+
+const TRUSTED_REDIRECT_DESTINATIONS: readonly string[] = [
+  ...detectorLists.oauthProviderDomains,
+  ...detectorLists.trustedPaymentGateways,
+];
+const OAUTH_PATH_RE =
+  /\/(oauth|oauth2|sso|oidc|authorize|callback|auth\/callback|login\/callback)\b/i;
 
 export function calculateShannonEntropy(str: string): number {
   if (!str) return 0;
@@ -157,12 +165,27 @@ export function analyzeUrlStructure(
     'continue',
     'dest',
   ];
+  const isOAuthFlowPath = OAUTH_PATH_RE.test(parsed.pathname);
   for (const param of redirectParams) {
     const val = parsed.searchParams.get(param);
     if (!val) continue;
     if (/^https?:\/\//i.test(val)) {
       const targetInfo = extractEtldPlusOne(val);
       if (targetInfo.etldPlusOne && targetInfo.etldPlusOne !== etldPlusOne) {
+        if (isDomainInList(targetInfo.hostname, TRUSTED_REDIRECT_DESTINATIONS)) {
+          continue;
+        }
+        const targetTopTld = targetInfo.publicSuffix.split('.').pop() ?? '';
+        const targetTldWeight =
+          tldRiskMap[targetInfo.publicSuffix] ?? tldRiskMap[targetTopTld] ?? 0;
+        if (
+          isOAuthFlowPath &&
+          val.toLowerCase().startsWith('https://') &&
+          !targetInfo.isIp &&
+          targetTldWeight < 15
+        ) {
+          continue;
+        }
         signals.push({
           id: 'url.open_redirect_trap',
           layer: 'url',

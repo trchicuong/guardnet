@@ -12,6 +12,7 @@ import { updateConfig } from './storage';
 interface BundledFeedMeta {
   version: string;
   entryCount: number;
+  sources?: string[];
 }
 
 export async function sha256Hex(buffer: ArrayBuffer | Uint8Array): Promise<string> {
@@ -30,16 +31,32 @@ export async function loadActiveBloomFilter(): Promise<{
   version: string;
   source: 'bundled' | 'synced';
   entryCount: number;
+  sources: string[];
 }> {
+  let bundledMeta: BundledFeedMeta = { version: 'bundled', entryCount: 0, sources: [] };
+  try {
+    const metaRes = await fetch(chrome.runtime.getURL('data/threat-feed-meta.json'));
+    if (metaRes.ok) {
+      bundledMeta = (await metaRes.json()) as BundledFeedMeta;
+    }
+  } catch {
+    // Optional metadata
+  }
+
   try {
     const synced = await readSyncedBloom();
-    if (synced) {
+    if (
+      synced &&
+      (synced.version > bundledMeta.version ||
+        (synced.version === bundledMeta.version && synced.entryCount >= bundledMeta.entryCount))
+    ) {
       const reader = BloomFilterReader.fromBuffer(synced.buffer);
       return {
         reader,
         version: synced.version,
         source: 'synced',
         entryCount: synced.entryCount,
+        sources: synced.sources ?? [],
       };
     }
   } catch {
@@ -51,21 +68,12 @@ export async function loadActiveBloomFilter(): Promise<{
     const buf = await binRes.arrayBuffer();
     const reader = BloomFilterReader.fromBuffer(buf);
 
-    let meta: BundledFeedMeta = { version: 'bundled', entryCount: 0 };
-    try {
-      const metaRes = await fetch(chrome.runtime.getURL('data/threat-feed-meta.json'));
-      if (metaRes.ok) {
-        meta = (await metaRes.json()) as BundledFeedMeta;
-      }
-    } catch {
-      // Optional metadata
-    }
-
     return {
       reader,
-      version: meta.version,
+      version: bundledMeta.version,
       source: 'bundled',
-      entryCount: meta.entryCount,
+      entryCount: bundledMeta.entryCount,
+      sources: bundledMeta.sources ?? [],
     };
   } catch {
     return {
@@ -73,6 +81,7 @@ export async function loadActiveBloomFilter(): Promise<{
       version: 'unavailable',
       source: 'bundled',
       entryCount: 0,
+      sources: [],
     };
   }
 }
@@ -127,6 +136,7 @@ export async function syncThreatFeed(): Promise<{
           entryCount: existing.entryCount,
           lastSyncedAt: Date.now(),
           lastError: null,
+          sources: existing.sources ?? manifest.sources,
         };
         return cfg;
       });
@@ -140,7 +150,7 @@ export async function syncThreatFeed(): Promise<{
     const buffer = await binRes.arrayBuffer();
     const actualSha = await sha256Hex(buffer);
     if (actualSha.toLowerCase() !== manifest.sha256.toLowerCase()) {
-      throw new Error('Bloom filter SHA-256 verification failed');
+      throw new Error('SYNC_INTEGRITY_FAILED');
     }
 
     // Validate GNBF binary header & payload bounds before storing
@@ -151,6 +161,7 @@ export async function syncThreatFeed(): Promise<{
       sha256: actualSha,
       entryCount: manifest.entryCount,
       syncedAt,
+      sources: manifest.sources,
       buffer,
     });
 
@@ -161,17 +172,25 @@ export async function syncThreatFeed(): Promise<{
         entryCount: manifest.entryCount,
         lastSyncedAt: syncedAt,
         lastError: null,
+        sources: manifest.sources,
       };
       return cfg;
     });
 
     return { feedState: updated.feedState, newReader: reader };
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const friendlyCode = rawMsg.includes('HTTP 404')
+      ? 'SYNC_NOT_PUBLISHED'
+      : rawMsg.includes('SYNC_INTEGRITY_FAILED') || rawMsg.includes('SHA-256')
+        ? 'SYNC_INTEGRITY_FAILED'
+        : rawMsg.includes('Failed to fetch') || rawMsg.includes('NetworkError')
+          ? 'SYNC_OFFLINE'
+          : 'SYNC_FAILED';
     const updated = await updateConfig((cfg) => {
       cfg.feedState = {
         ...cfg.feedState,
-        lastError: message,
+        lastError: friendlyCode,
       };
       return cfg;
     });

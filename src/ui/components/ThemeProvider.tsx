@@ -25,7 +25,13 @@ export function AppShellProvider({
 
   useEffect(() => {
     const apply = () => {
-      document.documentElement.setAttribute('data-theme', resolveTheme(theme));
+      const resolved = resolveTheme(theme);
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.style.colorScheme = resolved;
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      if (meta) {
+        meta.content = resolved;
+      }
     };
     apply();
     if (theme !== 'system') return;

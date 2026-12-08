@@ -1,6 +1,6 @@
 import { AlertTriangle, Info, ShieldAlert } from 'lucide-react';
 import type { ThreatSignal } from '../../core/engine/types';
-import { formatSignalMessage, useI18n } from '../i18n';
+import { formatSignalEvidence, formatSignalMessage, useI18n } from '../i18n';
 
 export function SignalList({
   signals,
@@ -26,6 +26,7 @@ export function SignalList({
 
         const Icon = isCrit ? ShieldAlert : isMed ? AlertTriangle : Info;
         const text = formatSignalMessage(sig.i18nKey, lang, sig.i18nParams, sig.evidence);
+        const evidence = !compact ? formatSignalEvidence(sig, lang) : null;
 
         return (
           <li
@@ -37,9 +38,9 @@ export function SignalList({
             <Icon size={16} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${colorClass}`} />
             <div className="min-w-0 flex-1">
               <div className="text-[var(--gn-text)] break-words leading-snug">{text}</div>
-              {!compact && sig.evidence ? (
+              {evidence ? (
                 <div className="mt-0.5 font-mono-num text-[12px] text-[var(--gn-text-muted)] truncate">
-                  {sig.evidence}
+                  {evidence}
                 </div>
               ) : null}
             </div>

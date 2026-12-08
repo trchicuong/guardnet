@@ -1,18 +1,8 @@
+import detectorLists from '../../../data/rulesets/detector-lists.json';
 import type { PageSnapshot, ThreatSignal } from '../engine/types';
 import { extractEtldPlusOne, isDomainInList } from './policy-gate';
 
-const TRUSTED_PAYMENT_GATEWAYS = [
-  'stripe.com',
-  'paypal.com',
-  'braintreegateway.com',
-  'checkout.com',
-  'adyen.com',
-  'vnpay.vn',
-  'vnpayment.vn',
-  'momo.vn',
-  'zalopay.vn',
-  'onepay.vn',
-];
+const TRUSTED_PAYMENT_GATEWAYS: readonly string[] = detectorLists.trustedPaymentGateways;
 
 export function analyzeFormsAndDom(etldPlusOne: string, snapshot: PageSnapshot): ThreatSignal[] {
   const signals: ThreatSignal[] = [];
@@ -23,9 +13,20 @@ export function analyzeFormsAndDom(etldPlusOne: string, snapshot: PageSnapshot):
   let maxSensitiveFields = 0;
 
   for (const form of snapshot.forms) {
-    maxSensitiveFields = Math.max(maxSensitiveFields, form.sensitiveFieldCount);
+    const isActiveOrCrossOrigin =
+      form.isVisible !== false ||
+      form.hasHiddenCredentialInput ||
+      Boolean(
+        form.actionUrl &&
+          extractEtldPlusOne(form.actionUrl).etldPlusOne &&
+          extractEtldPlusOne(form.actionUrl).etldPlusOne !== etldPlusOne,
+      );
 
-    if (form.hasPasswordInput || form.sensitiveFieldCount > 0) {
+    if (isActiveOrCrossOrigin) {
+      maxSensitiveFields = Math.max(maxSensitiveFields, form.sensitiveFieldCount);
+    }
+
+    if ((form.hasPasswordInput || form.sensitiveFieldCount > 0) && isActiveOrCrossOrigin) {
       hasAnyCredForm = true;
     }
 
@@ -141,8 +142,8 @@ export function analyzeFormsAndDom(etldPlusOne: string, snapshot: PageSnapshot):
       id: 'dom.fullscreen_credential_overlay',
       layer: 'dom',
       category: 'credential',
-      severity: 'high',
-      weight: 28,
+      severity: 'medium',
+      weight: 18,
       evidence: 'Fullscreen fixed login overlay',
       i18nKey: 'signal.dom.fullscreenOverlay',
     });

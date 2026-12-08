@@ -454,5 +454,24 @@
         "image"
       ]
     }
+  },
+  {
+    "id": 25,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "lg1.logging.admicro.vn"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "sub_frame",
+        "ping",
+        "image"
+      ]
+    }
   }
 ]

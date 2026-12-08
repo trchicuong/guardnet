@@ -129,9 +129,9 @@ export function BlockingSection({
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-[-0.02em] leading-tight">
+        <h1 className="text-[24px] font-bold tracking-[-0.02em] leading-tight">
           {t.options.blocking.title}
         </h1>
         <p className="text-[14px] text-[var(--gn-text-secondary)] mt-1.5 leading-relaxed">
@@ -185,7 +185,12 @@ export function BlockingSection({
                 t.options.blocking.categories[cat.id as keyof typeof t.options.blocking.categories];
               const checked = enabledCats.has(cat.id);
               return (
-                <Card key={cat.id} className="p-4 flex items-center justify-between gap-4">
+                <Card
+                  key={cat.id}
+                  className={`p-4 flex items-center justify-between gap-4 transition-colors ${
+                    checked ? 'border-[var(--gn-brand)]/45' : ''
+                  }`}
+                >
                   <div className="flex items-start gap-3.5 min-w-0">
                     <div
                       className={`h-10 w-10 rounded-xl border border-[var(--gn-border)] flex items-center justify-center shrink-0 transition-colors ${
@@ -262,7 +267,7 @@ export function BlockingSection({
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
                 placeholder={t.options.blocking.domainPlaceholder}
-                className="flex-1 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 py-2.5 text-[14px] font-mono-num text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
+                className="flex-1 h-10 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 text-[14px] font-mono-num text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
               />
               <Button type="submit" variant="primary">
                 <Plus size={16} strokeWidth={1.85} />
@@ -270,7 +275,11 @@ export function BlockingSection({
               </Button>
             </form>
 
-            {error ? <div className="text-[13px] text-[var(--gn-danger)]">{error}</div> : null}
+            {error ? (
+              <div role="alert" className="text-[13px] text-[var(--gn-danger)]">
+                {error}
+              </div>
+            ) : null}
 
             <div className="relative">
               <Search
@@ -334,7 +343,7 @@ export function BlockingSection({
                 value={keywordInput}
                 onChange={(e) => setKeywordInput(e.target.value)}
                 placeholder={t.options.blocking.keywordPlaceholder}
-                className="flex-1 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 py-2.5 text-[14px] font-mono-num text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
+                className="flex-1 h-10 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 text-[14px] font-mono-num text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
               />
               <Button type="submit" variant="primary">
                 <Plus size={16} strokeWidth={1.85} />
@@ -342,7 +351,11 @@ export function BlockingSection({
               </Button>
             </form>
 
-            {error ? <div className="text-[13px] text-[var(--gn-danger)]">{error}</div> : null}
+            {error ? (
+              <div role="alert" className="text-[13px] text-[var(--gn-danger)]">
+                {error}
+              </div>
+            ) : null}
 
             <div className="relative">
               <Search

@@ -1,3 +1,4 @@
+import scoringPolicy from '../../../data/rulesets/scoring-policy.json';
 import type { BrandRule, ThreatSignal } from '../engine/types';
 import { decodeHostnameIdn, toConfusableSkeleton } from './homograph';
 import { DEFAULT_ABUSED_HOSTING_PLATFORMS, matchAbusedHostingPlatform } from './hosting-guard';
@@ -62,6 +63,56 @@ export function getEffectiveSiteSld(
   return getSld(decodedEtld);
 }
 
+function getAllowedEditDistance(brandSldLen: number): number {
+  const policy = scoringPolicy.typosquatting;
+  if (brandSldLen <= policy.skeletonOnlyMaxLength) return 0;
+  if (brandSldLen <= policy.dist1MaxLength) return 1;
+  return 2;
+}
+
+interface PreparedBrandDomain {
+  brand: BrandRule;
+  official: string;
+  rawBrandSld: string;
+  brandSld: string;
+  maxDist: number;
+}
+
+const preparedBrandDomainsCache = new WeakMap<readonly BrandRule[], PreparedBrandDomain[]>();
+
+function getPreparedBrandDomains(brands: readonly BrandRule[]): PreparedBrandDomain[] {
+  const cached = preparedBrandDomainsCache.get(brands);
+  if (cached) return cached;
+
+  const minLen = scoringPolicy.typosquatting.minBrandLength;
+  const prepared: PreparedBrandDomain[] = [];
+  for (const brand of brands) {
+    for (const official of brand.officialDomains) {
+      const rawBrandSld = getSld(official).toLowerCase();
+      const brandSld = toConfusableSkeleton(rawBrandSld);
+      if (brandSld.length < minLen) continue;
+      prepared.push({
+        brand,
+        official,
+        rawBrandSld,
+        brandSld,
+        maxDist: getAllowedEditDistance(brandSld.length),
+      });
+    }
+  }
+  preparedBrandDomainsCache.set(brands, prepared);
+  return prepared;
+}
+
+function matchTyposquatDistance(candidate: string, brandSld: string, maxDist: number): number {
+  if (candidate === brandSld) return 0;
+  if (maxDist <= 0) return Number.POSITIVE_INFINITY;
+  if (Math.abs(candidate.length - brandSld.length) > maxDist) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return damerauLevenshtein(candidate, brandSld);
+}
+
 export function analyzeTyposquatting(
   hostnameOrEtld: string,
   brands: readonly BrandRule[],
@@ -71,54 +122,55 @@ export function analyzeTyposquatting(
 
   const rawSld = getEffectiveSiteSld(info.hostname);
   if (!rawSld) return [];
-  const sldSkeleton = toConfusableSkeleton(rawSld);
+  const cleanRawSld = rawSld.toLowerCase();
+  const sldSkeleton = toConfusableSkeleton(cleanRawSld);
+  const rawTokens = cleanRawSld.split('-').filter((t) => t.length >= 4);
   const sldTokens = sldSkeleton.split('-').filter((t) => t.length >= 4);
+  const prepared = getPreparedBrandDomains(brands);
 
-  for (const brand of brands) {
+  for (const entry of prepared) {
+    const { brand, official, rawBrandSld, brandSld, maxDist } = entry;
     if (isDomainInList(info.hostname, brand.officialDomains)) {
       continue;
     }
 
-    for (const official of brand.officialDomains) {
-      const brandSld = toConfusableSkeleton(getSld(official));
-      if (brandSld.length < 4) continue;
+    // 1. Check full SLD (e.g. paypa1.com, g00gle.com, xn--pple-43d.com)
+    const fullDist = matchTyposquatDistance(sldSkeleton, brandSld, maxDist);
+    const isSkeletonSpoof = fullDist === 0 && cleanRawSld !== rawBrandSld;
+    if (isSkeletonSpoof || (maxDist > 0 && fullDist > 0 && fullDist <= maxDist)) {
+      return [
+        {
+          id: `url.typosquat.${brand.id}`,
+          layer: 'url',
+          category: 'phishing',
+          severity: isSkeletonSpoof ? 'critical' : 'high',
+          weight: isSkeletonSpoof ? 60 : 50,
+          evidence: `${info.etldPlusOne} ~ ${official}`,
+          i18nKey: 'signal.url.typosquatting',
+          i18nParams: { domain: info.etldPlusOne, brand: brand.name },
+        },
+      ];
+    }
 
-      const maxDist = brandSld.length >= 5 ? 2 : 1;
-
-      // Check full SLD (e.g. paypa1.com, g00gle.com, xn--pple-43d.com)
-      const fullDist = damerauLevenshtein(sldSkeleton, brandSld);
-      if (fullDist <= maxDist) {
+    // 2. Check hyphenated tokens (e.g. vietc0mbank-login.xyz, paypa1-secure.tk)
+    for (let idx = 0; idx < sldTokens.length; idx++) {
+      const token = sldTokens[idx]!;
+      const rawTok = rawTokens[idx] ?? token;
+      const tokenDist = matchTyposquatDistance(token, brandSld, maxDist);
+      const tokenSkeletonSpoof = tokenDist === 0 && rawTok !== rawBrandSld;
+      if (tokenSkeletonSpoof || (maxDist > 0 && tokenDist <= maxDist)) {
         return [
           {
-            id: `url.typosquat.${brand.id}`,
+            id: `url.typosquat_token.${brand.id}`,
             layer: 'url',
             category: 'phishing',
-            severity: 'high',
-            weight: 55,
+            severity: tokenSkeletonSpoof ? 'critical' : 'high',
+            weight: tokenSkeletonSpoof ? 60 : 50,
             evidence: `${info.etldPlusOne} ~ ${official}`,
             i18nKey: 'signal.url.typosquatting',
             i18nParams: { domain: info.etldPlusOne, brand: brand.name },
           },
         ];
-      }
-
-      // Check hyphenated tokens (e.g. vietc0mbank-login.xyz, paypa1-secure.tk)
-      for (const token of sldTokens) {
-        const tokenDist = damerauLevenshtein(token, brandSld);
-        if (tokenDist <= maxDist) {
-          return [
-            {
-              id: `url.typosquat_token.${brand.id}`,
-              layer: 'url',
-              category: 'phishing',
-              severity: 'high',
-              weight: 55,
-              evidence: `${info.etldPlusOne} ~ ${official}`,
-              i18nKey: 'signal.url.typosquatting',
-              i18nParams: { domain: info.etldPlusOne, brand: brand.name },
-            },
-          ];
-        }
       }
     }
   }

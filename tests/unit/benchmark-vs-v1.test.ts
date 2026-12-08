@@ -289,6 +289,10 @@ describe('GuardNet v2.0 vs Legacy v1.0.8 Detection Intelligence Benchmark', () =
       }),
     ];
 
+    for (const sample of samples) {
+      engine.evaluatePhase2(sample, baseCtx);
+    }
+
     const start = performance.now();
     for (let i = 0; i < 30; i++) {
       engine.evaluatePhase2(samples[i % samples.length]!, baseCtx);

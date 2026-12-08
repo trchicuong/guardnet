@@ -6,6 +6,7 @@ export { GITHUB_RELEASES_DOWNLOAD_BASE, isAllowedReleaseDownloadUrl as isAllowed
 
 export const ThemeModeSchema = v.picklist(['light', 'dark', 'system']);
 export const LanguageCodeSchema = v.picklist(['en', 'vi']);
+export const ProtectionProfileSchema = v.picklist(['balanced', 'family', 'strict']);
 
 export const ProtectionSettingsSchema = v.object({
   phishingDetection: v.boolean(),
@@ -21,6 +22,8 @@ export const ProtectionSettingsSchema = v.object({
 export const SettingsSchema = v.object({
   theme: ThemeModeSchema,
   language: LanguageCodeSchema,
+  profile: v.optional(ProtectionProfileSchema, 'balanced'),
+  applyFamilyCategories: v.optional(v.boolean(), true),
   protection: ProtectionSettingsSchema,
 });
 
@@ -83,6 +86,7 @@ export const FeedStateSchema = v.object({
   entryCount: v.number(),
   lastSyncedAt: v.nullable(v.number()),
   lastError: v.nullable(v.string()),
+  sources: v.optional(v.array(v.string()), []),
 });
 
 export const StoredConfigSchema = v.object({
@@ -149,6 +153,12 @@ export const ThreatFeedManifestSchema = v.object({
   ),
   sha256: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/i)),
   sources: v.array(v.string()),
+  regionCounts: v.optional(
+    v.object({
+      vn: v.number(),
+      global: v.number(),
+    }),
+  ),
 });
 
 export type StoredConfig = v.InferOutput<typeof StoredConfigSchema>;
@@ -165,6 +175,8 @@ export function createDefaultConfig(currentVersion = APP_VERSION): StoredConfig 
     settings: {
       theme: 'system',
       language: 'en',
+      profile: 'balanced',
+      applyFamilyCategories: true,
       protection: {
         phishingDetection: true,
         autoBlockCritical: true,
@@ -221,6 +233,7 @@ export function createDefaultConfig(currentVersion = APP_VERSION): StoredConfig 
       entryCount: 0,
       lastSyncedAt: null,
       lastError: null,
+      sources: [],
     },
   };
 }

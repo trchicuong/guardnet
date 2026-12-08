@@ -1,6 +1,7 @@
 export type Severity = 'info' | 'low' | 'medium' | 'high' | 'critical';
 export type VerdictLevel = 'safe' | 'caution' | 'danger' | 'blocked';
 export type ScanPhase = 'url_only' | 'full_dom';
+export type ProtectionProfileId = 'balanced' | 'family' | 'strict';
 export type SignalLayer = 'policy' | 'bloom' | 'url' | 'dom' | 'content' | 'ml' | 'runtime';
 export type SignalCategory = 'phishing' | 'scam' | 'malware' | 'credential' | 'policy' | 'category';
 
@@ -21,6 +22,7 @@ export interface FormSnapshot {
   hasHiddenCredentialInput: boolean;
   sensitiveFieldCount: number;
   inputCount: number;
+  isVisible?: boolean;
 }
 
 export interface PageSnapshot {
@@ -28,6 +30,7 @@ export interface PageSnapshot {
   hostname: string;
   protocol: string;
   title: string;
+  primaryHeading?: string;
   metaDescription?: string;
   metaKeywords?: string;
   ogTitle?: string;
@@ -38,6 +41,7 @@ export interface PageSnapshot {
   externalLinkRatio: number;
   mixedContentCount: number;
   brandCues: string[];
+  formBrandCues?: string[];
   metaRefreshDelaySec: number | null;
   hasFullscreenCredentialOverlay?: boolean;
   faviconUrl?: string | null;
@@ -55,10 +59,12 @@ export interface BrandRule {
   name: string;
   officialDomains: string[];
   cues: string[];
+  ubiquitous?: boolean;
 }
 
 export interface CategoryRule {
   id: string;
+  contentScope?: 'full' | 'platform';
   domains: string[];
   urlTokens: string[];
   canonicalKeywords: string[];

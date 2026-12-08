@@ -2,7 +2,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BloomFilterWriter, canonicalizeThreatKey } from '../src/core/detectors/bloom-format.js';
+import {
+  BloomFilterReader,
+  BloomFilterWriter,
+  canonicalizeThreatKey,
+} from '../src/core/detectors/bloom-format.js';
 import {
   isAbusedHostingRoot,
   matchAbusedHostingPlatform,
@@ -31,13 +35,36 @@ interface NetworkBlocklists {
   ads: string[];
 }
 
+interface DetectorLists {
+  dnrDropboxDomains: string[];
+}
+
+interface FeedSourceSpec {
+  id: string;
+  name: string;
+  region: 'vn' | 'global';
+  category: string;
+  urls: string[];
+  timeoutMs?: number;
+  enabled: boolean;
+}
+
+interface ExistingFeedMeta {
+  version?: string;
+  entryCount?: number;
+  sha256?: string;
+  sources?: string[];
+}
+
 interface DnrRule {
   id: number;
   priority: number;
   action: { type: 'block' };
   condition: {
     requestDomains?: string[];
+    urlFilter?: string;
     regexFilter?: string;
+    excludedInitiatorDomains?: string[];
     resourceTypes: string[];
   };
 }
@@ -77,10 +104,15 @@ function buildAllowlistSet(
 
 function isAllowlisted(key: string, allowSet: Set<string>): boolean {
   const host = key.split('/')[0] ?? key;
-  for (const allowed of allowSet) {
-    if (host === allowed || host.endsWith(`.${allowed}`)) {
+  if (!host) return false;
+  if (allowSet.has(host)) return true;
+  let dotIdx = host.indexOf('.');
+  while (dotIdx !== -1) {
+    const suffix = host.slice(dotIdx + 1);
+    if (suffix && allowSet.has(suffix)) {
       return true;
     }
+    dotIdx = host.indexOf('.', dotIdx + 1);
   }
   return false;
 }
@@ -103,77 +135,117 @@ function parseFeedLines(raw: string): string[] {
   const out: string[] = [];
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('!') || trimmed.startsWith(';')) {
+    if (
+      !trimmed ||
+      trimmed.startsWith('#') ||
+      trimmed.startsWith('!') ||
+      trimmed.startsWith(';') ||
+      trimmed.startsWith('[') ||
+      trimmed.startsWith('@@')
+    ) {
       continue;
     }
-    // Handle hostfile entries ("0.0.0.0 bad.com" / "127.0.0.1 bad.com") as well as raw URLs/domains
+    // Handle hostfile entries ("0.0.0.0 bad.com" / "127.0.0.1 bad.com")
     const hostMatch = /^(?:0\.0\.0\.0|127\.0\.0\.1)\s+(\S+)/.exec(trimmed);
-    const candidate = hostMatch?.[1] ?? trimmed;
-    if (candidate === 'localhost' || candidate === '0.0.0.0') continue;
+    let candidate = hostMatch?.[1] ?? trimmed;
+    // Handle AdBlock Plus domain rules ("||bad.example^$document")
+    if (candidate.startsWith('||')) {
+      candidate = candidate.slice(2).split(/[/$^]/)[0] ?? '';
+    }
+    // Strip wildcard prefix ("*.bad.example")
+    if (candidate.startsWith('*.')) {
+      candidate = candidate.slice(2);
+    }
+    if (
+      !candidate ||
+      candidate === 'localhost' ||
+      candidate === '0.0.0.0' ||
+      candidate === '127.0.0.1'
+    ) {
+      continue;
+    }
+    if (!candidate.includes('.') || /\s/.test(candidate)) continue;
     const key = canonicalizeThreatKey(candidate);
-    if (key) out.push(key);
+    if (key?.includes('.')) out.push(key);
   }
   return out;
 }
 
-async function collectOnlineFeedEntries(): Promise<{ keys: string[]; sources: string[] }> {
-  const keys: string[] = [];
+async function collectOnlineFeedEntries(): Promise<{
+  vnKeys: Set<string>;
+  globalKeys: Set<string>;
+  sources: string[];
+}> {
+  const specs = readJson<FeedSourceSpec[]>('data/rulesets/threat-feed-sources.json').filter(
+    (s) => s.enabled,
+  );
+  const vnKeys = new Set<string>();
+  const globalKeys = new Set<string>();
   const sources: string[] = [];
+  const concurrency = 4;
+  let cursor = 0;
 
-  const feedSpecs: Array<{ name: string; urls: string[]; timeoutMs?: number }> = [
-    {
-      name: 'openphish',
-      urls: [
-        'https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt',
-        'https://openphish.com/feed.txt',
-      ],
-    },
-    {
-      name: 'urlhaus',
-      urls: [
-        ...(process.env.URLHAUS_AUTH_KEY
+  async function worker() {
+    while (cursor < specs.length) {
+      const idx = cursor++;
+      const spec = specs[idx];
+      if (!spec) continue;
+
+      const candidateUrls =
+        spec.id === 'urlhaus' && process.env.URLHAUS_AUTH_KEY
           ? [
               `https://urlhaus-api.abuse.ch/v2/files/exports/${encodeURIComponent(process.env.URLHAUS_AUTH_KEY)}/hostfile.txt`,
+              ...spec.urls,
             ]
-          : []),
-        'https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-domains-online.txt',
-      ],
-    },
-    {
-      name: 'phishing-filter',
-      urls: ['https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt'],
-    },
-    {
-      name: 'phishing-army',
-      urls: ['https://phishing.army/download/phishing_army_blocklist_extended.txt'],
-      timeoutMs: 12000,
-    },
-    {
-      name: 'hagezi-tif-mini',
-      urls: [
-        'https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt',
-      ],
-      timeoutMs: 12000,
-    },
-  ];
+          : spec.urls;
 
-  for (const spec of feedSpecs) {
-    let text: string | null = null;
-    for (const url of spec.urls) {
-      text = await fetchTextWithTimeout(url, spec.timeoutMs ?? 10000);
-      if (text) break;
+      let text: string | null = null;
+      for (const url of candidateUrls) {
+        text = await fetchTextWithTimeout(url, spec.timeoutMs ?? 12000);
+        if (text) break;
+      }
+      if (!text) {
+        console.warn(`[GuardNet Feeds] Warning: failed to fetch online feed "${spec.id}"`);
+        continue;
+      }
+      const parsed = parseFeedLines(text);
+      sources.push(spec.id);
+      const targetSet = spec.region === 'vn' ? vnKeys : globalKeys;
+      for (const k of parsed) targetSet.add(k);
+      console.log(
+        `[GuardNet Feeds] Fetched ${parsed.length} entries from "${spec.id}" (${spec.region})`,
+      );
     }
-    if (!text) {
-      console.warn(`[GuardNet Feeds] Warning: failed to fetch online feed "${spec.name}"`);
-      continue;
-    }
-    const parsed = parseFeedLines(text);
-    sources.push(spec.name);
-    for (const k of parsed) keys.push(k);
-    console.log(`[GuardNet Feeds] Fetched ${parsed.length} entries from "${spec.name}"`);
   }
 
-  return { keys, sources };
+  await Promise.all(Array.from({ length: Math.min(concurrency, specs.length) }, () => worker()));
+  return { vnKeys, globalKeys, sources };
+}
+
+function canPreserveExistingOnlineBloom(
+  outDataDir: string,
+  baselineCount: number,
+): { bytes: number; entryCount: number } | null {
+  const binPath = path.join(outDataDir, 'bloom-v1.bin');
+  const metaPath = path.join(outDataDir, 'threat-feed-meta.json');
+  if (!fs.existsSync(binPath) || !fs.existsSync(metaPath)) return null;
+  try {
+    const existingBuf = fs.readFileSync(binPath);
+    const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as ExistingFeedMeta;
+    BloomFilterReader.fromBuffer(existingBuf);
+    const actualSha = crypto.createHash('sha256').update(existingBuf).digest('hex');
+    if (
+      typeof meta.sha256 === 'string' &&
+      meta.sha256.toLowerCase() === actualSha.toLowerCase() &&
+      typeof meta.entryCount === 'number' &&
+      meta.entryCount > baselineCount * 2
+    ) {
+      return { bytes: existingBuf.byteLength, entryCount: meta.entryCount };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 function loadTrancoCsv(csvPath: string): string[] {
@@ -207,6 +279,7 @@ function createDomainRuleset(domains: string[], startId = 1, priority = 10): Dnr
 
 async function main() {
   const onlineMode = process.argv.includes('--online') || process.env.GUARDNET_ONLINE_FEEDS === '1';
+  const forceOffline = process.argv.includes('--force-offline');
   const trancoArg = process.argv.find((a) => a.startsWith('--tranco='));
   const trancoPath = trancoArg
     ? trancoArg.slice('--tranco='.length)
@@ -221,10 +294,13 @@ async function main() {
   const brands = readJson<BrandEntry[]>('data/rulesets/brands.json');
   const supplyChain = readJson<SupplyChainBlock>('data/rulesets/supply-chain-block.json');
   const networkBlocklists = readJson<NetworkBlocklists>('data/rulesets/network-blocklists.json');
+  const detectorLists = readJson<DetectorLists>('data/rulesets/detector-lists.json');
 
   const allowSet = buildAllowlistSet(trustedDomains, popularDomains, brands, abusedHosting);
   const candidateKeys = new Set<string>();
   const activeSources = ['supply-chain', 'baseline-phishing'];
+  let vnCount = 0;
+  let globalCount = 0;
 
   for (const domain of [
     ...supplyChain.supplyChainCompromised,
@@ -233,55 +309,84 @@ async function main() {
   ]) {
     const k = canonicalizeThreatKey(domain);
     if (k && !isAllowlisted(k, allowSet) && !isAbusedHostingRoot(k, abusedHosting)) {
-      candidateKeys.add(k);
-    }
-  }
-
-  if (onlineMode) {
-    const online = await collectOnlineFeedEntries();
-    for (const s of online.sources) activeSources.push(s);
-    for (const k of online.keys) {
-      if (!isAllowlisted(k, allowSet) && !isAbusedHostingRoot(k, abusedHosting)) {
+      if (!candidateKeys.has(k)) {
         candidateKeys.add(k);
+        globalCount++;
       }
     }
   }
-
-  // Size Bloom filter for capacity (at least 10,000 entries to keep offline & synced structure healthy)
-  const capacity = Math.max(10_000, candidateKeys.size);
-  const writer = new BloomFilterWriter(capacity, 0.0001);
-  for (const key of candidateKeys) {
-    writer.add(key);
-  }
-
-  const serialized = writer.serialize();
-  const sha256 = crypto.createHash('sha256').update(serialized).digest('hex');
-  const stats = writer.getStats();
-  const todayVersion = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
 
   const outDataDir = path.join(ROOT_DIR, 'public', 'data');
   const outRulesetsDir = path.join(ROOT_DIR, 'public', 'rulesets');
   fs.mkdirSync(outDataDir, { recursive: true });
   fs.mkdirSync(outRulesetsDir, { recursive: true });
 
-  fs.writeFileSync(path.join(outDataDir, 'bloom-v1.bin'), serialized);
-  fs.writeFileSync(
-    path.join(outDataDir, 'threat-feed-meta.json'),
-    JSON.stringify(
-      {
-        version: todayVersion,
-        generatedAt: new Date().toISOString(),
-        entryCount: stats.itemCount,
-        bitSize: stats.bitSize,
-        hashCount: stats.hashCount,
-        bloomUrl: THREAT_FEED_BLOOM_URL,
-        sha256,
-        sources: activeSources,
-      },
-      null,
-      2,
-    ),
-  );
+  const preserved =
+    !onlineMode && !forceOffline
+      ? canPreserveExistingOnlineBloom(outDataDir, candidateKeys.size)
+      : null;
+
+  let bloomSummary = '';
+  if (preserved) {
+    bloomSummary = `Preserved existing online bloom-v1.bin (${preserved.bytes} bytes, ${preserved.entryCount} entries)`;
+  } else {
+    if (onlineMode) {
+      const online = await collectOnlineFeedEntries();
+      for (const s of online.sources) activeSources.push(s);
+      for (const k of online.vnKeys) {
+        if (!isAllowlisted(k, allowSet) && !isAbusedHostingRoot(k, abusedHosting)) {
+          if (!candidateKeys.has(k)) {
+            candidateKeys.add(k);
+            vnCount++;
+          }
+        }
+      }
+      for (const k of online.globalKeys) {
+        if (!isAllowlisted(k, allowSet) && !isAbusedHostingRoot(k, abusedHosting)) {
+          if (!candidateKeys.has(k)) {
+            candidateKeys.add(k);
+            globalCount++;
+          }
+        }
+      }
+    }
+
+    // Size Bloom filter for capacity (at least 10,000 entries to keep offline & synced structure healthy)
+    const capacity = Math.max(10_000, candidateKeys.size);
+    const writer = new BloomFilterWriter(capacity, 0.0001);
+    for (const key of candidateKeys) {
+      writer.add(key);
+    }
+
+    const serialized = writer.serialize();
+    const sha256 = crypto.createHash('sha256').update(serialized).digest('hex');
+    const stats = writer.getStats();
+    const todayVersion = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+
+    fs.writeFileSync(path.join(outDataDir, 'bloom-v1.bin'), serialized);
+    fs.writeFileSync(
+      path.join(outDataDir, 'threat-feed-meta.json'),
+      JSON.stringify(
+        {
+          version: todayVersion,
+          generatedAt: new Date().toISOString(),
+          entryCount: stats.itemCount,
+          bitSize: stats.bitSize,
+          hashCount: stats.hashCount,
+          bloomUrl: THREAT_FEED_BLOOM_URL,
+          sha256,
+          sources: activeSources,
+          regionCounts: {
+            vn: vnCount,
+            global: globalCount,
+          },
+        },
+        null,
+        2,
+      ),
+    );
+    bloomSummary = `Built bloom-v1.bin (${serialized.byteLength} bytes, ${stats.itemCount} entries, vn=${vnCount}, global=${globalCount}, sha256=${sha256.slice(0, 12)}...)`;
+  }
 
   // Build local popularity reputation Bloom filter (excluding shared/abused hosting platforms)
   const cleanPopular = Array.from(
@@ -317,6 +422,53 @@ async function main() {
   const trackerRules = createDomainRuleset(networkBlocklists.trackers, 1, 2);
   const adRules = createDomainRuleset(networkBlocklists.ads, 1, 1);
 
+  const exfilSinkRules: DnrRule[] = [
+    {
+      id: 1,
+      priority: 10,
+      action: { type: 'block' },
+      condition: {
+        urlFilter: '||api.telegram.org/bot',
+        excludedInitiatorDomains: ['telegram.org'],
+        resourceTypes: ['xmlhttprequest', 'ping', 'sub_frame', 'other'],
+      },
+    },
+    {
+      id: 2,
+      priority: 10,
+      action: { type: 'block' },
+      condition: {
+        urlFilter: '||discord.com/api/webhooks/',
+        excludedInitiatorDomains: ['discord.com', 'discordapp.com'],
+        resourceTypes: ['xmlhttprequest', 'ping', 'sub_frame', 'other'],
+      },
+    },
+    {
+      id: 3,
+      priority: 10,
+      action: { type: 'block' },
+      condition: {
+        urlFilter: '||discordapp.com/api/webhooks/',
+        excludedInitiatorDomains: ['discord.com', 'discordapp.com'],
+        resourceTypes: ['xmlhttprequest', 'ping', 'sub_frame', 'other'],
+      },
+    },
+  ];
+  detectorLists.dnrDropboxDomains.forEach((domain, idx) => {
+    const clean = domain.trim().toLowerCase();
+    if (!clean) return;
+    exfilSinkRules.push({
+      id: 4 + idx,
+      priority: 4,
+      action: { type: 'block' },
+      condition: {
+        requestDomains: [clean],
+        excludedInitiatorDomains: [clean, 'localhost', '127.0.0.1'],
+        resourceTypes: ['xmlhttprequest', 'ping', 'other'],
+      },
+    });
+  });
+
   fs.writeFileSync(
     path.join(outRulesetsDir, 'malware_miners.json'),
     JSON.stringify(malwareMinerRules, null, 2),
@@ -326,9 +478,13 @@ async function main() {
     JSON.stringify(trackerRules, null, 2),
   );
   fs.writeFileSync(path.join(outRulesetsDir, 'ads.json'), JSON.stringify(adRules, null, 2));
+  fs.writeFileSync(
+    path.join(outRulesetsDir, 'exfil_sinks.json'),
+    JSON.stringify(exfilSinkRules, null, 2),
+  );
 
   console.log(
-    `[GuardNet Feeds] Built bloom-v1.bin (${serialized.byteLength} bytes, ${stats.itemCount} entries, sha256=${sha256.slice(0, 12)}...) and DNR rulesets (malware=${malwareMinerRules.length}, trackers=${trackerRules.length}, ads=${adRules.length}).`,
+    `[GuardNet Feeds] ${bloomSummary} and DNR rulesets (malware=${malwareMinerRules.length}, trackers=${trackerRules.length}, ads=${adRules.length}, exfil=${exfilSinkRules.length}).`,
   );
 }
 

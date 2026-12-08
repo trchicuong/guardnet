@@ -103,6 +103,35 @@ async function resolveUpdateManifestFromGitHubRelease(): Promise<UpdateManifest>
   });
 }
 
+function toFriendlyUpdateErrorCode(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  if (raw.startsWith('RATE_LIMITED:')) {
+    return raw;
+  }
+  if (
+    raw === 'UPDATE_NOT_PUBLISHED' ||
+    raw === 'UPDATE_INTEGRITY_FAILED' ||
+    raw === 'UPDATE_OFFLINE' ||
+    raw === 'UPDATE_FAILED'
+  ) {
+    return raw;
+  }
+  if (raw.includes('HTTP 404') || raw.includes('missing GuardNet archive')) {
+    return 'UPDATE_NOT_PUBLISHED';
+  }
+  if (
+    raw.includes('SHA-256') ||
+    raw.includes('Rejected downloadUrl') ||
+    raw.includes('Blocked download URL')
+  ) {
+    return 'UPDATE_INTEGRITY_FAILED';
+  }
+  if (raw.includes('Failed to fetch') || raw.includes('NetworkError')) {
+    return 'UPDATE_OFFLINE';
+  }
+  return 'UPDATE_FAILED';
+}
+
 export async function checkForAppUpdate(manual: boolean): Promise<StoredConfig['updateState']> {
   const cfg = await getConfig();
   const now = Date.now();
@@ -145,8 +174,8 @@ export async function checkForAppUpdate(manual: boolean): Promise<StoredConfig['
           iconUrl: chrome.runtime.getURL('icons/icon128.png'),
           title: isVi ? 'Đã có bản cập nhật GuardNet' : 'GuardNet Update Available',
           message: isVi
-            ? `Phiên bản ${manifest.latestVersion} đã sẵn sàng trên GitHub Releases.`
-            : `Version ${manifest.latestVersion} is ready on GitHub Releases.`,
+            ? `Phiên bản ${manifest.latestVersion} đã sẵn sàng. Hãy vào Cài đặt GuardNet để tải về an toàn.`
+            : `Version ${manifest.latestVersion} is ready. Open GuardNet Settings to download it safely.`,
           priority: 1,
         });
       } catch {
@@ -164,7 +193,7 @@ export async function checkForAppUpdate(manual: boolean): Promise<StoredConfig['
       };
       return c;
     });
-    throw err;
+    throw new Error(toFriendlyUpdateErrorCode(err));
   }
 }
 
@@ -178,36 +207,40 @@ export async function downloadAndVerifyUpdateZip(
   expectedSha256: string,
   versionLabel: string,
 ): Promise<{ sha256: string; downloadId: number }> {
-  if (!isAllowedReleaseDownloadUrl(downloadUrl)) {
-    throw new Error(`Blocked download URL outside ${GITHUB_RELEASES_DOWNLOAD_BASE}`);
-  }
-  if (!/^[a-f0-9]{64}$/i.test(expectedSha256)) {
-    throw new Error('Missing or invalid expected SHA-256 checksum');
-  }
-
-  const res = await fetch(downloadUrl, { cache: 'no-cache' });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  const buffer = await res.arrayBuffer();
-  const actualSha = await sha256Hex(buffer);
-
-  if (actualSha.toLowerCase() !== expectedSha256.toLowerCase()) {
-    throw new Error('SHA-256 checksum mismatch: downloaded archive aborted');
-  }
-
-  const blob = new Blob([buffer], { type: 'application/zip' });
-  const blobUrl = URL.createObjectURL(blob);
-  const filename = `GuardNet-v${versionLabel.replace(/[^a-zA-Z0-9._-]/g, '')}.zip`;
-
   try {
-    const downloadId = await chrome.downloads.download({
-      url: blobUrl,
-      filename,
-      saveAs: true,
-    });
-    return { sha256: actualSha, downloadId };
-  } finally {
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
+    if (!isAllowedReleaseDownloadUrl(downloadUrl)) {
+      throw new Error(`Blocked download URL outside ${GITHUB_RELEASES_DOWNLOAD_BASE}`);
+    }
+    if (!/^[a-f0-9]{64}$/i.test(expectedSha256)) {
+      throw new Error('Missing or invalid expected SHA-256 checksum');
+    }
+
+    const res = await fetch(downloadUrl, { cache: 'no-cache' });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const buffer = await res.arrayBuffer();
+    const actualSha = await sha256Hex(buffer);
+
+    if (actualSha.toLowerCase() !== expectedSha256.toLowerCase()) {
+      throw new Error('SHA-256 checksum mismatch: downloaded archive aborted');
+    }
+
+    const blob = new Blob([buffer], { type: 'application/zip' });
+    const blobUrl = URL.createObjectURL(blob);
+    const filename = `GuardNet-v${versionLabel.replace(/[^a-zA-Z0-9._-]/g, '')}.zip`;
+
+    try {
+      const downloadId = await chrome.downloads.download({
+        url: blobUrl,
+        filename,
+        saveAs: true,
+      });
+      return { sha256: actualSha, downloadId };
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
+    }
+  } catch (err) {
+    throw new Error(toFriendlyUpdateErrorCode(err));
   }
 }

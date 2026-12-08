@@ -8,11 +8,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      GUARDNET_ONLINE_FEEDS: '1'
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,34 +23,49 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build online threat feeds
+        env:
+          URLHAUS_AUTH_KEY: ${{ secrets.URLHAUS_AUTH_KEY }}
         run: npm run build:feeds -- --online
 
-      - name: Type-check & lint
+      - name: Verify online threat feed quality
+        run: npm run verify:feed
+
+      - name: Verify version sync & static checks
         run: |
           npm run version:check
           npm run type-check
           npm run lint
 
-      - name: Run tests
+      - name: Run unit & benchmark tests
         run: npm test
 
       - name: Pack verified release archive
         run: npm run pack
+
+      - name: Verify release tag & artifacts
+        run: npm run verify:release -- --expected-tag=${{ github.ref_name }} --summary-file=releases/threat-feed-summary.md
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+
+      - name: Run E2E tests on release build
+        run: npm run test:e2e
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           make_latest: 'true'
+          overwrite_files: true
           files: |
-            releases/GuardNet-v*.zip
+            releases/GuardNet-${{ github.ref_name }}.zip
             releases/update.json
             releases/SHA256SUMS.txt
 
@@ -56,6 +74,7 @@ jobs:
         with:
           tag_name: threat-feed-latest
           name: GuardNet Threat Feed (Latest)
+          body_path: releases/threat-feed-summary.md
           prerelease: true
           make_latest: 'false'
           overwrite_files: true

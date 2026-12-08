@@ -2,48 +2,56 @@
   {
     "id": "google",
     "name": "Google",
+    "ubiquitous": true,
     "officialDomains": ["google.com", "google.com.vn", "accounts.google.com", "gmail.com", "youtube.com"],
     "cues": ["google", "gmail", "google workspace", "google account", "google security"]
   },
   {
     "id": "facebook",
     "name": "Facebook",
+    "ubiquitous": true,
     "officialDomains": ["facebook.com", "fb.com", "meta.com", "messenger.com"],
     "cues": ["facebook", "meta business", "facebook security", "messenger"]
   },
   {
     "id": "apple",
     "name": "Apple",
+    "ubiquitous": true,
     "officialDomains": ["apple.com", "icloud.com", "me.com"],
     "cues": ["apple id", "icloud", "apple support", "app store"]
   },
   {
     "id": "microsoft",
     "name": "Microsoft",
+    "ubiquitous": true,
     "officialDomains": ["microsoft.com", "live.com", "outlook.com", "office.com", "microsoftonline.com"],
     "cues": ["microsoft", "office 365", "microsoft 365", "outlook", "onedrive"]
   },
   {
     "id": "paypal",
     "name": "PayPal",
+    "ubiquitous": true,
     "officialDomains": ["paypal.com", "paypal.me"],
     "cues": ["paypal", "paypal account", "paypal resolution center"]
   },
   {
     "id": "amazon",
     "name": "Amazon",
+    "ubiquitous": true,
     "officialDomains": ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.jp", "aws.amazon.com"],
     "cues": ["amazon", "amazon prime", "amazon account"]
   },
   {
     "id": "netflix",
     "name": "Netflix",
+    "ubiquitous": true,
     "officialDomains": ["netflix.com"],
     "cues": ["netflix", "netflix billing", "netflix membership"]
   },
   {
     "id": "github",
     "name": "GitHub",
+    "ubiquitous": true,
     "officialDomains": ["github.com"],
     "cues": ["github", "github account"]
   },
@@ -56,18 +64,21 @@
   {
     "id": "instagram",
     "name": "Instagram",
+    "ubiquitous": true,
     "officialDomains": ["instagram.com"],
     "cues": ["instagram", "instagram verification"]
   },
   {
     "id": "linkedin",
     "name": "LinkedIn",
+    "ubiquitous": true,
     "officialDomains": ["linkedin.com"],
     "cues": ["linkedin", "linkedin account"]
   },
   {
     "id": "tiktok",
     "name": "TikTok",
+    "ubiquitous": true,
     "officialDomains": ["tiktok.com"],
     "cues": ["tiktok", "tiktok shop", "tiktok creator"]
   },
@@ -80,42 +91,49 @@
   {
     "id": "whatsapp",
     "name": "WhatsApp",
+    "ubiquitous": true,
     "officialDomains": ["whatsapp.com", "web.whatsapp.com"],
     "cues": ["whatsapp", "whatsapp web"]
   },
   {
     "id": "telegram",
     "name": "Telegram",
+    "ubiquitous": true,
     "officialDomains": ["telegram.org", "web.telegram.org", "t.me"],
     "cues": ["telegram web", "telegram security", "telegram verification"]
   },
   {
     "id": "discord",
     "name": "Discord",
+    "ubiquitous": true,
     "officialDomains": ["discord.com", "discordapp.com"],
     "cues": ["discord nitro", "discord login", "discord verification"]
   },
   {
     "id": "steam",
     "name": "Steam",
+    "ubiquitous": true,
     "officialDomains": ["steampowered.com", "steamcommunity.com"],
     "cues": ["steam community", "steam guard", "steam trade"]
   },
   {
     "id": "roblox",
     "name": "Roblox",
+    "ubiquitous": true,
     "officialDomains": ["roblox.com"],
     "cues": ["roblox", "robux giveaway"]
   },
   {
     "id": "adobe",
     "name": "Adobe",
+    "ubiquitous": true,
     "officialDomains": ["adobe.com", "account.adobe.com"],
     "cues": ["adobe creative cloud", "adobe acrobat sign", "adobe id"]
   },
   {
     "id": "dropbox",
     "name": "Dropbox",
+    "ubiquitous": true,
     "officialDomains": ["dropbox.com"],
     "cues": ["dropbox", "dropbox shared file"]
   },
@@ -128,36 +146,42 @@
   {
     "id": "zoom",
     "name": "Zoom",
+    "ubiquitous": true,
     "officialDomains": ["zoom.us", "zoom.com"],
     "cues": ["zoom meeting", "zoom workplace"]
   },
   {
     "id": "slack",
     "name": "Slack",
+    "ubiquitous": true,
     "officialDomains": ["slack.com"],
     "cues": ["slack workspace", "slack sign in"]
   },
   {
     "id": "notion",
     "name": "Notion",
+    "ubiquitous": true,
     "officialDomains": ["notion.so", "notion.com"],
     "cues": ["notion workspace", "notion login"]
   },
   {
     "id": "openai",
     "name": "OpenAI",
+    "ubiquitous": true,
     "officialDomains": ["openai.com", "chatgpt.com"],
     "cues": ["openai", "chatgpt account"]
   },
   {
     "id": "cloudflare",
     "name": "Cloudflare",
+    "ubiquitous": true,
     "officialDomains": ["cloudflare.com", "dash.cloudflare.com"],
     "cues": ["cloudflare dashboard", "cloudflare zero trust"]
   },
   {
     "id": "stripe",
     "name": "Stripe",
+    "ubiquitous": true,
     "officialDomains": ["stripe.com", "dashboard.stripe.com"],
     "cues": ["stripe dashboard", "stripe payout"]
   },
@@ -170,18 +194,21 @@
   {
     "id": "dhl",
     "name": "DHL",
+    "ubiquitous": true,
     "officialDomains": ["dhl.com", "dhl.de"],
     "cues": ["dhl express", "dhl delivery", "dhl parcel"]
   },
   {
     "id": "fedex",
     "name": "FedEx",
+    "ubiquitous": true,
     "officialDomains": ["fedex.com"],
     "cues": ["fedex tracking", "fedex delivery"]
   },
   {
     "id": "ups",
     "name": "UPS",
+    "ubiquitous": true,
     "officialDomains": ["ups.com"],
     "cues": ["ups delivery", "ups tracking"]
   },
@@ -410,36 +437,42 @@
   {
     "id": "momo",
     "name": "MoMo",
+    "ubiquitous": true,
     "officialDomains": ["momo.vn"],
     "cues": ["vi momo", "momo wallet", "thanh toan momo"]
   },
   {
     "id": "zalopay",
     "name": "ZaloPay",
+    "ubiquitous": true,
     "officialDomains": ["zalopay.vn", "zalopay.com.vn", "zalo.me"],
     "cues": ["zalopay", "vi zalopay", "zalo security"]
   },
   {
     "id": "vnpay",
     "name": "VNPAY",
+    "ubiquitous": true,
     "officialDomains": ["vnpay.vn", "vnpayment.vn"],
     "cues": ["vnpay", "vi vnpay", "vnpay qr"]
   },
   {
     "id": "shopee",
     "name": "Shopee",
+    "ubiquitous": true,
     "officialDomains": ["shopee.vn", "shopee.com", "shopeepay.vn"],
     "cues": ["shopee", "shopeepay", "shopee mall"]
   },
   {
     "id": "tiki",
     "name": "Tiki",
+    "ubiquitous": true,
     "officialDomains": ["tiki.vn"],
     "cues": ["tiki trading", "tiki.vn"]
   },
   {
     "id": "lazada",
     "name": "Lazada",
+    "ubiquitous": true,
     "officialDomains": ["lazada.vn", "lazada.com"],
     "cues": ["lazada", "lazwallet"]
   },

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "vn-badsite-filter",
+    "name": "VN Badsite Filter",
+    "region": "vn",
+    "category": "phishing_vn",
+    "urls": [
+      "https://malware-filter.gitlab.io/vn-badsite-filter/vn-badsite-filter-domains.txt",
+      "https://vn-badsite-filter.pages.dev/vn-badsite-filter-domains.txt"
+    ],
+    "timeoutMs": 12000,
+    "enabled": true
+  },
+  {
+    "id": "chongluadao-vn",
+    "name": "ChongLuaDao Blocklist",
+    "region": "vn",
+    "category": "phishing_vn",
+    "urls": [
+      "https://raw.githubusercontent.com/elliotwutingfeng/ChongLuaDao-Phishing-Blocklist/main/urls-pihole.txt",
+      "https://raw.githubusercontent.com/elliotwutingfeng/ChongLuaDao-Phishing-Blocklist/main/urls.txt"
+    ],
+    "timeoutMs": 12000,
+    "enabled": true
+  },
+  {
+    "id": "openphish",
+    "name": "OpenPhish",
+    "region": "global",
+    "category": "phishing",
+    "urls": [
+      "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt",
+      "https://openphish.com/feed.txt"
+    ],
+    "timeoutMs": 10000,
+    "enabled": true
+  },
+  {
+    "id": "urlhaus",
+    "name": "URLhaus Online",
+    "region": "global",
+    "category": "malware",
+    "urls": [
+      "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-domains-online.txt"
+    ],
+    "timeoutMs": 10000,
+    "enabled": true
+  },
+  {
+    "id": "phishing-filter",
+    "name": "Phishing Filter",
+    "region": "global",
+    "category": "phishing",
+    "urls": [
+      "https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt"
+    ],
+    "timeoutMs": 12000,
+    "enabled": true
+  },
+  {
+    "id": "phishing-army",
+    "name": "Phishing.Army Extended",
+    "region": "global",
+    "category": "phishing",
+    "urls": [
+      "https://phishing.army/download/phishing_army_blocklist_extended.txt"
+    ],
+    "timeoutMs": 15000,
+    "enabled": true
+  },
+  {
+    "id": "hagezi-tif-mini",
+    "name": "HaGeZi Threat Intelligence",
+    "region": "global",
+    "category": "malware",
+    "urls": [
+      "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt"
+    ],
+    "timeoutMs": 15000,
+    "enabled": true
+  },
+  {
+    "id": "cert-pl",
+    "name": "CERT Polska Warnings",
+    "region": "global",
+    "category": "phishing",
+    "urls": [
+      "https://hole.cert.pl/domains/v2/domains.txt"
+    ],
+    "timeoutMs": 15000,
+    "enabled": true
+  },
+  {
+    "id": "phishing-database",
+    "name": "Phishing.Database Active",
+    "region": "global",
+    "category": "phishing",
+    "urls": [
+      "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt"
+    ],
+    "timeoutMs": 20000,
+    "enabled": true
+  },
+  {
+    "id": "phishdestroy",
+    "name": "PhishDestroy",
+    "region": "global",
+    "category": "phishing",
+    "urls": [
+      "https://raw.githubusercontent.com/phishdestroy/destroylist/main/list.txt"
+    ],
+    "timeoutMs": 15000,
+    "enabled": true
+  }
+]

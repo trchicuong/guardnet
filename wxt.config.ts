@@ -71,6 +71,11 @@ export default defineConfig({
           enabled: true,
           path: 'rulesets/ads.json',
         },
+        {
+          id: 'exfil_sinks',
+          enabled: true,
+          path: 'rulesets/exfil_sinks.json',
+        },
       ],
     },
   },

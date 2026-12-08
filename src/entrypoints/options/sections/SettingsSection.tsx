@@ -43,6 +43,7 @@ export function SettingsSection({
 
   // PIN state
   const [pinDialogMode, setPinDialogMode] = useState<'set' | 'change' | null>(null);
+  const [currentPin, setCurrentPin] = useState('');
   const [pin1, setPin1] = useState('');
   const [pin2, setPin2] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -66,6 +67,10 @@ export function SettingsSection({
   const handlePinFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    if (pinDialogMode === 'change' && !/^\d{4,6}$/.test(currentPin)) {
+      setFormError(t.options.settings.pinFormatError);
+      return;
+    }
     if (!/^\d{4,6}$/.test(pin1)) {
       setFormError(t.options.settings.pinFormatError);
       return;
@@ -76,22 +81,36 @@ export function SettingsSection({
     }
 
     if (pinDialogMode === 'set') {
-      const res = await sendMessage('setupPin', { pin: pin1 });
-      onConfigUpdate(res.config);
-      setPinDialogMode(null);
-      setPin1('');
-      setPin2('');
-      setRecoverySaved(false);
-      setRecoveryCode(res.recoveryCode);
-      await onLockStateChanged();
-    } else if (pinDialogMode === 'change') {
       await onRunProtected('manageData', async () => {
-        const updated = await sendMessage('changePin', { newPin: pin1 });
-        onConfigUpdate(updated);
+        const res = await sendMessage('setupPin', { pin: pin1 });
+        onConfigUpdate(res.config);
         setPinDialogMode(null);
+        setCurrentPin('');
         setPin1('');
         setPin2('');
+        setRecoverySaved(false);
+        setRecoveryCode(res.recoveryCode);
+        await onLockStateChanged();
       });
+    } else if (pinDialogMode === 'change') {
+      const res = await sendMessage('changePin', { currentPin, newPin: pin1 });
+      if (!res.ok || !res.config) {
+        if (res.errorCode === 'LOCKED' && res.remainingMs) {
+          const secs = Math.max(1, Math.ceil(res.remainingMs / 1000));
+          setFormError(t.pinModal.lockedOut.replace('{seconds}', String(secs)));
+        } else if (res.errorCode === 'INVALID_FORMAT') {
+          setFormError(t.options.settings.pinFormatError);
+        } else {
+          setFormError(t.options.settings.wrongCurrentPinError);
+        }
+        return;
+      }
+      onConfigUpdate(res.config);
+      setPinDialogMode(null);
+      setCurrentPin('');
+      setPin1('');
+      setPin2('');
+      await onLockStateChanged();
     }
   };
 
@@ -155,10 +174,25 @@ export function SettingsSection({
         const updated = await sendMessage('importConfig', { bundleJson: text });
         onConfigUpdate(updated);
         setBackupMsg({ tone: 'safe', text: t.options.settings.importSuccess });
-      } catch {
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg.includes('PIN_REQUIRED')) {
+          throw err;
+        }
         setBackupMsg({ tone: 'danger', text: t.options.settings.importError });
       }
     });
+  };
+
+  const resolveUpdateErrorText = (err: unknown): string => {
+    const raw = err instanceof Error ? err.message : String(err);
+    if (raw.startsWith('RATE_LIMITED:')) {
+      const secs = raw.split(':')[1] ?? '60';
+      return t.options.settings.cooldownError.replace('{seconds}', secs);
+    }
+    const known =
+      t.options.settings.updateErrors[raw as keyof typeof t.options.settings.updateErrors];
+    return known ?? t.options.settings.updateErrors.UPDATE_FAILED;
   };
 
   const handleCheckUpdate = async () => {
@@ -168,16 +202,7 @@ export function SettingsSection({
       const nextUpdate = await sendMessage('checkAppUpdateNow', undefined);
       onConfigUpdate({ ...config, updateState: nextUpdate });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.startsWith('RATE_LIMITED:')) {
-        const secs = msg.split(':')[1] ?? '60';
-        setUpdateMsg({
-          tone: 'danger',
-          text: t.options.settings.cooldownError.replace('{seconds}', secs),
-        });
-      } else {
-        setUpdateMsg({ tone: 'danger', text: msg });
-      }
+      setUpdateMsg({ tone: 'danger', text: resolveUpdateErrorText(err) });
     } finally {
       setCheckingUpdate(false);
     }
@@ -196,7 +221,7 @@ export function SettingsSection({
     } catch (err) {
       setUpdateMsg({
         tone: 'danger',
-        text: err instanceof Error ? err.message : t.common.unknownError,
+        text: resolveUpdateErrorText(err),
       });
     } finally {
       setDownloadingUpdate(false);
@@ -219,9 +244,9 @@ export function SettingsSection({
   const { updateState } = config;
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-[-0.02em] leading-tight">
+        <h1 className="text-[24px] font-bold tracking-[-0.02em] leading-tight">
           {t.options.settings.title}
         </h1>
         <p className="text-[14px] text-[var(--gn-text-secondary)] mt-1.5 leading-relaxed">
@@ -231,7 +256,7 @@ export function SettingsSection({
 
       {/* Security Lock (PIN) */}
       <section>
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--gn-text-muted)] px-1 mb-2.5">
+        <h2 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[var(--gn-text-muted)] px-1 mb-2.5">
           {t.options.settings.pinTitle}
         </h2>
         <Card className="p-5 space-y-4">
@@ -268,6 +293,7 @@ export function SettingsSection({
                   size="sm"
                   onClick={() => {
                     setFormError(null);
+                    setCurrentPin('');
                     setPin1('');
                     setPin2('');
                     setPinDialogMode('set');
@@ -285,14 +311,13 @@ export function SettingsSection({
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() =>
-                      void onRunProtected('manageData', async () => {
-                        setFormError(null);
-                        setPin1('');
-                        setPin2('');
-                        setPinDialogMode('change');
-                      })
-                    }
+                    onClick={() => {
+                      setFormError(null);
+                      setCurrentPin('');
+                      setPin1('');
+                      setPin2('');
+                      setPinDialogMode('change');
+                    }}
                   >
                     {t.options.settings.changePin}
                   </Button>
@@ -340,7 +365,7 @@ export function SettingsSection({
 
       {/* Appearance & Language */}
       <section>
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--gn-text-muted)] px-1 mb-2.5">
+        <h2 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[var(--gn-text-muted)] px-1 mb-2.5">
           {t.options.settings.appearanceTitle}
         </h2>
         <Card className="overflow-hidden">
@@ -396,7 +421,7 @@ export function SettingsSection({
 
       {/* Backup */}
       <section>
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--gn-text-muted)] px-1 mb-2.5">
+        <h2 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[var(--gn-text-muted)] px-1 mb-2.5">
           {t.options.settings.backupTitle}
         </h2>
         <Card className="p-5 space-y-4">
@@ -437,7 +462,7 @@ export function SettingsSection({
 
       {/* GitHub Releases Updates */}
       <section>
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--gn-text-muted)] px-1 mb-2.5">
+        <h2 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[var(--gn-text-muted)] px-1 mb-2.5">
           {t.options.settings.updateTitle}
         </h2>
         <Card className="p-5 space-y-4">
@@ -497,7 +522,7 @@ export function SettingsSection({
 
           {updateState.sha256 ? (
             <div className="text-[12px] font-mono-num text-[var(--gn-text-muted)] break-all">
-              SHA-256: {updateState.sha256}
+              {t.options.settings.verificationCode}: {updateState.sha256}
             </div>
           ) : null}
 
@@ -564,7 +589,7 @@ export function SettingsSection({
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--gn-brand)] hover:underline"
             >
-              <span>GitHub Releases</span>
+              <span>{t.options.settings.viewAllReleases}</span>
               <ArrowUpRight size={14} strokeWidth={1.75} />
             </a>
           </div>
@@ -610,6 +635,25 @@ export function SettingsSection({
         }
       >
         <form onSubmit={(e) => void handlePinFormSubmit(e)} className="space-y-4">
+          {pinDialogMode === 'change' ? (
+            <div>
+              <label
+                htmlFor="guardnet-pin-current"
+                className="block text-[13px] font-medium mb-1.5"
+              >
+                {t.options.settings.currentPinLabel}
+              </label>
+              <input
+                id="guardnet-pin-current"
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                value={currentPin}
+                onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, ''))}
+                className="w-full h-10 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 text-[14px] font-mono-num tracking-widest focus:border-[var(--gn-brand)] focus:outline-none"
+              />
+            </div>
+          ) : null}
           <div>
             <label htmlFor="guardnet-pin-1" className="block text-[13px] font-medium mb-1.5">
               {t.options.settings.newPinLabel}
@@ -621,7 +665,7 @@ export function SettingsSection({
               maxLength={6}
               value={pin1}
               onChange={(e) => setPin1(e.target.value.replace(/\D/g, ''))}
-              className="w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 py-2.5 text-[14px] font-mono-num tracking-widest focus:border-[var(--gn-brand)] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 text-[14px] font-mono-num tracking-widest focus:border-[var(--gn-brand)] focus:outline-none"
             />
           </div>
           <div>
@@ -635,11 +679,13 @@ export function SettingsSection({
               maxLength={6}
               value={pin2}
               onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))}
-              className="w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 py-2.5 text-[14px] font-mono-num tracking-widest focus:border-[var(--gn-brand)] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] px-3.5 text-[14px] font-mono-num tracking-widest focus:border-[var(--gn-brand)] focus:outline-none"
             />
           </div>
           {formError ? (
-            <div className="text-[13px] text-[var(--gn-danger)]">{formError}</div>
+            <div role="alert" className="text-[13px] text-[var(--gn-danger)]">
+              {formError}
+            </div>
           ) : null}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" size="sm" onClick={() => setPinDialogMode(null)}>

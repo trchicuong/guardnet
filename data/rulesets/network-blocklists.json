@@ -23,7 +23,8 @@
     "amplitude.com",
     "heapanalytics.com",
     "segment.io",
-    "segment.com"
+    "segment.com",
+    "lg1.logging.admicro.vn"
   ],
   "ads": [
     "doubleclick.net",
@@ -59,6 +60,15 @@
     "mgid.com",
     "popads.net",
     "popcash.net",
-    "propellerads.com"
+    "propellerads.com",
+    "eclick.vn",
+    "sspapi.admicro.vn",
+    "adi.admicro.vn",
+    "ants.vn",
+    "novanet.vn",
+    "yomedia.vn",
+    "blueseed.tv",
+    "ambientdigital.com.vn",
+    "polyad.net"
   ]
 }

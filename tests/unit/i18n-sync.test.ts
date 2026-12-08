@@ -1,25 +1,35 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import type { ThreatSignal } from '../../src/core/engine/types';
 import { en, getDictionary, vi } from '../../src/ui/i18n/dictionaries';
 import {
   formatActivitySignal,
+  formatSignalEvidence,
+  formatSignalMessage,
   SIGNAL_MESSAGES_EN,
   SIGNAL_MESSAGES_VI,
 } from '../../src/ui/i18n/signal-messages';
 
-function collectLeafEntries(
-  obj: unknown,
-  prefix = '',
-): Array<{ path: string; value: string | readonly string[] }> {
-  if (typeof obj === 'string') {
+type LeafValue = string | readonly string[] | number | boolean;
+
+function collectLeafEntries(obj: unknown, prefix = ''): Array<{ path: string; value: LeafValue }> {
+  if (typeof obj === 'string' || typeof obj === 'number' || typeof obj === 'boolean') {
     return [{ path: prefix, value: obj }];
   }
   if (Array.isArray(obj)) {
-    return [{ path: prefix, value: obj as string[] }];
+    if (obj.every((item) => typeof item === 'string')) {
+      return [{ path: prefix, value: obj as string[] }];
+    }
+    const out: Array<{ path: string; value: LeafValue }> = [];
+    obj.forEach((item, idx) => {
+      out.push(...collectLeafEntries(item, `${prefix}[${idx}]`));
+    });
+    return out;
   }
   if (obj && typeof obj === 'object') {
-    const out: Array<{ path: string; value: string | readonly string[] }> = [];
+    const out: Array<{ path: string; value: LeafValue }> = [];
     for (const [k, v] of Object.entries(obj)) {
       const next = prefix ? `${prefix}.${k}` : k;
       out.push(...collectLeafEntries(v, next));
@@ -38,6 +48,19 @@ function extractPlaceholders(str: string): string[] {
 const UNACCENTED_VIETNAMESE_TYPOS_RE =
   /\b(Nguy co|Canh bao|Bo qua|Tai khoan|Mat khau|Thong bao|Xac minh|Chinh sach|Bao ve)\b/;
 
+function makeDummySignal(overrides: Partial<ThreatSignal>): ThreatSignal {
+  return {
+    id: 'test-signal',
+    layer: 'policy',
+    category: 'policy',
+    severity: 'high',
+    weight: 30,
+    evidence: 'example.com',
+    i18nKey: 'signal.policy.categoryBlocked',
+    ...overrides,
+  };
+}
+
 describe('i18n Synchronization & Vietnamese Diacritics Integrity', () => {
   it('keeps EN and VI UI dictionaries structurally identical with non-empty strings', () => {
     const enLeaves = collectLeafEntries(en);
@@ -55,7 +78,7 @@ describe('i18n Synchronization & Vietnamese Diacritics Integrity', () => {
         for (const step of viVal as readonly string[]) {
           expect(step.trim().length).toBeGreaterThan(0);
         }
-      } else {
+      } else if (typeof item.value === 'string') {
         expect(typeof viVal).toBe('string');
         expect((viVal as string).trim().length, `Empty VI string at ${item.path}`).toBeGreaterThan(
           0,
@@ -93,6 +116,57 @@ describe('i18n Synchronization & Vietnamese Diacritics Integrity', () => {
     }
   });
 
+  it('renders localized category names in signal messages and strips redundant prose evidence', () => {
+    const catIds = Object.keys(en.options.blocking.categories) as Array<
+      keyof typeof en.options.blocking.categories
+    >;
+    for (const catId of catIds) {
+      const enText = formatSignalMessage('signal.policy.categoryBlocked', 'en', {
+        domain: 'example.com',
+        category: catId,
+      });
+      const viText = formatSignalMessage('signal.policy.categoryBlocked', 'vi', {
+        domain: 'example.com',
+        category: catId,
+      });
+      expect(enText).toContain(en.options.blocking.categories[catId].name);
+      expect(viText).toContain(vi.options.blocking.categories[catId].name);
+      expect(viText).not.toContain(`"${catId}"`);
+    }
+
+    expect(
+      formatSignalEvidence(
+        makeDummySignal({ i18nKey: 'signal.policy.categoryBlocked', evidence: 'gambling' }),
+        'vi',
+      ),
+    ).toBeNull();
+    expect(
+      formatSignalEvidence(
+        makeDummySignal({ i18nKey: 'signal.policy.categoryBlocked', evidence: 'k8bet.vip' }),
+        'vi',
+      ),
+    ).toBe('k8bet.vip');
+    expect(
+      formatSignalEvidence(
+        makeDummySignal({
+          i18nKey: 'signal.content.scam',
+          evidence: '3 scam cue(s)',
+        }),
+        'vi',
+      ),
+    ).toBeNull();
+    expect(
+      formatSignalEvidence(
+        makeDummySignal({
+          i18nKey: 'signal.dom.faviconBrandMismatch',
+          evidence: 'Favicon from vietcombank.com.vn on fake.xyz',
+          i18nParams: { brand: 'Vietcombank', domain: 'fake.xyz' },
+        }),
+        'vi',
+      ),
+    ).toBe('Vietcombank · fake.xyz');
+  });
+
   it('uses properly accented Vietnamese in the warning banner and has zero unaccented typos in UI sources', () => {
     const viDict = getDictionary('vi');
     expect(viDict.banner.dangerTitle).toBe('GuardNet: Nguy cơ cao');
@@ -114,5 +188,49 @@ describe('i18n Synchronization & Vietnamese Diacritics Integrity', () => {
         `Found unaccented Vietnamese text in ${rel}`,
       ).toBe(false);
     }
+  });
+
+  it('keeps standalone landing EN and VI copy structurally identical when landing workspace is present', async () => {
+    const root = path.resolve(__dirname, '../..');
+    const landingI18nPath = path.join(root, 'landing', 'src', 'i18n.ts');
+    if (!fs.existsSync(landingI18nPath)) {
+      return;
+    }
+
+    const landingModule = (await import(
+      /* @vite-ignore */ pathToFileURL(landingI18nPath).href
+    )) as {
+      COPY: { vi: unknown; en: unknown };
+    };
+
+    const viLeaves = collectLeafEntries(landingModule.COPY.vi);
+    const enLeaves = collectLeafEntries(landingModule.COPY.en);
+
+    expect(enLeaves.map((x) => x.path)).toEqual(viLeaves.map((x) => x.path));
+
+    const enMap = new Map(enLeaves.map((x) => [x.path, x.value]));
+    for (const item of viLeaves) {
+      const enVal = enMap.get(item.path);
+      expect(enVal, `Missing EN landing key: ${item.path}`).toBeDefined();
+      if (Array.isArray(item.value)) {
+        expect(Array.isArray(enVal), `Expected array at landing ${item.path}`).toBe(true);
+        expect((enVal as readonly string[]).length).toBe(item.value.length);
+        for (const step of enVal as readonly string[]) {
+          expect(step.trim().length).toBeGreaterThan(0);
+        }
+      } else if (typeof item.value === 'string') {
+        expect(typeof enVal).toBe('string');
+        expect((item.value as string).trim().length).toBeGreaterThan(0);
+        expect((enVal as string).trim().length).toBeGreaterThan(0);
+        expect(extractPlaceholders(enVal as string)).toEqual(
+          extractPlaceholders(item.value as string),
+        );
+      } else {
+        expect(typeof enVal).toBe(typeof item.value);
+      }
+    }
+
+    const landingText = fs.readFileSync(landingI18nPath, 'utf8');
+    expect(UNACCENTED_VIETNAMESE_TYPOS_RE.test(landingText)).toBe(false);
   });
 });

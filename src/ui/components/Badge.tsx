@@ -2,6 +2,13 @@ import type { VerdictLevel } from '../../core/engine/types';
 
 type Tone = 'safe' | 'caution' | 'danger' | 'neutral';
 
+const TONE_CLASSES: Record<Tone, string> = {
+  safe: 'bg-[var(--gn-brand-soft)] border-[var(--gn-brand)]/25 text-[var(--gn-text)]',
+  caution: 'bg-[var(--gn-caution-soft)] border-[var(--gn-caution)]/25 text-[var(--gn-text)]',
+  danger: 'bg-[var(--gn-danger-soft)] border-[var(--gn-danger)]/25 text-[var(--gn-text)]',
+  neutral: 'bg-[var(--gn-surface-subtle)] border-[var(--gn-border)] text-[var(--gn-text)]',
+};
+
 const DOT_CLASSES: Record<Tone, string> = {
   safe: 'bg-[var(--gn-brand)]',
   caution: 'bg-[var(--gn-caution)]',
@@ -27,7 +34,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[12px] font-medium rounded-full border border-[var(--gn-border)] bg-[var(--gn-surface-subtle)] text-[var(--gn-text)] ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[12px] font-semibold rounded-full border ${TONE_CLASSES[tone]} ${className}`}
     >
       <span
         aria-hidden="true"

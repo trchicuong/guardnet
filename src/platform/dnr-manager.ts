@@ -38,10 +38,12 @@ export async function reconcileDnrRules(
   const wantMalware = protection.scriptBlocking && protection.blockMalwareMiners;
   const wantTrackers = protection.scriptBlocking && protection.blockTrackers;
   const wantAds = protection.scriptBlocking && protection.blockAds;
+  const wantExfil = protection.phishingDetection;
 
   (wantMalware ? enableRulesetIds : disableRulesetIds).push('malware_miners');
   (wantTrackers ? enableRulesetIds : disableRulesetIds).push('trackers');
   (wantAds ? enableRulesetIds : disableRulesetIds).push('ads');
+  (wantExfil ? enableRulesetIds : disableRulesetIds).push('exfil_sinks');
 
   await chrome.declarativeNetRequest.updateEnabledRulesets({
     enableRulesetIds,

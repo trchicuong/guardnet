@@ -1,26 +1,8 @@
+import detectorLists from '../../../data/rulesets/detector-lists.json';
 import type { ThreatSignal } from '../engine/types';
 import { extractEtldPlusOne, isDomainInList } from './policy-gate';
 
-export const URL_SHORTENER_DOMAINS = [
-  'bit.ly',
-  'tinyurl.com',
-  't.co',
-  'cutt.ly',
-  'rb.gy',
-  'shorturl.at',
-  'rebrand.ly',
-  'is.gd',
-  'ow.ly',
-  'lnkd.in',
-  's.id',
-  'bom.so',
-  'by.com.vn',
-  'rutgon.com.vn',
-  'linktr.ee',
-  'tiny.cc',
-  'v.gd',
-  'short.io',
-];
+export const URL_SHORTENER_DOMAINS: readonly string[] = detectorLists.urlShortenerDomains;
 
 const CHAIN_TTL_MS = 15_000;
 

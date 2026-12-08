@@ -1,3 +1,4 @@
+import detectorLists from '../../../data/rulesets/detector-lists.json';
 import type { ThreatSignal } from '../engine/types';
 
 export type RuntimeThreatKind = 'telegram_exfil' | 'webhook_exfil' | 'clickfix_clipboard';
@@ -13,15 +14,7 @@ export const EXFIL_SINK_PATTERNS = {
   googleAppsScript: /^https?:\/\/script\.google\.com\/macros\/s\//i,
 } as const;
 
-const WEBHOOK_DROPBOX_DOMAINS = [
-  'webhook.site',
-  'pipedream.net',
-  'requestbin.com',
-  'hookbin.com',
-  'formsubmit.co',
-  'getform.io',
-  'sheetdb.io',
-];
+const WEBHOOK_DROPBOX_DOMAINS: readonly string[] = detectorLists.webhookDropboxDomains;
 
 const SOURCE_EXFIL_SCAN_PATTERNS: Array<{
   kind: 'telegram_exfil' | 'webhook_exfil';

@@ -19,7 +19,7 @@ function collectFiles(dir: string): string[] {
 }
 
 describe('UI & Codebase Quality Gate', () => {
-  it('contains zero emojis and enforces a single unified Apple font across src/', () => {
+  it('contains zero emojis and enforces GuardNet unified typography across src/', () => {
     const srcDir = path.resolve(__dirname, '../../src');
     const files = collectFiles(srcDir);
     expect(files.length).toBeGreaterThan(10);

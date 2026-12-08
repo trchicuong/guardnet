@@ -1,11 +1,10 @@
-import { Activity, Layers, Lock, type LucideIcon, Settings, Shield } from 'lucide-react';
+import { Activity, Layers, Lock, type LucideIcon, Settings, Shield, Unlock } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { sendMessage } from '../../platform/messaging';
 import type { ProtectedActionKey, StoredConfig } from '../../platform/schemas';
-import { Badge } from '../../ui/components/Badge';
 import { PinPromptModal } from '../../ui/components/PinPromptModal';
 import { AppShellProvider } from '../../ui/components/ThemeProvider';
-import { useI18n } from '../../ui/i18n';
+import { getInitialLoadingText, useI18n } from '../../ui/i18n';
 import { ActivityLogSection } from './sections/ActivityLogSection';
 import { BlockingSection } from './sections/BlockingSection';
 import { ProtectionSection } from './sections/ProtectionSection';
@@ -45,6 +44,10 @@ function OptionsShell({
   const [pendingAction, setPendingAction] = useState<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
+    document.title = `${t.brandName} — ${t.options.consoleTitle}`;
+  }, [t.brandName, t.options.consoleTitle]);
+
+  useEffect(() => {
     const onHashChange = () => {
       setActiveSection(getInitialSectionFromHash());
     };
@@ -52,48 +55,78 @@ function OptionsShell({
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const runProtected = async (actionKey: ProtectedActionKey | null, fn: () => Promise<void>) => {
+  const runProtected = async (_actionKey: ProtectedActionKey | null, fn: () => Promise<void>) => {
     try {
       await fn();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('PIN_REQUIRED') && actionKey) {
+      if (msg.includes('PIN_REQUIRED')) {
         setPendingAction(() => fn);
         setPinModalOpen(true);
+      } else {
+        throw err;
       }
     }
   };
 
+  const handleLockBadgeClick = () => {
+    if (pinUnlocked) {
+      void (async () => {
+        await sendMessage('lockPinNow', undefined);
+        await onRefreshStatus();
+      })();
+    } else {
+      setPendingAction(null);
+      setPinModalOpen(true);
+    }
+  };
+
+  const activeProfile = config.settings.profile ?? 'balanced';
+
   return (
     <div className="h-screen w-screen overflow-hidden bg-[var(--gn-canvas)] text-[var(--gn-text)] flex flex-col md:flex-row">
-      {/* Apple System Settings Sidebar */}
-      <aside className="w-full md:w-[260px] shrink-0 bg-[var(--gn-sidebar)] border-b md:border-b-0 md:border-r border-[var(--gn-border)] flex flex-col">
-        <div className="px-5 pt-6 pb-4 flex items-center justify-between">
+      {/* Brand-Synced Deep Petrol-Teal Sidebar */}
+      <aside className="w-full md:w-[256px] shrink-0 bg-[#091d22] text-slate-100 border-b md:border-b-0 md:border-r border-white/10 flex flex-col">
+        <div className="px-5 pt-6 pb-4 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-3">
             <img
               src="/icons/icon48.png"
               alt="GuardNet"
-              width={28}
-              height={28}
+              width={30}
+              height={30}
               className="rounded-lg"
             />
             <div>
-              <div className="text-[15px] font-semibold tracking-[-0.01em] leading-tight">
+              <div className="text-[16px] font-bold tracking-[-0.01em] text-white leading-tight">
                 {t.brandName}
               </div>
-              <div className="text-[12px] text-[var(--gn-text-secondary)]">
+              <div className="text-[11.5px] font-medium text-emerald-300/90">
                 {t.options.consoleTitle}
               </div>
             </div>
           </div>
           {config.pinAuth.enabled ? (
-            <Badge tone={pinUnlocked ? 'safe' : 'neutral'}>
-              <Lock size={11} strokeWidth={1.75} />
-            </Badge>
+            <button
+              type="button"
+              onClick={handleLockBadgeClick}
+              title={pinUnlocked ? t.popup.lockSession : t.popup.unlockSession}
+              aria-label={pinUnlocked ? t.popup.lockSession : t.popup.unlockSession}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                pinUnlocked
+                  ? 'bg-emerald-500/20 border-emerald-400/35 text-emerald-300 hover:bg-emerald-500/30'
+                  : 'bg-white/[0.08] border-white/15 text-slate-300 hover:bg-white/[0.14]'
+              }`}
+            >
+              {pinUnlocked ? (
+                <Unlock size={13} strokeWidth={1.85} />
+              ) : (
+                <Lock size={13} strokeWidth={1.85} />
+              )}
+            </button>
           ) : null}
         </div>
 
-        <nav className="px-3 py-2 space-y-1 flex-1">
+        <nav className="px-3 py-3 space-y-1 flex-1">
           {NAV_ITEMS.map(({ id, icon: Icon }) => {
             const active = activeSection === id;
             return (
@@ -104,17 +137,15 @@ function OptionsShell({
                   setActiveSection(id);
                   window.location.hash = id;
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[14px] font-medium cursor-pointer transition-colors ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[var(--gn-surface)] text-[var(--gn-text)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-[var(--gn-border)]'
-                    : 'text-[var(--gn-text-secondary)] hover:bg-[var(--gn-surface-subtle)] hover:text-[var(--gn-text)] border border-transparent'
+                    ? 'bg-[#123640] text-white border border-white/15 shadow-xs'
+                    : 'text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent'
                 }`}
               >
                 <span
                   className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                    active
-                      ? 'bg-[var(--gn-brand)] text-white'
-                      : 'bg-[var(--gn-surface-subtle)] text-[var(--gn-text-secondary)]'
+                    active ? 'bg-[var(--gn-brand)] text-white' : 'bg-white/[0.08] text-slate-300'
                   }`}
                 >
                   <Icon size={15} strokeWidth={1.85} />
@@ -125,15 +156,23 @@ function OptionsShell({
           })}
         </nav>
 
-        <div className="px-5 py-4 border-t border-[var(--gn-border)] flex items-center justify-between text-[12px] font-mono-num text-[var(--gn-text-muted)]">
-          <span>GuardNet</span>
-          <span>v{config.updateState.currentVersion}</span>
+        <div className="px-5 py-4 border-t border-white/10 space-y-2">
+          <div className="flex items-center justify-between text-[11.5px]">
+            <span className="text-slate-400">{t.popup.profileLabel}</span>
+            <span className="font-semibold text-emerald-300">
+              {t.popup.profiles[activeProfile]}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-[12px] font-mono-num text-slate-400">
+            <span>GuardNet</span>
+            <span>v{config.updateState.currentVersion}</span>
+          </div>
         </div>
       </aside>
 
       {/* Main Content Pane */}
-      <main className="flex-1 h-full overflow-y-auto px-6 py-8 md:px-12 md:py-10">
-        <div className="max-w-[780px] mx-auto pb-16">
+      <main className="flex-1 h-full overflow-y-auto gn-scroll-pane px-6 py-8 md:px-10 md:py-10">
+        <div className="max-w-[880px] mx-auto pb-16">
           {activeSection === 'protection' ? (
             <ProtectionSection
               config={config}
@@ -185,22 +224,53 @@ function OptionsShell({
 
 export function App() {
   const [config, setConfig] = useState<StoredConfig | null>(null);
-  const [pinUnlocked, setPinUnlocked] = useState(false);
+  const [pinUnlockedUntil, setPinUnlockedUntil] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     const status = await sendMessage('getTabStatus', {});
     setConfig(status.config);
-    setPinUnlocked(status.pinUnlocked);
+    setPinUnlockedUntil(status.pinUnlockedUntil);
   }, []);
 
   useEffect(() => {
     void load();
+
+    if (!chrome.storage?.onChanged) return;
+    const onStorageChanged = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      areaName: string,
+    ) => {
+      if (areaName === 'local' && changes.guardnet_config_v2?.newValue) {
+        setConfig(changes.guardnet_config_v2.newValue as StoredConfig);
+      }
+      if (areaName === 'session' && changes.guardnet_pin_unlocked_until) {
+        const until = changes.guardnet_pin_unlocked_until.newValue;
+        setPinUnlockedUntil(typeof until === 'number' && until > Date.now() ? until : null);
+      }
+    };
+    chrome.storage.onChanged.addListener(onStorageChanged);
+    return () => chrome.storage.onChanged.removeListener(onStorageChanged);
   }, [load]);
+
+  useEffect(() => {
+    if (!pinUnlockedUntil) return;
+    const remainingMs = pinUnlockedUntil - Date.now();
+    if (remainingMs <= 0) {
+      setPinUnlockedUntil(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setPinUnlockedUntil(null);
+    }, remainingMs + 50);
+    return () => clearTimeout(timer);
+  }, [pinUnlockedUntil]);
+
+  const pinUnlocked = pinUnlockedUntil !== null && pinUnlockedUntil > Date.now();
 
   if (!config) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-[var(--gn-canvas)] text-[14px] text-[var(--gn-text-muted)]">
-        Loading...
+        {getInitialLoadingText()}
       </div>
     );
   }

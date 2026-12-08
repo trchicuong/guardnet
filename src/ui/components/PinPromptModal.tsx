@@ -29,8 +29,21 @@ export function PinPromptModal({
       setRecoveryCode('');
       setError(null);
       setLockSeconds(0);
+      return;
     }
-  }, [open]);
+    void (async () => {
+      try {
+        const status = await sendMessage('getPinLockoutStatus', undefined);
+        if (status.locked) {
+          const secs = Math.max(1, Math.ceil(status.remainingMs / 1000));
+          setLockSeconds(secs);
+          setError(t.pinModal.lockedOut.replace('{seconds}', String(secs)));
+        }
+      } catch {
+        // Ignore status check error
+      }
+    })();
+  }, [open, t.pinModal.lockedOut]);
 
   useEffect(() => {
     if (lockSeconds <= 0) return;
@@ -69,7 +82,7 @@ export function PinPromptModal({
 
   const handleRecoverySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || lockSeconds > 0) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -79,7 +92,13 @@ export function PinPromptModal({
         await onUnlocked();
         return;
       }
-      setError(t.pinModal.invalidRecovery);
+      if (res.locked && res.remainingMs) {
+        const secs = Math.max(1, Math.ceil(res.remainingMs / 1000));
+        setLockSeconds(secs);
+        setError(t.pinModal.lockedOut.replace('{seconds}', String(secs)));
+      } else {
+        setError(t.pinModal.invalidRecovery);
+      }
     } catch {
       setError(t.common.unknownError);
     } finally {
@@ -107,14 +126,16 @@ export function PinPromptModal({
               inputMode="numeric"
               maxLength={6}
               value={pin}
+              aria-label={t.pinModal.pinPlaceholder}
+              aria-invalid={Boolean(error)}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
               placeholder={t.pinModal.pinPlaceholder}
-              className="w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] pl-10 pr-3.5 py-2.5 text-[14px] font-mono-num tracking-widest text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] pl-10 pr-3.5 text-[14px] font-mono-num tracking-widest text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
             />
           </div>
 
           {error ? (
-            <div className="text-[13px] text-[var(--gn-danger)]">
+            <div role="alert" className="text-[13px] text-[var(--gn-danger)]">
               {lockSeconds > 0
                 ? t.pinModal.lockedOut.replace('{seconds}', String(lockSeconds))
                 : error}
@@ -158,13 +179,21 @@ export function PinPromptModal({
             <input
               type="text"
               value={recoveryCode}
+              aria-label={t.pinModal.recoveryPlaceholder}
+              aria-invalid={Boolean(error)}
               onChange={(e) => setRecoveryCode(e.target.value.toUpperCase())}
               placeholder={t.pinModal.recoveryPlaceholder}
-              className="w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] pl-10 pr-3.5 py-2.5 text-[14px] font-mono-num text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
+              className="w-full h-10 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-canvas)] pl-10 pr-3.5 text-[14px] font-mono-num text-[var(--gn-text)] focus:border-[var(--gn-brand)] focus:outline-none"
             />
           </div>
 
-          {error ? <div className="text-[13px] text-[var(--gn-danger)]">{error}</div> : null}
+          {error ? (
+            <div role="alert" className="text-[13px] text-[var(--gn-danger)]">
+              {lockSeconds > 0
+                ? t.pinModal.lockedOut.replace('{seconds}', String(lockSeconds))
+                : error}
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between pt-1">
             <button
@@ -185,7 +214,7 @@ export function PinPromptModal({
                 type="submit"
                 variant="danger"
                 size="sm"
-                disabled={submitting || !recoveryCode}
+                disabled={submitting || lockSeconds > 0 || !recoveryCode.trim()}
               >
                 {t.pinModal.recoverySubmit}
               </Button>

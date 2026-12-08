@@ -7,6 +7,7 @@ import {
   ExportBundleSchema,
   GitHubReleaseSchema,
   isAllowedRemoteUrl,
+  StoredConfigSchema,
   ThreatFeedManifestSchema,
   UpdateManifestSchema,
 } from '../../src/platform/schemas';
@@ -133,18 +134,19 @@ describe('Platform Schemas, Export Safety & GitHub Releases Pinning', () => {
     );
   });
 
-  it('requires both version and sha256 match to treat cached threat feed as up to date', () => {
-    const manifest = { version: '2026.12.05', sha256: 'a'.repeat(64) };
+  it('migrates v2.2.0 StoredConfig without settings.profile cleanly to balanced default', () => {
+    const legacy = createDefaultConfig('2.2.0');
+    const withoutProfile = structuredClone(legacy) as unknown as Record<string, unknown>;
+    delete (withoutProfile.settings as Record<string, unknown>).profile;
+    delete (withoutProfile.settings as Record<string, unknown>).applyFamilyCategories;
+    delete (withoutProfile.feedState as Record<string, unknown>).sources;
 
-    expect(isThreatFeedUpToDate(null, manifest)).toBe(false);
-    expect(isThreatFeedUpToDate({ version: '2026.12.05', sha256: 'A'.repeat(64) }, manifest)).toBe(
-      true,
-    );
-    expect(isThreatFeedUpToDate({ version: '2026.12.05', sha256: 'b'.repeat(64) }, manifest)).toBe(
-      false,
-    );
-    expect(isThreatFeedUpToDate({ version: '2026.12.04', sha256: 'a'.repeat(64) }, manifest)).toBe(
-      false,
-    );
+    const parsed = v.safeParse(StoredConfigSchema, withoutProfile);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.output.settings.profile).toBe('balanced');
+      expect(parsed.output.settings.applyFamilyCategories).toBe(true);
+      expect(parsed.output.feedState.sources).toEqual([]);
+    }
   });
 });

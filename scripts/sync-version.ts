@@ -64,10 +64,34 @@ function writeJson(filePath: string, data: unknown): void {
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 
+function syncJsonVersionFiles(filePath: string, targetVersion: string, label: string): boolean {
+  if (!fs.existsSync(filePath)) return false;
+  const parsed = readJson<PackageLockJson>(filePath);
+  let changed = false;
+  if (parsed.version !== targetVersion) {
+    parsed.version = targetVersion;
+    changed = true;
+  }
+  const rootPkg = parsed.packages?.[''];
+  if (rootPkg && rootPkg.version !== targetVersion) {
+    rootPkg.version = targetVersion;
+    changed = true;
+  }
+  if (changed) {
+    writeJson(filePath, parsed);
+    console.log(`[GuardNet Version] Updated ${label} -> ${targetVersion}`);
+  }
+  return changed;
+}
+
 function runCheck(rootDir: string): number {
   const pkgPath = path.join(rootDir, 'package.json');
   const lockPath = path.join(rootDir, 'package-lock.json');
   const versionFilePath = path.join(rootDir, 'src', 'platform', 'version.ts');
+  const landingPkgPath = path.join(rootDir, 'landing', 'package.json');
+  const landingLockPath = path.join(rootDir, 'landing', 'package-lock.json');
+  const landingConfigPath = path.join(rootDir, 'landing', 'src', 'config.ts');
+  const modelPath = path.join(rootDir, 'data', 'models', 'phishing-gbdt-v1.json');
 
   const pkg = readJson<PackageJson>(pkgPath);
   const mismatches: string[] = [];
@@ -76,17 +100,22 @@ function runCheck(rootDir: string): number {
     mismatches.push(`package.json version "${pkg.version}" is not valid X.Y.Z`);
   }
 
-  if (fs.existsSync(lockPath)) {
-    const lock = readJson<PackageLockJson>(lockPath);
+  for (const [label, jsonPath] of [
+    ['package-lock.json', lockPath],
+    ['landing/package.json', landingPkgPath],
+    ['landing/package-lock.json', landingLockPath],
+  ] as const) {
+    if (!fs.existsSync(jsonPath)) continue;
+    const lock = readJson<PackageLockJson>(jsonPath);
     if (lock.version !== pkg.version) {
       mismatches.push(
-        `package-lock.json root version (${lock.version ?? 'missing'}) !== package.json (${pkg.version})`,
+        `${label} version (${lock.version ?? 'missing'}) !== package.json (${pkg.version})`,
       );
     }
     const rootPkg = lock.packages?.[''];
     if (rootPkg && rootPkg.version !== pkg.version) {
       mismatches.push(
-        `package-lock.json packages[""].version (${rootPkg.version ?? 'missing'}) !== package.json (${pkg.version})`,
+        `${label} packages[""].version (${rootPkg.version ?? 'missing'}) !== package.json (${pkg.version})`,
       );
     }
   }
@@ -98,6 +127,25 @@ function runCheck(rootDir: string): number {
     if (appVersion !== pkg.version) {
       mismatches.push(
         `src/platform/version.ts APP_VERSION (${appVersion ?? 'missing'}) !== package.json (${pkg.version})`,
+      );
+    }
+  }
+
+  if (fs.existsSync(landingConfigPath)) {
+    const landingCfg = fs.readFileSync(landingConfigPath, 'utf8');
+    const match = /FALLBACK_VERSION\s*=\s*['"]v?(\d+\.\d+\.\d+)['"]/.exec(landingCfg);
+    if (!match || match[1] !== pkg.version) {
+      mismatches.push(
+        `landing/src/config.ts FALLBACK_VERSION (${match?.[1] ?? 'missing'}) !== package.json (${pkg.version})`,
+      );
+    }
+  }
+
+  if (fs.existsSync(modelPath)) {
+    const model = readJson<{ version?: string }>(modelPath);
+    if (model.version !== pkg.version) {
+      mismatches.push(
+        `data/models/phishing-gbdt-v1.json version (${model.version ?? 'missing'}) !== package.json (${pkg.version})`,
       );
     }
   }
@@ -119,6 +167,10 @@ function runSync(rootDir: string, targetArg?: string): number {
   const pkgPath = path.join(rootDir, 'package.json');
   const lockPath = path.join(rootDir, 'package-lock.json');
   const versionFilePath = path.join(rootDir, 'src', 'platform', 'version.ts');
+  const landingPkgPath = path.join(rootDir, 'landing', 'package.json');
+  const landingLockPath = path.join(rootDir, 'landing', 'package-lock.json');
+  const landingConfigPath = path.join(rootDir, 'landing', 'src', 'config.ts');
+  const modelPath = path.join(rootDir, 'data', 'models', 'phishing-gbdt-v1.json');
 
   const pkg = readJson<PackageJson>(pkgPath);
   const targetVersion = resolveTargetVersion(pkg.version, targetArg);
@@ -128,20 +180,26 @@ function runSync(rootDir: string, targetArg?: string): number {
     writeJson(pkgPath, pkg);
   }
 
-  if (fs.existsSync(lockPath)) {
-    const lock = readJson<PackageLockJson>(lockPath);
-    let lockChanged = false;
-    if (lock.version !== targetVersion) {
-      lock.version = targetVersion;
-      lockChanged = true;
+  syncJsonVersionFiles(lockPath, targetVersion, 'package-lock.json');
+  syncJsonVersionFiles(landingPkgPath, targetVersion, 'landing/package.json');
+  syncJsonVersionFiles(landingLockPath, targetVersion, 'landing/package-lock.json');
+
+  if (fs.existsSync(landingConfigPath)) {
+    const cfgRaw = fs.readFileSync(landingConfigPath, 'utf8');
+    const updatedCfg = cfgRaw.replace(
+      /(FALLBACK_VERSION\s*=\s*['"])v?\d+\.\d+\.\d+(['"])/,
+      `$1v${targetVersion}$2`,
+    );
+    if (updatedCfg !== cfgRaw) {
+      fs.writeFileSync(landingConfigPath, updatedCfg, 'utf8');
     }
-    const rootPkg = lock.packages?.[''];
-    if (rootPkg && rootPkg.version !== targetVersion) {
-      rootPkg.version = targetVersion;
-      lockChanged = true;
-    }
-    if (lockChanged) {
-      writeJson(lockPath, lock);
+  }
+
+  if (fs.existsSync(modelPath)) {
+    const model = readJson<Record<string, unknown>>(modelPath);
+    if (model.version !== targetVersion) {
+      model.version = targetVersion;
+      fs.writeFileSync(modelPath, `${JSON.stringify(model)}\n`, 'utf8');
     }
   }
 

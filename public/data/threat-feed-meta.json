@@ -1,13 +1,26 @@
 {
-  "version": "2026.12.06",
-  "generatedAt": "2026-12-06T05:25:56.687Z",
-  "entryCount": 29,
-  "bitSize": 191702,
+  "version": "2026.12.08",
+  "generatedAt": "2026-12-08T10:24:50.570Z",
+  "entryCount": 865618,
+  "bitSize": 16593999,
   "hashCount": 13,
   "bloomUrl": "https://github.com/trchicuong/guardnet/releases/download/threat-feed-latest/bloom-v1.bin",
-  "sha256": "6f588d872326d77f677143a40bc6b32e8fd80a821f52d0826a9338b527c1e311",
+  "sha256": "06acd044de697fc76a1deb3cbd0840bf27467e4c44316e81e7233a5600420c75",
   "sources": [
     "supply-chain",
-    "baseline-phishing"
-  ]
+    "baseline-phishing",
+    "openphish",
+    "chongluadao-vn",
+    "urlhaus",
+    "hagezi-tif-mini",
+    "vn-badsite-filter",
+    "phishing-database",
+    "phishing-filter",
+    "phishdestroy",
+    "phishing-army"
+  ],
+  "regionCounts": {
+    "vn": 34424,
+    "global": 831194
+  }
 }

@@ -1,4 +1,5 @@
-import type { ThreatSignal, VerdictLevel } from './types';
+import scoringPolicy from '../../../data/rulesets/scoring-policy.json';
+import type { ProtectionProfileId, ThreatSignal, VerdictLevel } from './types';
 
 const EDUCATIONAL_OR_GOV_PATTERNS = [
   /\.edu$/,
@@ -17,6 +18,7 @@ export interface ScoringOptions {
   autoBlockCritical: boolean;
   bloomHit: boolean;
   isPopularDomain?: boolean;
+  profile?: ProtectionProfileId;
 }
 
 const STRONG_EXACT_SIGNAL_IDS = new Set([
@@ -28,14 +30,13 @@ const STRONG_EXACT_SIGNAL_IDS = new Set([
   'url.suspicious_redirect_chain',
   'dom.cross_origin_form',
   'dom.hidden_credential_form',
-  'dom.fullscreen_credential_overlay',
   'dom.dead_link_credential_clone',
   'dom.exfil_sink_script',
   'dom.clickfix_lure',
   'content.credential_solicitation',
 ]);
 
-export function isStrongSignal(s: ThreatSignal): boolean {
+export function isStrongSignal(s: ThreatSignal, hasSupportingNonMlSignal = true): boolean {
   if (s.layer === 'bloom' || s.layer === 'policy' || s.layer === 'runtime') return true;
   if (s.severity === 'critical') return true;
   if (STRONG_EXACT_SIGNAL_IDS.has(s.id)) return true;
@@ -45,8 +46,12 @@ export function isStrongSignal(s: ThreatSignal): boolean {
   }
   if (s.id === 'url.insecure_http' && s.weight >= 25) return true;
   if (s.id === 'content.scam_language' && s.weight >= 24) return true;
-  if (s.id === 'ml.gbdt_phishing' && s.severity === 'high') return true;
+  if (s.id === 'ml.gbdt_phishing' && s.severity === 'high' && hasSupportingNonMlSignal) return true;
   return false;
+}
+
+export function getProfilePolicy(profile: ProtectionProfileId = 'balanced') {
+  return scoringPolicy.profiles[profile] ?? scoringPolicy.profiles.balanced;
 }
 
 export function aggregateRisk(
@@ -60,16 +65,20 @@ export function aggregateRisk(
   verdict: VerdictLevel;
   signals: ThreatSignal[];
 } {
+  const policy = getProfilePolicy(options.profile ?? 'balanced');
   const signals: ThreatSignal[] = [...rawSignals];
 
-  if (mlProbability !== null && mlProbability >= 0.68) {
-    const mlWeight = Math.min(30, Math.round((mlProbability - 0.55) * 65));
+  if (mlProbability !== null && mlProbability >= policy.mlThreshold) {
+    const mlWeight = Math.min(
+      policy.mlMaxWeight,
+      Math.round((mlProbability - (policy.mlThreshold - 0.13)) * 65),
+    );
     if (mlWeight > 0) {
       signals.push({
         id: 'ml.gbdt_phishing',
         layer: 'ml',
         category: 'phishing',
-        severity: mlProbability >= 0.85 ? 'high' : 'medium',
+        severity: mlProbability >= policy.mlHighThreshold ? 'high' : 'medium',
         weight: mlWeight,
         evidence: `${(mlProbability * 100).toFixed(0)}%`,
         i18nKey: 'signal.ml.phishingProbability',
@@ -96,20 +105,22 @@ export function aggregateRisk(
     let w = s.weight;
     if (s.layer !== 'runtime') {
       if (dampenContent && s.layer === 'content') {
-        w = Math.round(w * 0.5);
+        w = Math.round(w * policy.eduContentDampen);
       }
       if (dampenPopular && s.severity !== 'critical') {
-        w = Math.round(w * 0.45);
+        w = Math.round(w * policy.popularDampen);
       }
     }
     totalWeight += w;
   }
 
-  // Corroboration gating: weak contextual heuristics alone (TLD, hyphens, 1 hidden iframe, mild urgency)
-  // must not push a benign page into Caution (35+) without at least one strong intent/impersonation signal.
-  const hasStrong = signals.some(isStrongSignal);
+  const hasSupportingNonMlSignal = signals.some(
+    (s) =>
+      s.layer !== 'ml' && (s.weight >= 14 || s.severity === 'high' || s.severity === 'critical'),
+  );
+  const hasStrong = signals.some((s) => isStrongSignal(s, hasSupportingNonMlSignal));
   if (!hasStrong) {
-    totalWeight = Math.min(totalWeight, 30);
+    totalWeight = Math.min(totalWeight, policy.corroborationCap);
   }
 
   const riskScore = Math.max(0, Math.min(100, totalWeight));
@@ -118,9 +129,9 @@ export function aggregateRisk(
   let verdict: VerdictLevel;
   if (options.bloomHit && options.autoBlockCritical) {
     verdict = 'blocked';
-  } else if (riskScore >= 70) {
+  } else if (riskScore >= policy.dangerThreshold) {
     verdict = 'danger';
-  } else if (riskScore >= 35) {
+  } else if (riskScore >= policy.cautionThreshold) {
     verdict = 'caution';
   } else {
     verdict = 'safe';

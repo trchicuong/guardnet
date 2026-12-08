@@ -46,6 +46,22 @@ test.describe('GuardNet MV3 Extension E2E', () => {
           </body></html>`);
         return;
       }
+      if (req.url === '/csp-fetch-test') {
+        res.writeHead(200, {
+          'Content-Type': 'text/html',
+          'Content-Security-Policy':
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self';",
+        });
+        res.end(`<!doctype html>
+          <html><head><title>Strict CSP Page</title></head>
+          <body>
+            <h1>Strict CSP Test</h1>
+            <script>
+              fetch('https://ad.doubleclick.net/ccm/s/collect').catch(() => {});
+            </script>
+          </body></html>`);
+        return;
+      }
       if (req.url === '/gambling-page') {
         res.writeHead(200, { 'Content-Type': 'text/html' });
         res.end(`<!doctype html>
@@ -67,7 +83,7 @@ test.describe('GuardNet MV3 Extension E2E', () => {
       }
       res.writeHead(200, { 'Content-Type': 'text/html' });
       res.end(
-        '<!doctype html><html><head><title>Safe Local Page</title></head><body><h1>Hello</h1></body></html>',
+        '<!doctype html><html><head><title>Safe Local Page</title></head><body><h1>Hello</h1><a href="/gambling-page">Go Gambling</a></body></html>',
       );
     });
 
@@ -84,7 +100,7 @@ test.describe('GuardNet MV3 Extension E2E', () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   });
 
-  test('verifies Popup, 4-section Options, PIN lock, DNR polyfill.io block, Category content blocking, and 15m bypass', async () => {
+  test('verifies Popup, 4-section Options, Family Filter Persistence, PIN anti-bypass & Change PIN, DNR, Safe Back Navigation, and 15m bypass', async () => {
     const { context, extensionId, userDataDir } = await launchExtensionContext();
     try {
       // 1. Open Popup and verify friendly UI + zero console errors
@@ -99,11 +115,46 @@ test.describe('GuardNet MV3 Extension E2E', () => {
       await expect(popupPage.getByText(/Content Filters/i)).toBeVisible();
       await popupPage.close();
 
-      // 2. Open Options -> Blocking & Filters -> enable Gambling category, add site & keyword
+      // 2. Open Options -> switch to Family mode, verify 4 filters auto-enabled -> toggle OFF -> reload -> stays OFF
       const optionsPage = await context.newPage();
       await optionsPage.goto(`chrome-extension://${extensionId}/options.html`);
-      await expect(optionsPage.getByText('Web & Phishing Protection')).toBeVisible();
+      await expect(optionsPage.getByText('Fake Sites & Online Scams')).toBeVisible();
+      await expect(optionsPage.getByText('Protection Mode')).toBeVisible();
 
+      const familyCatsSwitch = optionsPage.getByRole('switch', {
+        name: 'Protect children from sensitive content',
+      });
+      await expect(familyCatsSwitch).toHaveAttribute('aria-checked', 'true');
+
+      await optionsPage.getByRole('button', { name: /Family & Kids/i }).click();
+      await expect(optionsPage.getByRole('button', { name: /Family & Kids/i })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(optionsPage.getByText('4/4 filters on')).toBeVisible();
+
+      // Untick 4-category family filter switch and confirm persistence across full reload
+      await familyCatsSwitch.click();
+      await expect(familyCatsSwitch).toHaveAttribute('aria-checked', 'false');
+      await expect(optionsPage.getByText('0/4 filters on')).toBeVisible();
+
+      await optionsPage.reload();
+      const familyCatsAfterReload = optionsPage.getByRole('switch', {
+        name: 'Protect children from sensitive content',
+      });
+      await expect(familyCatsAfterReload).toHaveAttribute('aria-checked', 'false');
+      await expect(optionsPage.getByText('0/4 filters on')).toBeVisible();
+
+      // Switch to High Security and back to Balanced
+      await optionsPage.getByRole('button', { name: /High Security/i }).click();
+      await expect(optionsPage.getByRole('button', { name: /High Security/i })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await optionsPage.getByRole('button', { name: /Balanced/i }).click();
+      await familyCatsAfterReload.click();
+
+      // Blocking & Filters -> enable Gambling category, add site & keyword
       await optionsPage.getByRole('button', { name: 'Blocking & Filters' }).click();
       await expect(optionsPage.getByText('Gambling & Betting')).toBeVisible();
       await optionsPage.getByRole('switch', { name: 'Gambling & Betting' }).click();
@@ -118,38 +169,69 @@ test.describe('GuardNet MV3 Extension E2E', () => {
       await optionsPage.getByRole('button', { name: 'Add' }).click();
       await expect(optionsPage.getByText('blocked e2e target')).toBeVisible();
 
-      // 3. Settings -> Enable PIN Lock -> Lock -> verify wrong PIN rejection -> unlock
-      await optionsPage.getByRole('button', { name: 'Settings' }).click();
+      // 3. Settings -> Enable PIN Lock -> verify Change PIN requires current PIN -> verify anti-bypass guards
+      await optionsPage.getByRole('button', { name: 'Settings', exact: true }).click();
       await optionsPage.getByRole('button', { name: 'Set Up PIN' }).click();
       await optionsPage.getByLabel('New PIN (4-6 digits)').fill('135790');
-      await optionsPage.getByLabel('Confirm PIN').fill('135790');
+      await optionsPage.getByLabel('Confirm New PIN').fill('135790');
       await optionsPage.getByRole('button', { name: 'Save' }).click();
 
       await expect(optionsPage.getByText('Save Your Recovery Code')).toBeVisible();
       await optionsPage.getByRole('checkbox').check();
       await optionsPage.getByRole('button', { name: 'Close' }).last().click();
 
-      await optionsPage.getByRole('button', { name: 'Lock Now' }).click();
+      // Test Change PIN validation (rejects wrong current PIN, accepts valid current PIN -> new PIN '246810')
+      await optionsPage.getByRole('button', { name: 'Change PIN' }).click();
+      await optionsPage.getByLabel('Current PIN').fill('000000');
+      await optionsPage.getByLabel('New PIN (4-6 digits)').fill('246810');
+      await optionsPage.getByLabel('Confirm New PIN').fill('246810');
+      await optionsPage.getByRole('button', { name: 'Save' }).click();
+      await expect(optionsPage.getByText(/Current PIN is incorrect/i)).toBeVisible();
+
+      await optionsPage.getByLabel('Current PIN').fill('135790');
+      await optionsPage.getByRole('button', { name: 'Save' }).click();
+      await expect(optionsPage.getByText('Current PIN')).toBeHidden();
+
+      // Uncheck manageData ("Clearing history...") while unlocked, lock, and verify Turn Off PIN STILL requires PIN
+      const manageDataSwitch = optionsPage.getByRole('switch', {
+        name: 'Clearing history or restoring backup settings',
+      });
+      await manageDataSwitch.click();
+      await expect(manageDataSwitch).toHaveAttribute('aria-checked', 'false');
+
+      await optionsPage.getByRole('button', { name: 'Lock Now', exact: true }).click();
+      await optionsPage.getByRole('button', { name: 'Turn Off PIN' }).click();
+      await expect(optionsPage.getByText('Enter Security PIN')).toBeVisible();
+      await optionsPage.getByRole('button', { name: 'Cancel' }).click();
+
+      // Verify editLists lock works with new PIN '246810'
       await optionsPage.getByRole('button', { name: 'Blocking & Filters' }).click();
       await optionsPage.getByRole('tab', { name: /Blocked & Trusted Sites/i }).click();
       await optionsPage.getByPlaceholder('example.com').fill('another-blocked.example');
       await optionsPage.getByRole('button', { name: 'Add' }).click();
 
       await expect(optionsPage.getByText('Enter Security PIN')).toBeVisible();
-      await optionsPage.getByPlaceholder('Enter PIN').fill('000000');
+      await optionsPage.getByPlaceholder('Enter PIN').fill('135790');
       await optionsPage.getByRole('button', { name: 'Unlock' }).click();
       await expect(optionsPage.getByText(/Incorrect PIN/i)).toBeVisible();
 
-      await optionsPage.getByPlaceholder('Enter PIN').fill('135790');
+      await optionsPage.getByPlaceholder('Enter PIN').fill('246810');
       await optionsPage.getByRole('button', { name: 'Unlock' }).click();
       await expect(optionsPage.getByText('another-blocked.example')).toBeVisible();
 
-      // Re-lock PIN so interstitial bypass tests PIN gating
-      await optionsPage.getByRole('button', { name: 'Settings' }).click();
-      await optionsPage.getByRole('button', { name: 'Lock Now' }).click();
+      // Uncheck editLists while unlocked (keeping bypassBlock ON) so we test Trust-Domain PIN enforcement too
+      await optionsPage.getByRole('button', { name: 'Settings', exact: true }).click();
+      const editListsSwitch = optionsPage.getByRole('switch', {
+        name: 'Changing content filters, trusted/blocked sites, or keywords',
+      });
+      await editListsSwitch.click();
+      await expect(editListsSwitch).toHaveAttribute('aria-checked', 'false');
+
+      // Re-lock PIN so interstitial bypass & Trust Domain test PIN gating
+      await optionsPage.getByRole('button', { name: 'Lock Now', exact: true }).click();
       await optionsPage.close();
 
-      // 4. DNR blocks cdn.polyfill.io
+      // 4. DNR blocks cdn.polyfill.io & Strict CSP page attributes zero stack frames to runtime-guard.js
       const dnrPage = await context.newPage();
       const blockedRequests: string[] = [];
       dnrPage.on('requestfailed', (req) => {
@@ -160,20 +242,40 @@ test.describe('GuardNet MV3 Extension E2E', () => {
       await dnrPage.goto(`${baseUrl}/polyfill-test`);
       await dnrPage.waitForTimeout(500);
       expect(blockedRequests.some((u) => u.includes('polyfill.io'))).toBe(true);
+
+      const cspPageErrors: string[] = [];
+      dnrPage.on('pageerror', (err) => cspPageErrors.push(err.message));
+      dnrPage.on('console', (msg) => {
+        if (msg.text().includes('runtime-guard')) cspPageErrors.push(msg.text());
+      });
+      await dnrPage.goto(`${baseUrl}/csp-fetch-test`);
+      await dnrPage.waitForTimeout(300);
+      expect(cspPageErrors).toEqual([]);
       await dnrPage.close();
 
-      // 5. Gambling Category blocks unknown domain via Phase 2 title/meta detection
+      // 5. Phase 2 Gambling block navigated from safe "/" -> Go Back to Safety returns cleanly to "/"
       const catPage = await context.newPage();
-      await catPage
-        .goto(`${baseUrl}/gambling-page`, { waitUntil: 'domcontentloaded' })
-        .catch(() => {});
+      await catPage.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
+      await catPage.waitForTimeout(300);
+      await catPage.click('a[href="/gambling-page"]');
       await expect
         .poll(() => catPage.url(), { timeout: 10_000 })
         .toContain(`chrome-extension://${extensionId}/blocked.html`);
       await expect(catPage.getByText('GuardNet stopped this page from opening')).toBeVisible();
+
+      await catPage.getByRole('button', { name: 'Go Back to Safety' }).click();
+      await expect.poll(() => catPage.url(), { timeout: 10_000 }).toBe(`${baseUrl}/`);
+      await expect(catPage.getByText('Hello')).toBeVisible();
       await catPage.close();
 
-      // 6. Blocked keyword redirects to blocked.html and PIN-gated 15m bypass works
+      // 6. Verify Activity Log pagination controls render cleanly in Options
+      const activityPage = await context.newPage();
+      await activityPage.goto(`chrome-extension://${extensionId}/options.html#activity`);
+      await expect(activityPage.getByText(/Showing 1-/i)).toBeVisible();
+      await expect(activityPage.getByLabel('Rows')).toBeVisible();
+      await activityPage.close();
+
+      // 7. Blocked keyword redirects to blocked.html; Trust Domain still prompts PIN via bypassBlock; 15m bypass unlocks with '246810'
       const navPage = await context.newPage();
       await navPage
         .goto(`${baseUrl}/blocked-e2e-target`, { waitUntil: 'domcontentloaded' })
@@ -184,9 +286,13 @@ test.describe('GuardNet MV3 Extension E2E', () => {
       await expect(navPage.getByText('127.0.0.1')).toBeVisible();
 
       await navPage.getByRole('button', { name: /More options/i }).click();
+      await navPage.getByRole('button', { name: /Always trust this website/i }).click();
+      await expect(navPage.getByText('Enter Security PIN')).toBeVisible();
+      await navPage.getByRole('button', { name: 'Cancel' }).click();
+
       await navPage.getByRole('button', { name: /Allow for 15 minutes/i }).click();
       await expect(navPage.getByText('Enter Security PIN')).toBeVisible();
-      await navPage.getByPlaceholder('Enter PIN').fill('135790');
+      await navPage.getByPlaceholder('Enter PIN').fill('246810');
       await navPage.getByRole('button', { name: 'Unlock' }).click();
 
       await expect
