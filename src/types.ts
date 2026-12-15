@@ -1,5 +1,5 @@
 export type Lang = 'vi' | 'en';
-export type BrowserId = 'chrome' | 'edge' | 'coccoc' | 'brave' | 'arc';
+export type BrowserId = 'chrome' | 'firefox' | 'edge' | 'coccoc' | 'brave' | 'arc';
 export type GuideTopicId = BrowserId | 'update' | 'pin';
 export type AlertLevelId = 'safe' | 'warning' | 'danger';
 export type InstallMode = 'fresh' | 'update';
@@ -10,6 +10,8 @@ export interface ReleaseInfo {
   version: string;
   downloadUrl: string;
   sizeLabel: string | null;
+  firefoxDownloadUrl: string;
+  firefoxSizeLabel: string | null;
   liveLoaded: boolean;
 }
 

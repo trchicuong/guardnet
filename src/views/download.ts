@@ -10,10 +10,26 @@ import { COPY } from '../i18n';
 import { createBrowserIcon, createIcon } from '../icons';
 import type { AppCallbacks, BrowserId, GuideTopicId, InstallMode, Lang, ReleaseInfo } from '../types';
 
-const TOPIC_ORDER: GuideTopicId[] = ['chrome', 'edge', 'coccoc', 'brave', 'arc', 'update', 'pin'];
+const TOPIC_ORDER: GuideTopicId[] = [
+  'chrome',
+  'firefox',
+  'edge',
+  'coccoc',
+  'brave',
+  'arc',
+  'update',
+  'pin',
+];
 
 function isBrowserId(id: GuideTopicId): id is BrowserId {
-  return id === 'chrome' || id === 'edge' || id === 'coccoc' || id === 'brave' || id === 'arc';
+  return (
+    id === 'chrome' ||
+    id === 'firefox' ||
+    id === 'edge' ||
+    id === 'coccoc' ||
+    id === 'brave' ||
+    id === 'arc'
+  );
 }
 
 function createTopicIcon(id: GuideTopicId, active: boolean): HTMLElement | SVGSVGElement {
@@ -91,13 +107,9 @@ export function renderDownloadView(
   dlIcon.src = '/icons/icon48.png';
   dlIcon.alt = 'GuardNet';
   const dlText = el('div');
-  const verLine = releaseInfo.liveLoaded
-    ? `${copy.downloadCardTitle} · ${releaseInfo.version}${releaseInfo.sizeLabel ? ` (${releaseInfo.sizeLabel})` : ''}`
-    : `${copy.downloadCardTitle} · ${releaseInfo.version}`;
-  dlText.append(
-    el('div', 'text-[15px] font-bold text-white', verLine),
-    el('div', 'mt-0.5 text-[12.5px] text-slate-300', copy.downloadCardMeta),
-  );
+  const dlTitleEl = el('div', 'text-[15px] font-bold text-white');
+  const dlMetaEl = el('div', 'mt-0.5 text-[12.5px] text-slate-300');
+  dlText.append(dlTitleEl, dlMetaEl);
   dlMeta.append(dlIcon, dlText);
 
   const dlBtns = el('div', 'flex flex-wrap items-center gap-2.5 shrink-0');
@@ -108,7 +120,8 @@ export function renderDownloadView(
   dlZip.href = releaseInfo.downloadUrl;
   dlZip.target = '_blank';
   dlZip.rel = 'noreferrer';
-  dlZip.append(createIcon('download', 15), el('span', '', copy.downloadBtn));
+  const dlZipLabel = el('span', '', copy.downloadBtn);
+  dlZip.append(createIcon('download', 15), dlZipLabel);
 
   const relLink = el(
     'a',
@@ -257,6 +270,19 @@ export function renderDownloadView(
     detailCol.appendChild(buildTimelineCard(topic.tipsTitle, topic.tipsSteps));
   }
 
+  function syncDownloadBanner(): void {
+    const isFf = activeTopic === 'firefox';
+    const cardTitle = isFf ? copy.downloadCardTitleFirefox : copy.downloadCardTitle;
+    const cardMeta = isFf ? copy.downloadCardMetaFirefox : copy.downloadCardMeta;
+    const sizeLabel = isFf ? releaseInfo.firefoxSizeLabel : releaseInfo.sizeLabel;
+    dlTitleEl.textContent = releaseInfo.liveLoaded
+      ? `${cardTitle} · ${releaseInfo.version}${sizeLabel ? ` (${sizeLabel})` : ''}`
+      : `${cardTitle} · ${releaseInfo.version}`;
+    dlMetaEl.textContent = cardMeta;
+    dlZip.href = isFf ? releaseInfo.firefoxDownloadUrl : releaseInfo.downloadUrl;
+    dlZipLabel.textContent = isFf ? copy.downloadBtnFirefox : copy.downloadBtn;
+  }
+
   function selectTopic(id: GuideTopicId, updateHash = true): void {
     activeTopic = id;
     activeMode = 'fresh';
@@ -277,6 +303,7 @@ export function renderDownloadView(
         iconSlot.replaceChildren(createTopicIcon(topicId, isSelected));
       }
     }
+    syncDownloadBanner();
     renderDetailPanel();
   }
 

@@ -435,7 +435,7 @@ export function renderHomeView(
 
   introLeft.append(introEyebrow, introTitle, introDesc, highlightList, introCta);
 
-  // Right: Authentic Replica of GuardNet's Real v2.3.0 Popup UI (src/entrypoints/popup/App.tsx)
+  // Right: Authentic Replica of GuardNet's Real v2.3.1 Popup UI (src/entrypoints/popup/App.tsx)
   const introRight = el('div', 'lg:col-span-6 flex justify-center');
   const popupShell = el(
     'div',
@@ -666,7 +666,7 @@ export function renderHomeView(
   root.appendChild(introSec);
 
   // =========================================================================
-  // 3. BROWSER STRIP (Uniform 5-column Grid + Authentic Official Brand Logos)
+  // 3. BROWSER STRIP (Uniform 6-column Grid + Authentic Official Brand Logos)
   // =========================================================================
   const browserSec = el(
     'section',
@@ -680,7 +680,7 @@ export function renderHomeView(
 
   const browserGrid = el(
     'div',
-    'mx-auto mt-8 grid max-w-5xl grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3',
+    'mx-auto mt-8 grid max-w-6xl grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3',
   );
   for (const br of copy.browsers.items) {
     const btn = el(

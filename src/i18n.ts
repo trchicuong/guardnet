@@ -175,6 +175,9 @@ export interface LandingCopy {
     downloadCardTitle: string;
     downloadCardMeta: string;
     downloadBtn: string;
+    downloadCardTitleFirefox: string;
+    downloadCardMetaFirefox: string;
+    downloadBtnFirefox: string;
     releaseLink: string;
     sidebarTitle: string;
     sidebarLabel: string;
@@ -259,7 +262,7 @@ export const COPY: Record<Lang, LandingCopy> = {
       actionCard: {
         titleLead: "BẢO VỆ BẢN THÂN",
         titleAccent: "NGAY HÔM NAY",
-        desc: "Cài đặt một lần dùng lâu dài trên Chrome, Edge, Cốc Cốc, Brave hoặc Arc để an tâm hơn khi giao dịch và lướt web.",
+        desc: "Cài đặt một lần dùng lâu dài trên Chrome, Firefox, Edge, Cốc Cốc, Brave hoặc Arc để an tâm hơn khi giao dịch và lướt web.",
         btnDownload: "Tải & cài đặt ngay",
         btnGuide: "Khóa PIN & lọc gia đình",
         btnFeatures: "Xem các lớp bảo vệ",
@@ -309,6 +312,7 @@ export const COPY: Record<Lang, LandingCopy> = {
         "Chọn trình duyệt bạn đang sử dụng để xem hướng dẫn cài đặt từng bước dễ hiểu",
       items: [
         { id: "chrome", name: "Google Chrome", tag: "Phổ biến nhất" },
+        { id: "firefox", name: "Mozilla Firefox", tag: "Riêng tư, mã nguồn mở" },
         { id: "edge", name: "Microsoft Edge", tag: "Có sẵn trên Windows" },
         { id: "coccoc", name: "Cốc Cốc", tag: "Trình duyệt Việt Nam" },
         { id: "brave", name: "Brave", tag: "Ưu tiên riêng tư" },
@@ -549,11 +553,11 @@ export const COPY: Record<Lang, LandingCopy> = {
         },
         {
           q: "Tôi có thể cài GuardNet trên những trình duyệt nào?",
-          a: "Bạn có thể dùng GuardNet trên Google Chrome, Microsoft Edge, Cốc Cốc, Brave và Arc Browser bản máy tính.",
+          a: "Bạn có thể dùng GuardNet trên Google Chrome, Mozilla Firefox (từ bản 140 trở lên), Microsoft Edge, Cốc Cốc, Brave và Arc Browser bản máy tính.",
         },
         {
           q: "Khi có phiên bản mới, cập nhật có bị mất cài đặt cũ và mã PIN không?",
-          a: "Không. Trong mục Cài đặt chung của GuardNet có sẵn nút kiểm tra và tải bản mới về máy. Bạn chỉ cần giải nén ghi đè vào đúng thư mục cũ rồi bấm Tải lại — toàn bộ bộ lọc, trang tin cậy và mã PIN vẫn giữ nguyên. Bạn cũng có thể sao lưu ra một tệp cài đặt bất cứ lúc nào.",
+          a: "Không. Trong mục Cài đặt chung của GuardNet có sẵn nút kiểm tra và tự chọn đúng gói cài đặt cho trình duyệt bạn đang dùng (Chrome/Edge hay Firefox). Toàn bộ bộ lọc, trang tin cậy và mã PIN vẫn giữ nguyên. Bạn cũng có thể sao lưu ra một tệp cài đặt bất cứ lúc nào.",
         },
         {
           q: "Nếu lỡ quên mã PIN khóa cài đặt thì phải làm sao?",
@@ -577,8 +581,12 @@ export const COPY: Record<Lang, LandingCopy> = {
         "Tải gói cài đặt chính thức từ GitHub và thêm vào trình duyệt chỉ trong 4 bước đơn giản.",
       downloadCardTitle: "Bộ cài đặt GuardNet cho trình duyệt máy tính",
       downloadCardMeta:
-        "Miễn phí trọn đời · Không cần tài khoản · Dùng cho Chrome, Edge, Cốc Cốc, Brave, Arc",
+        "Miễn phí trọn đời · Không cần tài khoản · Dùng cho Chrome, Firefox, Edge, Cốc Cốc, Brave, Arc",
       downloadBtn: "Tải gói .zip mới nhất",
+      downloadCardTitleFirefox: "Bộ cài đặt GuardNet dành riêng cho Firefox",
+      downloadCardMetaFirefox:
+        "Miễn phí trọn đời · Không cần tài khoản · Dùng cho Mozilla Firefox (từ bản 140 trở lên)",
+      downloadBtnFirefox: "Tải gói Firefox (.zip)",
       releaseLink: "Xem ghi chú phiên bản",
       sidebarTitle: "Chọn trình duyệt hoặc tính năng",
       sidebarLabel: "Danh mục hướng dẫn cài đặt",
@@ -615,6 +623,33 @@ export const COPY: Record<Lang, LandingCopy> = {
             "Nhấn biểu tượng mảnh ghép trên thanh công cụ Chrome rồi ghim GuardNet lại để tiện theo dõi trang web.",
             'Mở mục Chi tiết của GuardNet và bật "Cho phép ở chế độ ẩn danh" nếu muốn được bảo vệ cả khi mở cửa sổ ẩn danh.',
             "Mở Cài đặt của GuardNet để chọn 8 nhóm lọc gia đình hoặc tạo mã PIN khóa cài đặt nếu dùng chung máy tính.",
+          ],
+        },
+        firefox: {
+          id: "firefox",
+          label: "Mozilla Firefox",
+          shortDesc: "Trình duyệt mã nguồn mở từ phiên bản 140+",
+          extensionUrl: "about:debugging#/runtime/this-firefox",
+          callout:
+            "GuardNet có gói cài đặt riêng tối ưu cho Mozilla Firefox (từ bản 140 trở lên). Mọi lá chắn chống lừa đảo, lọc gia đình và khóa PIN đều chạy mượt mà ngay trên máy bạn.",
+          freshTitle: "4 bước cài đặt GuardNet trên Firefox",
+          freshSteps: [
+            'Nhấn nút "Tải gói Firefox (.zip)" ở phía trên để lưu bộ cài dành riêng cho Firefox về máy.',
+            "Giải nén tệp .zip vào một thư mục cố định dễ nhớ (hoặc giữ nguyên tệp .zip vừa tải).",
+            "Mở tab mới trong Firefox và truy cập địa chỉ about:debugging#/runtime/this-firefox.",
+            'Nhấn "Tải tiện ích tạm thời..." (Load Temporary Add-on...) rồi chọn tệp manifest.json trong thư mục vừa giải nén (hoặc chọn thẳng tệp .zip).',
+          ],
+          updateTitle: "Cập nhật bản mới trên Firefox",
+          updateSteps: [
+            "Mở Cài đặt chung trong GuardNet để tải gói Firefox mới nhất (hoặc tải ngay ở đầu trang này).",
+            "Giải nén ghi đè vào thư mục GuardNet đang dùng.",
+            'Mở about:debugging#/runtime/this-firefox và nhấn "Tải lại" (Reload) trên thẻ GuardNet (hoặc cài đè trong about:addons nếu dùng gói đã ký).',
+          ],
+          tipsTitle: "Mẹo sử dụng tốt trên Firefox",
+          tipsSteps: [
+            "Nhấn biểu tượng mảnh ghép trên thanh công cụ Firefox và ghim GuardNet ra ngoài để xem nhanh mức an toàn.",
+            "Vào about:addons → chọn GuardNet → bật quyền chạy trong cửa sổ riêng tư để bảo vệ cả khi duyệt ẩn danh.",
+            "Nếu cài dạng tạm thời qua about:debugging, khi mở lại Firefox bạn chỉ cần nạp lại tệp một chạm là dùng tiếp ngay.",
           ],
         },
         edge: {
@@ -812,7 +847,7 @@ export const COPY: Record<Lang, LandingCopy> = {
         {
           icon: "globe",
           label: "TRÌNH DUYỆT",
-          value: "Chrome, Edge, Cốc Cốc, Brave, Arc",
+          value: "Chrome, Firefox, Edge, Cốc Cốc, Brave, Arc",
         },
       ],
       quickNavTitle: "KHÁM PHÁ NHANH",
@@ -885,7 +920,7 @@ export const COPY: Record<Lang, LandingCopy> = {
       actionCard: {
         titleLead: "PROTECT YOURSELF",
         titleAccent: "STARTING TODAY",
-        desc: "Set up once on Chrome, Edge, Cốc Cốc, Brave, or Arc and browse, shop, and bank with greater peace of mind.",
+        desc: "Set up once on Chrome, Firefox, Edge, Cốc Cốc, Brave, or Arc and browse, shop, and bank with greater peace of mind.",
         btnDownload: "Download & Setup",
         btnGuide: "PIN Lock & Family Filter",
         btnFeatures: "See All Shields",
@@ -934,6 +969,7 @@ export const COPY: Record<Lang, LandingCopy> = {
         "Pick your browser below for simple step-by-step installation instructions",
       items: [
         { id: "chrome", name: "Google Chrome", tag: "Most popular" },
+        { id: "firefox", name: "Mozilla Firefox", tag: "Open-source privacy" },
         { id: "edge", name: "Microsoft Edge", tag: "Built into Windows" },
         { id: "coccoc", name: "Cốc Cốc", tag: "Popular in Vietnam" },
         { id: "brave", name: "Brave", tag: "Built for privacy" },
@@ -1175,11 +1211,11 @@ export const COPY: Record<Lang, LandingCopy> = {
         },
         {
           q: "Which browsers support GuardNet?",
-          a: "GuardNet works on desktop versions of Google Chrome, Microsoft Edge, Cốc Cốc, Brave, and Arc Browser.",
+          a: "GuardNet works on desktop versions of Google Chrome, Mozilla Firefox (140+), Microsoft Edge, Cốc Cốc, Brave, and Arc Browser.",
         },
         {
           q: "Will updating erase my filters or PIN?",
-          a: "No. GuardNet Settings even includes a built-in update button. Unzipping over your existing folder and clicking Reload keeps every rule, trusted site, and PIN intact. You can also export a backup file anytime.",
+          a: "No. GuardNet Settings even includes a built-in update button that automatically picks the right package for your browser (Chromium or Firefox). All your rules, trusted sites, and PIN stay intact, and you can export a backup file anytime.",
         },
         {
           q: "What happens if I forget my Security PIN?",
@@ -1207,8 +1243,12 @@ export const COPY: Record<Lang, LandingCopy> = {
         "Download the official package from GitHub and add it to your browser in 4 simple steps.",
       downloadCardTitle: "GuardNet Desktop Browser Package",
       downloadCardMeta:
-        "Free forever · No sign-up · Chrome, Edge, Cốc Cốc, Brave & Arc",
+        "Free forever · No sign-up · Chrome, Firefox, Edge, Cốc Cốc, Brave & Arc",
       downloadBtn: "Download Latest .zip",
+      downloadCardTitleFirefox: "GuardNet Package for Mozilla Firefox",
+      downloadCardMetaFirefox:
+        "Free forever · No sign-up · Built for Mozilla Firefox (140+)",
+      downloadBtnFirefox: "Download Firefox (.zip)",
       releaseLink: "View Release Notes",
       sidebarTitle: "Choose browser or feature",
       sidebarLabel: "Installation guide navigation",
@@ -1245,6 +1285,33 @@ export const COPY: Record<Lang, LandingCopy> = {
             "Click Chrome’s puzzle icon and Pin GuardNet to your toolbar to see live site safety scores.",
             'Open GuardNet Details and enable "Allow in Incognito" so private tabs stay protected too.',
             "Open GuardNet Settings to toggle the 8 family categories or set up a personal PIN lock.",
+          ],
+        },
+        firefox: {
+          id: "firefox",
+          label: "Mozilla Firefox",
+          shortDesc: "Open-source desktop browser (140+)",
+          extensionUrl: "about:debugging#/runtime/this-firefox",
+          callout:
+            "GuardNet ships a dedicated package built specifically for Mozilla Firefox (140+). Every phishing shield, family filter, and PIN lock runs smoothly right on your device.",
+          freshTitle: "4 steps to install GuardNet on Firefox",
+          freshSteps: [
+            'Click "Download Firefox (.zip)" above to save the dedicated Firefox package.',
+            "Unzip the .zip file into a permanent folder (or keep the downloaded .zip ready).",
+            "Open a new Firefox tab and go to about:debugging#/runtime/this-firefox.",
+            'Click "Load Temporary Add-on..." and select manifest.json inside the unzipped folder (or select the .zip file directly).',
+          ],
+          updateTitle: "Update GuardNet on Firefox",
+          updateSteps: [
+            "Open GuardNet Settings to download the latest Firefox package (or download it above).",
+            "Extract and overwrite your existing GuardNet folder.",
+            'Open about:debugging#/runtime/this-firefox and click "Reload" on GuardNet (or install over the existing add-on in about:addons).',
+          ],
+          tipsTitle: "Tips for Firefox users",
+          tipsSteps: [
+            "Click Firefox’s puzzle icon on the toolbar and pin GuardNet for instant safety checks.",
+            "Open about:addons → select GuardNet → allow running in Private Windows so private tabs stay protected.",
+            "When loaded temporarily via about:debugging, you can quickly reload the file anytime after restarting Firefox.",
           ],
         },
         edge: {
@@ -1437,7 +1504,7 @@ export const COPY: Record<Lang, LandingCopy> = {
         {
           icon: "globe",
           label: "BROWSERS",
-          value: "Chrome, Edge, Cốc Cốc, Brave, Arc",
+          value: "Chrome, Firefox, Edge, Cốc Cốc, Brave, Arc",
         },
       ],
       quickNavTitle: "QUICK NAVIGATION",

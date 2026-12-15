@@ -16,6 +16,7 @@ const THEME_STORAGE_KEY = 'gn-color-scheme';
 const LANG_STORAGE_KEY = 'gn-lang';
 const VALID_TOPICS = new Set<GuideTopicId>([
   'chrome',
+  'firefox',
   'edge',
   'coccoc',
   'brave',
@@ -37,6 +38,8 @@ let releaseInfo: ReleaseInfo = {
   version: FALLBACK_VERSION,
   downloadUrl: GITHUB_RELEASES_PAGE_URL,
   sizeLabel: null,
+  firefoxDownloadUrl: GITHUB_RELEASES_PAGE_URL,
+  firefoxSizeLabel: null,
   liveLoaded: false,
 };
 
@@ -286,20 +289,31 @@ async function loadLatestRelease(): Promise<void> {
       return;
     }
     const assets = Array.isArray(payload.assets) ? payload.assets : [];
-    const zipAsset = assets.find(
+    const chromeZipAsset = assets.find(
       (a) =>
         typeof a.name === 'string' &&
         /^GuardNet-v.+\.zip$/i.test(a.name) &&
         typeof a.browser_download_url === 'string' &&
         isAllowedGitHubAssetUrl(a.browser_download_url),
     );
+    const firefoxZipAsset = assets.find(
+      (a) =>
+        typeof a.name === 'string' &&
+        /^GuardNet-firefox-v.+\.zip$/i.test(a.name) &&
+        typeof a.browser_download_url === 'string' &&
+        isAllowedGitHubAssetUrl(a.browser_download_url),
+    );
 
-    if (!zipAsset || !zipAsset.browser_download_url) return;
+    if (!chromeZipAsset?.browser_download_url && !firefoxZipAsset?.browser_download_url) return;
 
     releaseInfo = {
       version: tag,
-      downloadUrl: zipAsset.browser_download_url,
-      sizeLabel: typeof zipAsset.size === 'number' ? formatBytes(zipAsset.size) : null,
+      downloadUrl: chromeZipAsset?.browser_download_url ?? GITHUB_RELEASES_PAGE_URL,
+      sizeLabel:
+        typeof chromeZipAsset?.size === 'number' ? formatBytes(chromeZipAsset.size) : null,
+      firefoxDownloadUrl: firefoxZipAsset?.browser_download_url ?? GITHUB_RELEASES_PAGE_URL,
+      firefoxSizeLabel:
+        typeof firefoxZipAsset?.size === 'number' ? formatBytes(firefoxZipAsset.size) : null,
       liveLoaded: true,
     };
     render();

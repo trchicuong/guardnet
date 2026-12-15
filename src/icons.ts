@@ -4,6 +4,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export const BROWSER_ICON_PATHS: Record<BrowserId, string> = {
   chrome: '/images/chrome.svg',
+  firefox: '/images/firefox.svg',
   edge: '/images/edge.svg',
   coccoc: '/images/coccoc.svg',
   brave: '/images/brave.svg',
