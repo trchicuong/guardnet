@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 import { BloomFilterReader } from '../src/core/detectors/bloom-format.js';
+import { buildReleaseArchiveName } from '../src/platform/browser-env.js';
 import { buildReleaseDownloadUrl } from '../src/platform/release-config.js';
 import {
   type ThreatFeedManifest,
@@ -53,6 +54,9 @@ export interface VerifiedReleaseResult {
   zipName: string;
   zipBytes: number;
   zipSha256: string;
+  firefoxZipName: string;
+  firefoxZipBytes: number;
+  firefoxZipSha256: string;
   feed: VerifiedFeedResult;
 }
 
@@ -184,12 +188,14 @@ export function verifyReleaseBundle(options: VerifyReleaseOptions = {}): Verifie
     }
   }
 
-  const zipName = `GuardNet-v${pkgVersion}.zip`;
+  const zipName = buildReleaseArchiveName(pkgVersion, 'chrome');
+  const firefoxZipName = buildReleaseArchiveName(pkgVersion, 'firefox');
   const zipPath = path.join(releasesDir, zipName);
+  const firefoxZipPath = path.join(releasesDir, firefoxZipName);
   const updatePath = path.join(releasesDir, 'update.json');
   const sumsPath = path.join(releasesDir, 'SHA256SUMS.txt');
 
-  for (const required of [zipPath, updatePath, sumsPath]) {
+  for (const required of [zipPath, firefoxZipPath, updatePath, sumsPath]) {
     if (!fs.existsSync(required)) {
       throw new Error(`Missing release artifact: ${required}`);
     }
@@ -221,6 +227,39 @@ export function verifyReleaseBundle(options: VerifyReleaseOptions = {}): Verifie
     );
   }
 
+  const firefoxZipBuffer = fs.readFileSync(firefoxZipPath);
+  const actualFirefoxZipSha = crypto.createHash('sha256').update(firefoxZipBuffer).digest('hex');
+
+  const chromePlatform = updateManifest.platforms?.chrome;
+  if (chromePlatform) {
+    if (chromePlatform.downloadUrl !== expectedDownloadUrl) {
+      throw new Error(
+        `update.json platforms.chrome.downloadUrl "${chromePlatform.downloadUrl}" !== "${expectedDownloadUrl}"`,
+      );
+    }
+    if (chromePlatform.sha256.toLowerCase() !== actualZipSha.toLowerCase()) {
+      throw new Error(
+        `Chrome zip SHA-256 mismatch vs update.json platforms.chrome: expected ${chromePlatform.sha256}, actual ${actualZipSha}`,
+      );
+    }
+  }
+
+  const firefoxPlatform = updateManifest.platforms?.firefox;
+  if (!firefoxPlatform) {
+    throw new Error('update.json is missing platforms.firefox entry');
+  }
+  const expectedFirefoxDownloadUrl = buildReleaseDownloadUrl(pkgVersion, firefoxZipName);
+  if (firefoxPlatform.downloadUrl !== expectedFirefoxDownloadUrl) {
+    throw new Error(
+      `update.json platforms.firefox.downloadUrl "${firefoxPlatform.downloadUrl}" !== "${expectedFirefoxDownloadUrl}"`,
+    );
+  }
+  if (firefoxPlatform.sha256.toLowerCase() !== actualFirefoxZipSha.toLowerCase()) {
+    throw new Error(
+      `Firefox zip SHA-256 mismatch vs update.json: expected ${firefoxPlatform.sha256}, actual ${actualFirefoxZipSha}`,
+    );
+  }
+
   const sumsContent = fs.readFileSync(sumsPath, 'utf8');
   const recordedSum = parseSha256Sums(sumsContent, zipName);
   if (!recordedSum || recordedSum.toLowerCase() !== actualZipSha.toLowerCase()) {
@@ -228,20 +267,93 @@ export function verifyReleaseBundle(options: VerifyReleaseOptions = {}): Verifie
       `SHA256SUMS.txt mismatch for ${zipName}: expected ${actualZipSha}, got ${recordedSum ?? 'missing'}`,
     );
   }
+  const recordedFirefoxSum = parseSha256Sums(sumsContent, firefoxZipName);
+  if (
+    !recordedFirefoxSum ||
+    recordedFirefoxSum.toLowerCase() !== actualFirefoxZipSha.toLowerCase()
+  ) {
+    throw new Error(
+      `SHA256SUMS.txt mismatch for ${firefoxZipName}: expected ${actualFirefoxZipSha}, got ${recordedFirefoxSum ?? 'missing'}`,
+    );
+  }
 
-  const builtManifestPath = path.join(rootDir, '.output', 'chrome-mv3', 'manifest.json');
-  if (fs.existsSync(builtManifestPath)) {
-    const builtManifest = JSON.parse(fs.readFileSync(builtManifestPath, 'utf8')) as {
+  const builtChromeManifestPath = path.join(rootDir, '.output', 'chrome-mv3', 'manifest.json');
+  if (fs.existsSync(builtChromeManifestPath)) {
+    const builtManifest = JSON.parse(fs.readFileSync(builtChromeManifestPath, 'utf8')) as {
       manifest_version?: number;
       version?: string;
+      minimum_chrome_version?: string;
+      browser_specific_settings?: unknown;
     };
     if (builtManifest.manifest_version !== 3) {
-      throw new Error(`Built manifest_version must be 3, got ${builtManifest.manifest_version}`);
+      throw new Error(
+        `Built Chrome manifest_version must be 3, got ${builtManifest.manifest_version}`,
+      );
     }
     if (builtManifest.version !== pkgVersion) {
       throw new Error(
-        `Built manifest.json version "${builtManifest.version ?? 'missing'}" !== "${pkgVersion}"`,
+        `Built Chrome manifest.json version "${builtManifest.version ?? 'missing'}" !== "${pkgVersion}"`,
       );
+    }
+    if (!builtManifest.minimum_chrome_version) {
+      throw new Error('Built Chrome manifest.json must define minimum_chrome_version');
+    }
+    if (builtManifest.browser_specific_settings !== undefined) {
+      throw new Error('Built Chrome manifest.json must not include browser_specific_settings');
+    }
+  }
+
+  const builtFirefoxManifestPath = path.join(rootDir, '.output', 'firefox-mv3', 'manifest.json');
+  if (fs.existsSync(builtFirefoxManifestPath)) {
+    const builtFirefox = JSON.parse(fs.readFileSync(builtFirefoxManifestPath, 'utf8')) as {
+      manifest_version?: number;
+      version?: string;
+      minimum_chrome_version?: string;
+      permissions?: string[];
+      background?: { scripts?: string[] };
+      browser_specific_settings?: {
+        gecko?: {
+          id?: string;
+          strict_min_version?: string;
+          data_collection_permissions?: { required?: string[] };
+        };
+      };
+    };
+    if (builtFirefox.manifest_version !== 3) {
+      throw new Error(
+        `Built Firefox manifest_version must be 3, got ${builtFirefox.manifest_version}`,
+      );
+    }
+    if (builtFirefox.version !== pkgVersion) {
+      throw new Error(
+        `Built Firefox manifest.json version "${builtFirefox.version ?? 'missing'}" !== "${pkgVersion}"`,
+      );
+    }
+    if (builtFirefox.minimum_chrome_version !== undefined) {
+      throw new Error('Built Firefox manifest.json must not include minimum_chrome_version');
+    }
+    if (builtFirefox.permissions?.includes('declarativeNetRequestFeedback')) {
+      throw new Error('Built Firefox manifest.json must not include declarativeNetRequestFeedback');
+    }
+    const gecko = builtFirefox.browser_specific_settings?.gecko;
+    if (gecko?.id !== 'guardnet@trchicuong.id.vn') {
+      throw new Error(
+        `Built Firefox manifest.json gecko.id mismatch: got "${gecko?.id ?? 'missing'}"`,
+      );
+    }
+    if (!gecko?.strict_min_version) {
+      throw new Error('Built Firefox manifest.json must define gecko.strict_min_version');
+    }
+    if (!gecko.data_collection_permissions?.required?.includes('none')) {
+      throw new Error(
+        'Built Firefox manifest.json must declare gecko.data_collection_permissions.required: ["none"]',
+      );
+    }
+    if (
+      !Array.isArray(builtFirefox.background?.scripts) ||
+      builtFirefox.background.scripts.length === 0
+    ) {
+      throw new Error('Built Firefox MV3 manifest.json must define background.scripts');
     }
   }
 
@@ -257,6 +369,9 @@ export function verifyReleaseBundle(options: VerifyReleaseOptions = {}): Verifie
     zipName,
     zipBytes: zipBuffer.byteLength,
     zipSha256: actualZipSha,
+    firefoxZipName,
+    firefoxZipBytes: firefoxZipBuffer.byteLength,
+    firefoxZipSha256: actualFirefoxZipSha,
     feed,
   };
 }
@@ -308,7 +423,7 @@ function main(): void {
     });
     feedResult = rel.feed;
     console.log(
-      `[GuardNet Verify] Release bundle OK: ${rel.zipName} (${rel.zipBytes} bytes, sha256=${rel.zipSha256.slice(0, 12)}...), feed=${feedResult.manifest.entryCount} entries`,
+      `[GuardNet Verify] Release bundles OK: ${rel.zipName} (${rel.zipBytes} bytes, sha256=${rel.zipSha256.slice(0, 12)}...) & ${rel.firefoxZipName} (${rel.firefoxZipBytes} bytes, sha256=${rel.firefoxZipSha256.slice(0, 12)}...), feed=${feedResult.manifest.entryCount} entries`,
     );
   } else {
     throw new Error(`Unknown --mode="${mode}". Expected "feed" or "release".`);

@@ -294,6 +294,11 @@ export const en = {
         'Click "Open Extensions Page" above (or open chrome://extensions in a new tab).',
         'Click the Reload icon on GuardNet to switch to the new version immediately.',
       ],
+      updateGuideStepsFirefox: [
+        'Save the downloaded GuardNet Firefox archive (click "Open Downloaded Folder" to find it).',
+        'Open a new Firefox tab and go to about:addons (or about:debugging for a temporary install).',
+        'Install the new package to switch GuardNet to the latest version immediately.',
+      ],
       updateGuidePreserveNote:
         'All your settings, trusted/blocked lists, and Security PIN stay completely intact.',
       downloadSuccess:

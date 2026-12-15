@@ -1,5 +1,11 @@
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
+import {
+  buildReleaseArchiveName,
+  getSafeNewTabUrl,
+  isExtensionProtocol,
+  isInternalBrowserUrl,
+} from '../../src/platform/browser-env';
 import { isThreatFeedUpToDate } from '../../src/platform/feed-sync';
 import {
   buildExportBundle,
@@ -148,5 +154,58 @@ describe('Platform Schemas, Export Safety & GitHub Releases Pinning', () => {
       expect(parsed.output.settings.applyFamilyCategories).toBe(true);
       expect(parsed.output.feedState.sources).toEqual([]);
     }
+  });
+
+  it('validates multi-platform update manifests and cross-browser helpers', () => {
+    const validMultiPlatform = v.safeParse(UpdateManifestSchema, {
+      latestVersion: '2.3.0',
+      downloadUrl:
+        'https://github.com/trchicuong/guardnet/releases/download/v2.3.0/GuardNet-v2.3.0.zip',
+      sha256: 'a'.repeat(64),
+      platforms: {
+        chrome: {
+          downloadUrl:
+            'https://github.com/trchicuong/guardnet/releases/download/v2.3.0/GuardNet-v2.3.0.zip',
+          sha256: 'a'.repeat(64),
+        },
+        firefox: {
+          downloadUrl:
+            'https://github.com/trchicuong/guardnet/releases/download/v2.3.0/GuardNet-firefox-v2.3.0.zip',
+          sha256: 'b'.repeat(64),
+        },
+      },
+    });
+    expect(validMultiPlatform.success).toBe(true);
+
+    const untrustedFirefoxUrl = v.safeParse(UpdateManifestSchema, {
+      latestVersion: '2.3.0',
+      downloadUrl:
+        'https://github.com/trchicuong/guardnet/releases/download/v2.3.0/GuardNet-v2.3.0.zip',
+      sha256: 'a'.repeat(64),
+      platforms: {
+        firefox: {
+          downloadUrl: 'https://evil.example/GuardNet-firefox-v2.3.0.zip',
+          sha256: 'b'.repeat(64),
+        },
+      },
+    });
+    expect(untrustedFirefoxUrl.success).toBe(false);
+
+    const chromeSum = 'a'.repeat(64);
+    const firefoxSum = 'b'.repeat(64);
+    const sums = `${chromeSum}  GuardNet-v2.3.0.zip\n${firefoxSum}  GuardNet-firefox-v2.3.0.zip\n`;
+    expect(parseSha256Sums(sums, 'GuardNet-v2.3.0.zip')).toBe(chromeSum);
+    expect(parseSha256Sums(sums, 'GuardNet-firefox-v2.3.0.zip')).toBe(firefoxSum);
+
+    expect(buildReleaseArchiveName('2.3.0', 'chrome')).toBe('GuardNet-v2.3.0.zip');
+    expect(buildReleaseArchiveName('v2.3.0', 'firefox')).toBe('GuardNet-firefox-v2.3.0.zip');
+    expect(getSafeNewTabUrl('chrome')).toBe('chrome://newtab');
+    expect(getSafeNewTabUrl('firefox')).toBe('about:blank');
+    expect(isExtensionProtocol('chrome-extension:')).toBe(true);
+    expect(isExtensionProtocol('moz-extension:')).toBe(true);
+    expect(isExtensionProtocol('https:')).toBe(false);
+    expect(isInternalBrowserUrl('moz-extension://uuid/popup.html')).toBe(true);
+    expect(isInternalBrowserUrl('about:addons')).toBe(true);
+    expect(isInternalBrowserUrl('https://example.com')).toBe(false);
   });
 });

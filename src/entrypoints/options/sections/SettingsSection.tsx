@@ -14,6 +14,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { isFirefoxBrowser } from '../../../platform/browser-env';
 import { sendMessage } from '../../../platform/messaging';
 import { GITHUB_RELEASES_PAGE_URL } from '../../../platform/release-config';
 import type { ProtectedActionKey, StoredConfig } from '../../../platform/schemas';
@@ -242,6 +243,7 @@ export function SettingsSection({
   };
 
   const { updateState } = config;
+  const isFirefox = isFirefoxBrowser();
 
   return (
     <div className="space-y-6">
@@ -577,10 +579,12 @@ export function SettingsSection({
                 </Button>
               ) : null}
 
-              <Button variant="secondary" size="sm" onClick={handleOpenExtensionsPage}>
-                <ExternalLink size={14} strokeWidth={1.75} />
-                <span>{t.options.settings.openExtensionsPage}</span>
-              </Button>
+              {!isFirefox ? (
+                <Button variant="secondary" size="sm" onClick={handleOpenExtensionsPage}>
+                  <ExternalLink size={14} strokeWidth={1.75} />
+                  <span>{t.options.settings.openExtensionsPage}</span>
+                </Button>
+              ) : null}
             </div>
 
             <a
@@ -611,7 +615,10 @@ export function SettingsSection({
             {showUpdateGuide ? (
               <div className="mt-3 rounded-xl bg-[var(--gn-surface-subtle)] p-4 space-y-2.5 text-[13px]">
                 <ol className="space-y-1.5 text-[var(--gn-text)] list-decimal pl-5 leading-relaxed">
-                  {t.options.settings.updateGuideSteps.map((step) => (
+                  {(isFirefox
+                    ? t.options.settings.updateGuideStepsFirefox
+                    : t.options.settings.updateGuideSteps
+                  ).map((step) => (
                     <li key={step}>{step}</li>
                   ))}
                 </ol>

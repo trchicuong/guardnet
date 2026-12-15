@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { type BrowserTarget, buildReleaseArchiveName, getBrowserTarget } from './browser-env';
 import { sha256Hex } from './feed-sync';
 import {
   GITHUB_RELEASES_API_LATEST,
@@ -44,7 +45,9 @@ export function parseSha256Sums(content: string, filename: string): string | nul
   return null;
 }
 
-async function resolveUpdateManifestFromGitHubRelease(): Promise<UpdateManifest> {
+async function resolveUpdateManifestFromGitHubRelease(
+  target: BrowserTarget = getBrowserTarget(),
+): Promise<UpdateManifest> {
   const res = await fetch(GITHUB_RELEASES_API_LATEST, {
     cache: 'no-cache',
     headers: { Accept: 'application/vnd.github+json' },
@@ -68,15 +71,35 @@ async function resolveUpdateManifestFromGitHubRelease(): Promise<UpdateManifest>
       const mJson: unknown = await mRes.json();
       const mParsed = v.safeParse(UpdateManifestSchema, mJson);
       if (mParsed.success) {
-        return mParsed.output;
+        if (target === 'firefox') {
+          const ff = mParsed.output.platforms?.firefox;
+          if (ff) {
+            return {
+              ...mParsed.output,
+              downloadUrl: ff.downloadUrl,
+              sha256: ff.sha256,
+            };
+          }
+          // Fall through to GitHub release asset scan so Chrome zip is never served to Firefox
+        } else {
+          const ch = mParsed.output.platforms?.chrome;
+          return ch
+            ? {
+                ...mParsed.output,
+                downloadUrl: ch.downloadUrl,
+                sha256: ch.sha256,
+              }
+            : mParsed.output;
+        }
       }
     }
   }
 
-  // Fallback: locate GuardNet-v*.zip + SHA256SUMS.txt asset directly
+  // Fallback: locate platform-specific GuardNet archive + SHA256SUMS.txt asset directly
+  const assetPattern =
+    target === 'firefox' ? /^GuardNet-firefox-v.+\.zip$/i : /^GuardNet-v.+\.zip$/i;
   const zipAsset = release.assets.find(
-    (a) =>
-      /^GuardNet-v.+\.zip$/i.test(a.name) && isAllowedReleaseDownloadUrl(a.browser_download_url),
+    (a) => assetPattern.test(a.name) && isAllowedReleaseDownloadUrl(a.browser_download_url),
   );
   const checksumAsset = release.assets.find(
     (a) => a.name === 'SHA256SUMS.txt' && isAllowedReleaseDownloadUrl(a.browser_download_url),
@@ -228,7 +251,10 @@ export async function downloadAndVerifyUpdateZip(
 
     const blob = new Blob([buffer], { type: 'application/zip' });
     const blobUrl = URL.createObjectURL(blob);
-    const filename = `GuardNet-v${versionLabel.replace(/[^a-zA-Z0-9._-]/g, '')}.zip`;
+    const filename = buildReleaseArchiveName(
+      versionLabel.replace(/[^a-zA-Z0-9._-]/g, ''),
+      getBrowserTarget(),
+    );
 
     try {
       const downloadId = await chrome.downloads.download({

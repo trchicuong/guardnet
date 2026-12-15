@@ -108,6 +108,17 @@ export const ExportBundleSchema = v.object({
   accessControl: AccessControlSchema,
 });
 
+export const PlatformReleaseAssetSchema = v.object({
+  downloadUrl: v.pipe(
+    v.string(),
+    v.check(
+      isAllowedReleaseDownloadUrl,
+      `downloadUrl must reside on ${GITHUB_RELEASES_DOWNLOAD_BASE}*`,
+    ),
+  ),
+  sha256: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/i)),
+});
+
 export const UpdateManifestSchema = v.object({
   latestVersion: v.string(),
   downloadUrl: v.pipe(
@@ -120,6 +131,12 @@ export const UpdateManifestSchema = v.object({
   sha256: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/i)),
   releaseNotes: v.optional(v.string()),
   publishedAt: v.optional(v.string()),
+  platforms: v.optional(
+    v.object({
+      chrome: v.optional(PlatformReleaseAssetSchema),
+      firefox: v.optional(PlatformReleaseAssetSchema),
+    }),
+  ),
 });
 
 export const GitHubReleaseAssetSchema = v.object({

@@ -7,6 +7,7 @@ import {
   type RuntimeThreatKind,
 } from '../core/detectors/runtime-guard';
 import type { AnalysisResult, FormSnapshot, PageSnapshot } from '../core/engine/types';
+import { isInternalBrowserUrl } from '../platform/browser-env';
 import { onMessage, sendMessage } from '../platform/messaging';
 import { getDictionary, type LanguageCode } from '../ui/i18n/dictionaries';
 import { formatSignalMessage } from '../ui/i18n/signal-messages';
@@ -737,7 +738,7 @@ export default defineContentScript({
 
     const runAnalysis = async (force = false) => {
       const currentUrl = window.location.href;
-      if (currentUrl.startsWith('chrome-extension://') || currentUrl.startsWith('chrome://')) {
+      if (isInternalBrowserUrl(currentUrl)) {
         return;
       }
 

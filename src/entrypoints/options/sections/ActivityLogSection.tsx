@@ -191,30 +191,45 @@ export function ActivityLogSection({
           <>
             <section
               aria-labelledby="activity-table-heading"
-              className="overflow-x-auto max-h-[540px] gn-scroll-pane"
+              className="overflow-auto max-h-[540px] overscroll-contain"
             >
-              <table className="w-full text-left text-[13px] border-separate border-spacing-0">
+              <table className="w-full min-w-full text-left text-[13px] border-separate border-spacing-0">
                 <caption className="sr-only">{t.options.activity.title}</caption>
                 <thead className="sticky top-0 z-10 bg-[#0d2a31] text-white">
                   <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold border-b border-white/10">
+                    <th
+                      scope="col"
+                      className="bg-[#0d2a31] whitespace-nowrap px-4 py-3 font-semibold border-b border-white/10"
+                    >
                       {t.options.activity.colTime}
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold border-b border-white/10">
+                    <th
+                      scope="col"
+                      className="bg-[#0d2a31] whitespace-nowrap px-4 py-3 font-semibold border-b border-white/10"
+                    >
                       {t.options.activity.colDomain}
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold border-b border-white/10">
+                    <th
+                      scope="col"
+                      className="bg-[#0d2a31] whitespace-nowrap px-4 py-3 font-semibold border-b border-white/10"
+                    >
                       {t.options.activity.colVerdict}
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold border-b border-white/10">
+                    <th
+                      scope="col"
+                      className="bg-[#0d2a31] whitespace-nowrap px-4 py-3 font-semibold border-b border-white/10"
+                    >
                       {t.options.activity.colScore}
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold border-b border-white/10">
+                    <th
+                      scope="col"
+                      className="bg-[#0d2a31] whitespace-nowrap px-4 py-3 font-semibold border-b border-white/10"
+                    >
                       {t.options.activity.colSignal}
                     </th>
                     <th
                       scope="col"
-                      className="px-3 py-3 font-semibold border-b border-white/10 text-right"
+                      className="bg-[#0d2a31] whitespace-nowrap px-3 py-3 font-semibold border-b border-white/10 text-right"
                     >
                       <span className="sr-only">{t.options.activity.quickTrust}</span>
                     </th>

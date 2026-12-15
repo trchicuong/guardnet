@@ -98,6 +98,9 @@ describe('Release Artifacts & Threat Feed Verification Gate', () => {
     });
     expect(res.version).toBe(pkg.version);
     expect(res.zipName).toBe(`GuardNet-v${pkg.version}.zip`);
+    expect(res.firefoxZipName).toBe(`GuardNet-firefox-v${pkg.version}.zip`);
+    expect(res.firefoxZipBytes).toBeGreaterThan(0);
+    expect(res.firefoxZipSha256).toMatch(/^[a-f0-9]{64}$/);
 
     expect(() =>
       verifyReleaseBundle({

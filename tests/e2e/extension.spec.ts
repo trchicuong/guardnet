@@ -268,11 +268,37 @@ test.describe('GuardNet MV3 Extension E2E', () => {
       await expect(catPage.getByText('Hello')).toBeVisible();
       await catPage.close();
 
-      // 6. Verify Activity Log pagination controls render cleanly in Options
+      // 6. Verify Activity Log pagination controls & full-width table header render cleanly in Options
       const activityPage = await context.newPage();
       await activityPage.goto(`chrome-extension://${extensionId}/options.html#activity`);
       await expect(activityPage.getByText(/Showing 1-/i)).toBeVisible();
       await expect(activityPage.getByLabel('Rows')).toBeVisible();
+
+      const headerMetrics = await activityPage.evaluate(() => {
+        const heading = document.getElementById('activity-table-heading');
+        const section = document.querySelector('section[aria-labelledby="activity-table-heading"]');
+        const table = section?.querySelector('table');
+        const thead = table?.querySelector('thead');
+        if (!heading || !section || !table || !thead) return null;
+        const secRect = section.getBoundingClientRect();
+        const tblRect = table.getBoundingClientRect();
+        const headRect = thead.getBoundingClientRect();
+        const hasVerticalScroll = section.scrollHeight > section.clientHeight;
+        return {
+          hasVerticalScroll,
+          secRight: secRect.right,
+          tblWidth: tblRect.width,
+          headWidth: headRect.width,
+          headRight: headRect.right,
+        };
+      });
+      expect(headerMetrics).not.toBeNull();
+      if (headerMetrics) {
+        expect(Math.abs(headerMetrics.headWidth - headerMetrics.tblWidth)).toBeLessThanOrEqual(1);
+        if (!headerMetrics.hasVerticalScroll) {
+          expect(Math.abs(headerMetrics.headRight - headerMetrics.secRight)).toBeLessThanOrEqual(2);
+        }
+      }
       await activityPage.close();
 
       // 7. Blocked keyword redirects to blocked.html; Trust Domain still prompts PIN via bypassBlock; 15m bypass unlocks with '246810'

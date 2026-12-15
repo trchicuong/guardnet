@@ -42,15 +42,23 @@ npm run version:check                        # Verifies version parity across pa
 npm run type-check                           # Strict TypeScript check
 npm run lint                                 # Biome lint & format check
 npm test                                     # Vitest unit, regression, i18n-sync & v1-vs-v2 benchmarks
-npm run build                                # Production WXT MV3 build (.output/chrome-mv3)
+npm run build                                # Production MV3 build for Chrome (.output/chrome-mv3) & Firefox (.output/firefox-mv3)
+npm run build:chrome                         # Production WXT MV3 build for Chromium only (.output/chrome-mv3)
+npm run build:firefox                        # Production WXT MV3 build for Firefox only (.output/firefox-mv3)
+npm run dev:firefox                          # Launch WXT MV3 dev mode in Firefox
 npm run test:e2e                             # Playwright Chromium MV3 end-to-end suite
-npm run pack                                 # Packages releases/GuardNet-v<ver>.zip, update.json, SHA256SUMS.txt
+npm run pack                                 # Builds both platforms and packages releases/GuardNet-v<ver>.zip, GuardNet-firefox-v<ver>.zip, update.json, SHA256SUMS.txt
 ```
 
 To install locally in Chrome/Edge/Cốc Cốc/Brave/Arc:
 
-1. Run `npm run build` (or download and unzip the latest release from GitHub Releases).
+1. Run `npm run build` (or `npm run build:chrome`, or download and unzip `GuardNet-v<ver>.zip` from GitHub Releases).
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `.output/chrome-mv3` (or the extracted release directory).
+
+To install locally in Firefox (140+):
+
+1. Run `npm run build` (or `npm run build:firefox`, or download `GuardNet-firefox-v<ver>.zip` from GitHub Releases).
+2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `.output/firefox-mv3/manifest.json` (or the `GuardNet-firefox-v<ver>.zip` archive).
 
 ---
 

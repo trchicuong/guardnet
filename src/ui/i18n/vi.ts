@@ -293,6 +293,11 @@ export const vi = {
         'Bấm nút "Mở trang Tiện ích" ngay bên trên (hoặc mở chrome://extensions).',
         'Nhấn biểu tượng Tải lại trên thẻ GuardNet để áp dụng ngay phiên bản mới.',
       ],
+      updateGuideStepsFirefox: [
+        'Lưu tệp GuardNet bản Firefox vừa tải về máy (bấm "Mở thư mục vừa tải" để mở nhanh).',
+        'Mở tab mới trên Firefox và nhập about:addons (hoặc about:debugging nếu cài tạm).',
+        'Cài đặt tệp mới để cập nhật GuardNet lên phiên bản mới nhất.',
+      ],
       updateGuidePreserveNote:
         'Toàn bộ cài đặt, danh sách tin cậy/chặn và mã PIN bảo mật đều được giữ nguyên hoàn toàn.',
       downloadSuccess:

@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronDown, ChevronUp, ShieldAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { AnalysisResult } from '../../core/engine/types';
+import { isExtensionProtocol } from '../../platform/browser-env';
 import { sendMessage } from '../../platform/messaging';
 import { Badge } from '../../ui/components/Badge';
 import { Button } from '../../ui/components/Button';
@@ -73,7 +74,7 @@ function BlockedView({
         window.history.go(-2);
         const fallbackUrl = res.url;
         setTimeout(() => {
-          if (window.location.protocol === 'chrome-extension:') {
+          if (isExtensionProtocol(window.location.protocol)) {
             window.location.replace(fallbackUrl || 'about:blank');
           }
         }, 350);

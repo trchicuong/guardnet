@@ -1,5 +1,6 @@
 import type { AnalysisResult } from '../core/engine/types';
 import { updateTabBadge } from '../platform/badge-manager';
+import { getSafeNewTabUrl } from '../platform/browser-env';
 import {
   appendActivityLog,
   getConfig,
@@ -206,6 +207,7 @@ export async function resolveGoBackToSafety(
   const blockCtx = tabId >= 0 ? await getTabBlockContext(tabId) : null;
   const fallbackSafeUrl = tabId >= 0 ? await getTabLastSafeUrl(tabId) : null;
   const safeUrl = blockCtx?.safeReturnUrl ?? fallbackSafeUrl ?? null;
+  const fallbackNewTab = getSafeNewTabUrl();
 
   if (blockCtx?.blockPhase === 'pre_nav') {
     if (historyLength > 1) {
@@ -216,9 +218,9 @@ export async function resolveGoBackToSafety(
       return { action: 'navigated', url: safeUrl };
     }
     if (tabId >= 0) {
-      await chrome.tabs.update(tabId, { url: 'chrome://newtab' }).catch(() => {});
+      await chrome.tabs.update(tabId, { url: fallbackNewTab }).catch(() => {});
     }
-    return { action: 'navigated', url: 'chrome://newtab' };
+    return { action: 'navigated', url: fallbackNewTab };
   }
 
   // Post-load block (Phase 2 DOM/Category/ML/Runtime): jump cleanly past the blocked URL in history
@@ -232,9 +234,9 @@ export async function resolveGoBackToSafety(
   }
 
   if (tabId >= 0) {
-    await chrome.tabs.update(tabId, { url: 'chrome://newtab' }).catch(() => {});
+    await chrome.tabs.update(tabId, { url: fallbackNewTab }).catch(() => {});
   }
-  return { action: 'navigated', url: 'chrome://newtab' };
+  return { action: 'navigated', url: fallbackNewTab };
 }
 
 export async function cacheTabAnalysis(tabId: number, result: AnalysisResult): Promise<void> {

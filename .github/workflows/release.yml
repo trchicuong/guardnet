@@ -66,6 +66,7 @@ jobs:
           overwrite_files: true
           files: |
             releases/GuardNet-${{ github.ref_name }}.zip
+            releases/GuardNet-firefox-${{ github.ref_name }}.zip
             releases/update.json
             releases/SHA256SUMS.txt
 
